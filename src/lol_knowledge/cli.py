@@ -217,6 +217,23 @@ def _add_ability_parser(subparsers: argparse._SubParsersAction) -> None:
     ability.add_argument(
         "--input", action="append", default=[], metavar="NAME=VALUE", help="Scenario input."
     )
+    ability.add_argument(
+        "--target-flat-reduction",
+        action="append",
+        default=[],
+        metavar="AMOUNT",
+        help="Flat resistance reduction applied to the target before penetration (repeat, MEC-10).",
+    )
+    ability.add_argument(
+        "--target-percent-reduction",
+        action="append",
+        default=[],
+        metavar="SHARE",
+        help=(
+            "Percent resistance reduction as a 0..1 fraction (e.g. 0.3 for 30%%) applied before "
+            "penetration (repeat, MEC-10)."
+        ),
+    )
     _add_target_options(ability)
     _add_build_option(ability)
     ability.add_argument("--root", type=Path, default=Path("."))
@@ -1076,6 +1093,8 @@ def _run_ability(args: argparse.Namespace) -> int:
         )
         _check_build(root, args.item, champion, allow=args.allow_illegal_build, who="attacker")
         target = _ability_target(args, root, issues, derived, inputs=inputs)
+        flat_reds = [_number(v, "--target-flat-reduction") for v in args.target_flat_reduction]
+        pct_reds = [_number(v, "--target-percent-reduction") for v in args.target_percent_reduction]
         outcome = evaluate_ability(
             kit,
             sheet,
@@ -1085,6 +1104,8 @@ def _run_ability(args: argparse.Namespace) -> int:
             case=args.case,
             inputs=inputs,
             target_count=args.target_count,
+            flat_reduction=flat_reds,
+            percent_reduction=pct_reds,
         )
     except (StatsError, KitError, DamageInputError) as exc:
         print(f"error: {exc}", file=sys.stderr)

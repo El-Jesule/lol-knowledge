@@ -435,7 +435,9 @@ class _CombatStepsMixin:
                 if self.timeline is not None:
                     if clock < self.proc_ready.get(effect.title, Fraction(0)):
                         continue
-                    self.proc_ready[effect.title] = clock + effect.cooldown
+                    self.proc_ready[effect.title] = clock + scale_item_cooldown(
+                        effect.cooldown, self.rune_combat.item_haste
+                    )
                 else:
                     if effect.title in self.proc_fired:
                         continue
@@ -557,7 +559,9 @@ class _CombatStepsMixin:
                         )
             if lead.cooldown is not None:
                 if self.timeline is not None:
-                    self.proc_ready[title] = clock + lead.cooldown
+                    self.proc_ready[title] = clock + scale_item_cooldown(
+                        lead.cooldown, self.rune_combat.item_haste
+                    )
                 else:
                     self.proc_fired.add(title)
                     self.notes.append(
@@ -753,6 +757,8 @@ class _CombatStepsMixin:
         step: Step,
         target_stats: Mapping[str, Fraction],
         clock: Fraction,
+        *,
+        allow_utility: bool = False,
     ) -> tuple[str, list[Part], list[HealEvent], list[ShieldEvent], bool]:
         """Execute an ``item:<id>`` active step (damage, heal, shield, buff or attack empower)."""
         assert step.item_id is not None
@@ -763,6 +769,46 @@ class _CombatStepsMixin:
         if self.item_combat.is_potion_active(item_id):
             p_name, p_heals = self.item_combat.cast_potion(item_id, clock)
             return p_name, [], self._convert_item_heals(p_heals, clock), [], False
+        utility_actives: dict[str, tuple[str, Fraction, str]] = {
+            "3157": (
+                "item 3157 (Reloj de arena de Zhonya)",
+                Fraction(120),
+                (
+                    "3157 time-stop: 2.5 s stasis "
+                    "(invulnerable and untargetable; active in survive/duel)"
+                ),
+            ),
+            "3143": (
+                "item 3143 (Presagio de Randuin)",
+                Fraction(90),
+                "3143 humility: 70% area slow for 2 s (non-damage active)",
+            ),
+            "3140": (
+                "item 3140 (Fajín de mercurio)",
+                Fraction(90),
+                "3140 quicksilver: cleanses active CC (except airborne)",
+            ),
+            "6035": (
+                "item 6035 (Amanecer de plata)",
+                Fraction(90),
+                "6035 quicksilver: cleanses active CC (except airborne)",
+            ),
+        }
+        if allow_utility and item_id in utility_actives:
+            u_name, u_cd, u_note = utility_actives[item_id]
+            if self.timeline is not None:
+                ready_at = self.active_ready.get(item_id, Fraction(0))
+                if clock < ready_at:
+                    raise RotationError(
+                        f"step {step.text!r}: item {item_id} is on cooldown until "
+                        f"{format_number(ready_at)} s"
+                    )
+                self.active_ready[item_id] = clock + scale_item_cooldown(
+                    u_cd, self.rune_combat.item_haste
+                )
+            self.cast_actives.add(item_id)
+            self.notes.append(u_note)
+            return u_name, [], [], [], False
         effects = self.item_actives.get(item_id)
         if not effects:
             raise RotationError(
@@ -1137,6 +1183,7 @@ class _CombatStepsMixin:
                     res.exact,
                     src,
                     eff_label,
+                    eff.condition,
                 )
                 if self.timeline is not None and eff.stat in ATTACK_SPEED_STATS:
                     self.speed_changed = True

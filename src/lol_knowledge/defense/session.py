@@ -19,7 +19,7 @@ from ..kit import (
     sheet_stats,
 )
 from ..passives import passive_defense_specs
-from ..runes import Rune, RuneData, int_input, rune_value
+from ..runes import Rune, RuneData, int_input, rune_value, scale_item_cooldown
 from ..scenario import Target
 from ..stats import EVIDENCE_LABEL, Label, StatBlocked, StatSheet, weakest
 from ..summoners import SummonerSpellData, SummonerSpellSpec, cleanse_tenacity, resolve_loadout
@@ -82,21 +82,38 @@ class _DefenseSimulator:
         self.inputs = dict(inputs)
         self.passive_dr_specs, self.passive_shield_specs = passive_defense_specs(kit)
         self.defender_active_effects: list[tuple[str, int, ActiveEffectSpec]] = []
+        self.defender_item_casts: list[str] = []
+        equipped_ids = frozenset(item.id for item in sheet.items)
         if defender_casts:
-            if kit is None:
-                raise StatsError(f"defender_casts requires a kit for {sheet.champion.id}")
             ranks_upper = {k.upper(): int(v) for k, v in (defender_ranks or {}).items()}
             for raw_tok in defender_casts:
                 tok = raw_tok.strip()
                 if not tok:
                     continue
+                if tok.lower().startswith("item:"):
+                    iid = tok[5:].strip()
+                    if iid != "3157":
+                        raise StatsError(
+                            f"defender cast {tok!r}: only item:3157 (Zhonya's Hourglass) is "
+                            "supported as a defensive item cast"
+                        )
+                    if iid not in equipped_ids:
+                        raise StatsError(
+                            f"defender cast {tok!r}: item {iid} is not equipped on "
+                            f"{sheet.champion.id}"
+                        )
+                    self.defender_item_casts.append(iid)
+                    continue
+                if kit is None:
+                    raise StatsError(f"defender_casts requires a kit for {sheet.champion.id}")
                 slot_part, sep, rank_part = tok.partition("=")
                 slot_head, _, case_part = slot_part.partition(".")
                 slot = slot_head.strip().upper()
                 case_id = case_part.strip() or None
                 if slot not in {"Q", "W", "E", "R"}:
                     raise StatsError(
-                        f"defender cast {tok!r}: expected Q, W, E or R (optionally SLOT=RANK)"
+                        f"defender cast {tok!r}: expected Q, W, E, R (optionally SLOT=RANK) "
+                        "or item:3157"
                     )
                 ab = kit.ability(slot)
                 if sep:
@@ -582,6 +599,8 @@ class _DefenseSimulator:
                 rt, slot, rank, case_id, at
             ),
             activate_summoner=lambda sp, at: activate_summoner(rt, sp, at),
+            activate_item=lambda item_id, at: activate_item(rt, item_id, at),
+            interrupt_channel=lambda at, reason: interrupt_channel(rt, at, reason),
             apply_self_survival=lambda in_heals, in_shields, at: apply_self_survival(
                 rt, in_heals, in_shields, at
             ),
@@ -635,14 +654,16 @@ class _DefenseRuntime:
         default_factory=list
     )
     active_hp_buffs: list[tuple[Fraction, Fraction]] = field(default_factory=list)
-    active_percent_dr: list[tuple[Fraction | None, DamageType | None, Fraction, str, Label]] = (
-        field(default_factory=list)
-    )
+    active_percent_dr: list[
+        tuple[Fraction | None, DamageType | None, Fraction, str, Label, str | None]
+    ] = field(default_factory=list)
     active_flat_dr: list[
-        tuple[Fraction | None, DamageType | None, Fraction, Fraction | None, str, Label]
+        tuple[Fraction | None, DamageType | None, Fraction, Fraction | None, str, Label, str | None]
     ] = field(default_factory=list)
     active_instant_heals: list[tuple[str, str, ActiveEffectSpec, int]] = field(default_factory=list)
-    active_hots: list[tuple[Fraction, Fraction, str, Label, bool]] = field(default_factory=list)
+    active_hots: list[tuple[Fraction, Fraction, str, Label, bool, str | None]] = field(
+        default_factory=list
+    )
     active_dodge_ends: list[tuple[Fraction | None, str, Label]] = field(default_factory=list)
     active_spell_shields: list[list[Any]] = field(default_factory=list)
     active_first_hit_blocks: list[list[Any]] = field(default_factory=list)
@@ -689,6 +710,12 @@ class _DefenseRuntime:
     ga_ready: Fraction = Fraction(0)
     ga_used_once: bool = False
     ga_stasis_until: Fraction | None = None
+    zhonya_ready: Fraction = Fraction(0)
+    zhonya_used_once: bool = False
+    zhonya_stasis_until: Fraction | None = None
+    active_channel_slot: str | None = None
+    active_channel_end: Fraction | None = None
+    active_channel_source: str = ""
     shield_reaver_until: Fraction | None = None
     shield_reaver_applied: bool = False
     potion_end: Fraction | None = None
@@ -813,15 +840,42 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
                 if rt.clock - rt.fon_last_hit[title] >= win:
                     rt.fon_stacks[title] = 0
 
-    # Stasis immunity from 3026 Guardian Angel Rebirth (4 s)
-    if rt.sim.timeline and rt.ga_stasis_until is not None and rt.clock < rt.ga_stasis_until:
+    # Defender active item casts (3157 Zhonya's Hourglass: 2.5 s stasis)
+    if (
+        "3157" in rt.sim.defender_item_casts
+        and not rt.zhonya_used_once
+        and rt.health > 0
+        and hit.amount > 0
+    ):
+        z_lbls, z_notes = activate_item(rt, "3157", rt.clock)
+        step_labels.extend(z_lbls)
+        step_notes.extend(z_notes)
+
+    # Stasis immunity from 3026 Guardian Angel Rebirth (4 s) or 3157 Zhonya's Hourglass (2.5 s)
+    ga_stasis = rt.sim.timeline and rt.ga_stasis_until is not None and rt.clock < rt.ga_stasis_until
+    zhonya_stasis = (
+        rt.sim.timeline and rt.zhonya_stasis_until is not None and rt.clock < rt.zhonya_stasis_until
+    ) or (not rt.sim.timeline and rt.zhonya_used_once and "3157" in rt.sim.defender_item_casts)
+    if ga_stasis or zhonya_stasis:
+        stasis_note = (
+            "3026 rebirth: invulnerable during 4 s stasis"
+            if ga_stasis
+            else (
+                "3157 time-stop: invulnerable during 2.5 s stasis"
+                if rt.sim.timeline
+                else (
+                    "3157 time-stop: invulnerable during 2.5 s stasis "
+                    "(use --timeline for exact window)"
+                )
+            )
+        )
         rt.steps.append(
             DefenseStep(
                 len(rt.steps) + 1,
                 hit.source,
                 hit.kind,
                 hit.damage_type,
-                rt.clock,
+                rt.clock if rt.sim.timeline else None,
                 Fraction(0),
                 Fraction(0),
                 Fraction(0),
@@ -835,7 +889,7 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
                 tuple(heals),
                 Fraction(0),
                 Label.OFFICIAL,
-                ("3026 rebirth: invulnerable during 4 s stasis",),
+                (stasis_note,),
             )
         )
         return rt.steps[-1]
@@ -1046,17 +1100,70 @@ def flush_tail(rt: _DefenseRuntime) -> None:
                 )
 
 
+def activate_item(rt: _DefenseRuntime, item_id: str, at: Fraction) -> tuple[list[Label], list[str]]:
+    """Activate a defensive item active (currently ``3157`` Zhonya's Hourglass)."""
+    if item_id != "3157" or item_id not in rt.sim.item_ids or rt.health <= 0:
+        return [], []
+    rt.clock = max(rt.clock, at)
+    if rt.sim.timeline and rt.clock < rt.zhonya_ready:
+        return [], []
+    rt.zhonya_used_once = True
+    notes_out: list[str] = []
+    if rt.active_channel_slot is not None:
+        notes_out.extend(interrupt_channel(rt, rt.clock, "3157 stasis"))
+    if rt.sim.timeline:
+        rt.zhonya_stasis_until = rt.clock + Fraction(5, 2)
+        rt.zhonya_ready = rt.clock + scale_item_cooldown(Fraction(120), rt.sim.item_haste)
+    notes_out.append("3157 time-stop: 2.5 s stasis (invulnerable and untargetable)")
+    return [Label.OFFICIAL], notes_out
+
+
+def interrupt_channel(rt: _DefenseRuntime, at: Fraction, reason: str) -> list[str]:
+    """Truncate an active defensive channel (HoTs and DR) when Hard CC or silence lands."""
+    slot = rt.active_channel_slot
+    if slot is None:
+        return []
+    if rt.active_channel_end is not None and at >= rt.active_channel_end:
+        rt.active_channel_slot = None
+        rt.active_channel_end = None
+        rt.active_channel_source = ""
+        return []
+    rt.active_hots = [h for h in rt.active_hots if h[5] != slot]
+    rt.active_percent_dr = [d for d in rt.active_percent_dr if d[5] != slot]
+    rt.active_flat_dr = [d for d in rt.active_flat_dr if d[6] != slot]
+    note = f"{rt.active_channel_source}: channel interrupted at {format_number(at)} s by {reason}"
+    rt.active_channel_slot = None
+    rt.active_channel_end = None
+    rt.active_channel_source = ""
+    return [note]
+
+
+def _combined_stasis_until(rt: _DefenseRuntime) -> Fraction | None:
+    ga = rt.ga_stasis_until
+    zh = rt.zhonya_stasis_until
+    if ga is None:
+        return zh
+    if zh is None:
+        return ga
+    return ga if ga >= zh else zh
+
+
 def snapshot_state(rt: _DefenseRuntime) -> DefenseState:
     atk_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLOCKS_ATTACKS and c.end > rt.clock]
     ab_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLOCKS_ABILITIES and c.end > rt.clock]
     sup_locks = [c.end for c in rt.cc_locks if c.kind == "suppression" and c.end > rt.clock]
     bld_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLINDS_ATTACKS and c.end > rt.clock]
+    ch_until = (
+        rt.active_channel_end
+        if (rt.active_channel_end is not None and rt.active_channel_end > rt.clock)
+        else None
+    )
     return DefenseState(
         health=rt.health,
         max_health=rt.current_max_health,
         shield=rt.sim._shield_total(rt.shields),
         clock=rt.clock,
-        stasis_until=rt.ga_stasis_until,
+        stasis_until=_combined_stasis_until(rt),
         grievous_active=bool(
             rt.base_grievous > 0
             or (rt.dynamic_grievous_until is not None and rt.clock < rt.dynamic_grievous_until)
@@ -1066,6 +1173,7 @@ def snapshot_state(rt: _DefenseRuntime) -> DefenseState:
         abilities_locked_until=max(ab_locks) if ab_locks else None,
         suppressed_until=max(sup_locks) if sup_locks else None,
         blinded_until=max(bld_locks) if bld_locks else None,
+        channeling_until=ch_until,
     )
 
 
@@ -1097,6 +1205,7 @@ def target_snapshot(rt: _DefenseRuntime, at: Fraction) -> Target:
         shield_type="normal",
         runes=(),
         level=rt.sim.sheet.level,
+        base_armor=rt.sim.sheet["armor"].scoped("base"),
     )
 
 
@@ -1214,6 +1323,10 @@ def next_event_time(rt: _DefenseRuntime, after: Fraction, limit: Fraction) -> Fr
     candidates: list[Fraction] = []
     if rt.ga_stasis_until is not None and after < rt.ga_stasis_until <= limit:
         candidates.append(rt.ga_stasis_until)
+    if rt.zhonya_stasis_until is not None and after < rt.zhonya_stasis_until <= limit:
+        candidates.append(rt.zhonya_stasis_until)
+    if rt.active_channel_end is not None and after < rt.active_channel_end <= limit:
+        candidates.append(rt.active_channel_end)
     for lock in rt.cc_locks:
         if after < lock.end <= limit:
             candidates.append(lock.end)
@@ -1229,6 +1342,10 @@ def next_event_time(rt: _DefenseRuntime, after: Fraction, limit: Fraction) -> Fr
     for sh in rt.shields:
         if sh.expires_at is not None and after < sh.expires_at <= limit:
             candidates.append(sh.expires_at)
+        if sh.decay_rate > 0 and sh.remaining > 0:
+            zero_t = rt.clock + sh.remaining / sh.decay_rate
+            if after < zero_t <= limit:
+                candidates.append(zero_t)
     for end_t, *_ in rt.active_undying:
         if end_t is not None and after < end_t <= limit:
             candidates.append(end_t)

@@ -178,6 +178,7 @@ class StatValue:
     definition: StatDef
     contributions: tuple[Contribution, ...] = ()
     blocked: str | None = None
+    multiplier: Fraction = Fraction(1)
     _status: str = field(init=False, repr=False, compare=False)
     _uncapped_val: Fraction | None = field(init=False, repr=False, compare=False)
     _total_val: Fraction | None = field(init=False, repr=False, compare=False)
@@ -192,6 +193,7 @@ class StatValue:
             "blocked" if self.blocked else ("resolved" if self.definition.resolvable else "pending")
         )
         contribs = self.contributions
+        mult = self.multiplier
         if status == "resolved":
             if not contribs:
                 uncapped: Fraction | None = Fraction(0)
@@ -209,7 +211,9 @@ class StatValue:
                 len(contribs) == 1  # pragma: no mutate
                 and self.definition.stacking is Stacking.ADDITIVE
                 and self.definition.cap is None
+                and self.definition.floor is None
                 and self.definition.soft_cap is None
+                and mult == 1
             ):
                 c0 = contribs[0]
                 uncapped = c0.value
@@ -240,9 +244,13 @@ class StatValue:
                         elif item.scope == "bonus":
                             bonus_val += val
                         labels.append(item.label)
+                scaled_uncapped = uncapped * mult if mult != 1 else uncapped
                 cap = self.definition.cap
-                capped = cap is not None and uncapped > cap
-                capped_val = min(uncapped, cap) if capped else uncapped
+                capped = cap is not None and scaled_uncapped > cap
+                capped_val = min(scaled_uncapped, cap) if capped else scaled_uncapped
+                floor = self.definition.floor
+                if floor is not None and capped_val < floor:
+                    capped_val = floor
                 soft_cap = self.definition.soft_cap
                 if soft_cap is None:
                     total_val = capped_val
@@ -250,7 +258,9 @@ class StatValue:
                 else:
                     total_val = soft_cap(capped_val)
                     soft_capped = (
-                        (total_val != uncapped) if not capped else (soft_cap(uncapped) != uncapped)
+                        (total_val != scaled_uncapped)
+                        if not capped
+                        else (soft_cap(scaled_uncapped) != scaled_uncapped)
                     )
                 if soft_capped:
                     labels.append(Label.DERIVED)  # the soft cap rule comes from secondary sources
@@ -471,11 +481,17 @@ def sheet_effect_reason(effect: Mapping[str, Any]) -> str | None:
     """Why the stat sheet applies ``effect`` as stats, or ``None`` if it does not.
 
     The sheet takes effects declared under a scenario and unconditional
-    (``always``) effects made only of stat modifiers. Rotations leave both to it.
+    (``always``) effects made only of self-targeted stat modifiers. Rotations
+    leave both to it, while enemy auras (e.g. Frozen Heart) stay in combat.
     """
+    eff_target = (effect.get("target") or {}).get("kind")
+    if eff_target not in {None, "self"}:
+        return None
     components = effect.get("components") or ()
     stats_only = bool(components) and all(
-        component.get("kind") == "stat_modifier" for component in components
+        component.get("kind") == "stat_modifier"
+        and (component.get("target") or {}).get("kind") in {None, "self"}
+        for component in components
     )
     if effect.get("scenario") is not None and stats_only:
         return f"scenario {effect['scenario']}"
@@ -753,8 +769,39 @@ def _rescaled(sheet: StatSheet, bonus: Sequence[Contribution]) -> StatValue:
         raise StatsError(f"attack_speed: {scaled}")
     kept = tuple(item for item in current.contributions if not item.scaled)
     return StatValue(
-        current.definition, kept if scaled is None else (*kept, scaled), current.blocked
+        current.definition,
+        kept if scaled is None else (*kept, scaled),
+        current.blocked,
+        multiplier=current.multiplier,
     )
+
+
+def with_attack_speed_slow(
+    sheet: StatSheet,
+    slow: Fraction,
+    source: str,
+    label: Label,
+    note: str = "",
+) -> StatSheet:
+    """Apply a multiplicative attack speed slow ``slow`` in ``[0, 1]`` (MEC-22)."""
+    if slow < 0 or slow > 1:
+        raise StatsError(f"attack_speed_slow must be between 0 and 1, got {slow}")
+    if slow == 0:
+        return sheet
+    current = sheet["attack_speed"]
+    if current.blocked:
+        return sheet
+    factor = Fraction(1) - slow
+    new_mult = current.multiplier * factor
+    values = dict(sheet.values)
+    values["attack_speed"] = StatValue(
+        current.definition, current.contributions, current.blocked, multiplier=new_mult
+    )
+    slow_note = f"{source}: -{format_number(slow * 100)}% attack speed"
+    if note:
+        slow_note = f"{slow_note} ({note})"
+    updated = _with_sheet_values(sheet, values)
+    return replace(updated, notes=(*updated.notes, slow_note))
 
 
 def with_bonus(
@@ -2021,12 +2068,36 @@ def build_stat_sheet(
     notes += list(extra_notes)
     notes += list(extra_pending)
 
+    as_slow = Fraction(0)
+    if inputs and "attack_speed_slow" in inputs:
+        raw_slow = inputs["attack_speed_slow"]
+        try:
+            as_slow = to_fraction(raw_slow, "attack_speed_slow")
+        except DamageInputError as exc:
+            raise StatsError(str(exc)) from exc
+        if as_slow < 0 or as_slow > 1:
+            raise StatsError(
+                f"input attack_speed_slow must be between 0 and 1, got {format_number(as_slow)}"
+            )
+        if as_slow > 0:
+            notes.append(
+                f"scenario attack_speed_slow: -{format_number(as_slow * 100)}% attack speed "
+                "(multiplicative, floor 0.2)"
+            )
+
     values: dict[str, StatValue] = {}
     for stat_id in STATS:
         contribs = contributions[stat_id]
         blk = blocked.get(stat_id)
         base_c = base_contribs.get(stat_id, ())
-        if (
+        if stat_id == "attack_speed" and as_slow > 0 and blk is None:
+            values[stat_id] = StatValue(
+                _stat_def(stat_id),
+                tuple(contribs),
+                blk,
+                multiplier=Fraction(1) - as_slow,
+            )
+        elif (
             stat_id in base_stat_values
             and blk == base_blocked.get(stat_id)
             and len(contribs) == len(base_c)

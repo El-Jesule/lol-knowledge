@@ -9017,14 +9017,28 @@
           "target": {
             "kind": "area"
           },
-          "components": [],
+          "components": [
+            {
+              "kind": "stat_modifier",
+              "stat": "attack_speed",
+              "scope": "total",
+              "mode": "percent",
+              "target": {
+                "kind": "enemy_champion"
+              },
+              "formula": {
+                "op": "constant",
+                "value": -20
+              }
+            }
+          ],
           "cooldown_seconds": null,
           "stacks": null,
           "duration_seconds": null,
           "limits": [],
           "evidence_confidence": "official",
-          "model_status": "excluded",
-          "note": "Enemy attack speed reduction aura (-20% within 700 units); enemy AS debuff not modelled (MEC-22)."
+          "model_status": "evaluable",
+          "note": "Enemy attack speed reduction aura (-20% multiplicative, floor 0.2 AS, MEC-22) applied in rotation, survive, and duel when equipped by the defender."
         }
       ]
     },

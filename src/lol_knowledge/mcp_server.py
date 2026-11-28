@@ -213,6 +213,16 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "allow_illegal_build": {"type": "boolean"},
                 "target": _TARGET_SCHEMA,
                 "target_count": {"type": "integer", "minimum": 1},
+                "target_flat_reduction": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Flat resistance reduction sources applied before penetration.",
+                },
+                "target_percent_reduction": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Percent resistance reduction shares (0..1) before penetration.",
+                },
             },
         },
     },

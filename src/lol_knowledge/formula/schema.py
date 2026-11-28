@@ -31,6 +31,7 @@ STAT_SCOPES_BY_STAT: dict[str, frozenset[str]] = {
     "tenacity": frozenset({"total"}),
     "lethality": frozenset({"total"}),
     "armor_penetration_percent": frozenset({"total"}),
+    "bonus_armor_penetration_percent": frozenset({"total"}),
     "magic_penetration_percent": frozenset({"total"}),
     "magic_penetration_flat": frozenset({"total"}),
     "ability_haste": frozenset({"total"}),

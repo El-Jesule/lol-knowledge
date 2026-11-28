@@ -265,8 +265,13 @@ class ItemCombat:
             raise RotationError("input momentum_stacks must be 0..100")
         self.momentum_stacks = Fraction(100) if mom is None else mom
 
-        # 3087 Statikk Shiv (Energized stacks: starts ready at 100, +15 per attack)
-        self.statikk_stacks = 100 if "3087" in self.item_ids else 0
+        # 3087 Statikk Shiv (Energized stacks: starts ready at 100, +15 per attack,
+        # optional movement recharge via --input energized_move_units_per_sec, 1 stack/24 units)
+        self.energized_move_rate = _nonneg_input(
+            inputs, "energized_move_units_per_sec"
+        ) or Fraction(0)
+        self.statikk_stacks: Fraction = Fraction(100) if "3087" in self.item_ids else Fraction(0)
+        self._last_energized_clock = Fraction(0)
 
         # 2512 Fiendhunter Bolts (Opening Barrage: 3 attacks in 8 s after R, 45 s CD)
         self.barrage_charges = 0
@@ -629,6 +634,22 @@ class ItemCombat:
             )
         return heals
 
+    def _advance_energized_movement(self, clock: Fraction) -> None:
+        """Accrue Energized stacks from movement (1 stack per 24 units moved) in --timeline."""
+        if (
+            not self.timeline
+            or "3087" not in self.item_ids
+            or self.energized_move_rate <= 0
+            or clock <= self._last_energized_clock
+        ):
+            self._last_energized_clock = max(self._last_energized_clock, clock)
+            return
+        dt = clock - self._last_energized_clock
+        self._last_energized_clock = clock
+        self.statikk_stacks = min(
+            Fraction(100), self.statikk_stacks + dt * self.energized_move_rate / Fraction(24)
+        )
+
     # --- Basic attack hook (6610, 2512, 3084, 3742, 3087, 3504, 2520) ---
 
     def on_attack(
@@ -796,8 +817,9 @@ class ItemCombat:
 
         # 5. 3087 Statikk Shiv (Electrospark + Electroshock: Energized chain lightning)
         if "3087" in self.item_ids:
+            self._advance_energized_movement(clock)
             if self.statikk_stacks >= 100:
-                self.statikk_stacks = 0
+                self.statikk_stacks = Fraction(0)
                 is_non_champ = self.target_kind in {"minion", "monster"}
                 raw = Fraction(90) if is_non_champ else Fraction(60)
                 max_bounces = _statikk_bounces(self.sheet.level)
@@ -820,7 +842,7 @@ class ItemCombat:
                 )
             else:
                 # 6 base Energized per attack + 9 from Electroshock = 15 per attack
-                self.statikk_stacks = min(100, self.statikk_stacks + 15)
+                self.statikk_stacks = min(Fraction(100), self.statikk_stacks + 15)
 
         # 6. 3504 Ardent Censer (Sanctify: +20 magic on-hit when active)
         if "3504" in self.item_ids and self._is_sanctify_active(clock):
@@ -879,8 +901,9 @@ class ItemCombat:
         """Evaluate specialized on-hit item procs triggered by ``applies_on_hit`` abilities."""
         procs: list[ItemProc] = []
         if "3087" in self.item_ids:
+            self._advance_energized_movement(clock)
             if self.statikk_stacks >= 100:
-                self.statikk_stacks = 0
+                self.statikk_stacks = Fraction(0)
                 is_non_champ = self.target_kind in {"minion", "monster"}
                 raw = (Fraction(90) if is_non_champ else Fraction(60)) * effectiveness
                 max_bounces = _statikk_bounces(self.sheet.level)
@@ -907,7 +930,7 @@ class ItemCombat:
                     )
                 )
             else:
-                self.statikk_stacks = min(100, self.statikk_stacks + 15)
+                self.statikk_stacks = min(Fraction(100), self.statikk_stacks + 15)
         if "3504" in self.item_ids and self._is_sanctify_active(clock):
             procs.append(
                 ItemProc(

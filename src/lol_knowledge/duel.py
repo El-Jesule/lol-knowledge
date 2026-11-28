@@ -18,7 +18,7 @@ from .damage import DamageType, format_number
 from .defense import DefenseSession, DefenseState, IncomingHit, open_defense_session
 from .errors import RotationError
 from .formula import ABILITY_OPS, FormulaError, evaluate_formula
-from .kit import Kit, sheet_stats
+from .kit import CC_BLOCKS_ABILITIES, Kit, sheet_stats
 from .resources import ResourceSummary
 from .rotation import (
     CRIT_MODES,
@@ -133,6 +133,20 @@ class DuelOutcome:
 
 
 @dataclass
+class _ActiveChannel:
+    """In-flight offensive channel delivering damage continuously until ``end`` or CC."""
+
+    source: str
+    step_label: str
+    step_crit: bool
+    start: Fraction
+    end: Fraction
+    last_accrued: Fraction
+    duration: Fraction
+    parts: tuple[Part, ...]
+
+
+@dataclass
 class _FighterRuntime:
     side: str
     spec: DuelFighterSpec
@@ -142,6 +156,7 @@ class _FighterRuntime:
     step_idx: int = 0
     pending_wait_target: Fraction | None = None
     exhausted_until: Fraction | None = None
+    active_channel: _ActiveChannel | None = None
     damage_dealt: Fraction = Fraction(0)
     damage_taken: Fraction = Fraction(0)
     healing_done: Fraction = Fraction(0)
@@ -232,6 +247,10 @@ def _step_min_clock(
     base = max(clock, st.stasis_until) if (st.stasis_until and st.stasis_until > clock) else clock
     if step.wait is not None:
         return base
+    if fighter.active_channel is not None and fighter.active_channel.end > base:
+        base = fighter.active_channel.end
+    if st.channeling_until is not None and st.channeling_until > base:
+        base = st.channeling_until
     if step.item_id is not None:
         if step.item_id in _QSS_ITEM_IDS:
             return base
@@ -482,6 +501,18 @@ def _phase1_activate_defensives(payload: _ActionPayload, at: Fraction) -> None:
         payload.pre_labels.append(Label.OFFICIAL)
         return
 
+    if step.item_id == "3157":
+        z_lbls, z_nts = actor.defense.activate_item("3157", at)
+        payload.pre_labels.extend(z_lbls)
+        payload.pre_notes.extend(z_nts)
+        if actor.active_channel is not None and at < actor.active_channel.end:
+            payload.pre_notes.append(
+                f"{actor.active_channel.source}: channel interrupted at "
+                f"{format_number(at)} s by 3157 stasis"
+            )
+            actor.active_channel = None
+        return
+
     if step.slot is not None and step.slot in actor.spec.ranks:
         shs, hls, lbls, nts = actor.defense.activate_ability_cast(
             step.slot, actor.spec.ranks[step.slot], step.case, at
@@ -534,7 +565,45 @@ def _phase2_compute_offense(payload: _ActionPayload, at: Fraction) -> None:
         a_state.max_health,
         exhausted=_is_exhausted(actor, at),
     )
-    payload.step_result = actor.offense.step_one(payload.step, at, defer_ability_survival=True)
+    res = actor.offense.step_one(payload.step, at, defer_ability_survival=True)
+    # Defer offensive channeled damage over the declared channel_duration (MEC-18)
+    if payload.step.slot is not None and res.new_parts:
+        ab = actor.spec.kit.abilities.get(payload.step.slot)
+        case_spec = (
+            ab.case(payload.step.case)
+            if (ab is not None and payload.step.case is not None)
+            else (ab.cases[0] if (ab is not None and ab.cases) else None)
+        )
+        if (
+            case_spec is not None
+            and case_spec.channel_duration is not None
+            and case_spec.channel_duration > 0
+        ):
+            ch_dur = case_spec.channel_duration
+            ch_src = f"{actor.spec.sheet.champion.id} {payload.step.slot}"
+            actor.active_channel = _ActiveChannel(
+                source=ch_src,
+                step_label=payload.step.text,
+                step_crit=payload.step.crit,
+                start=at,
+                end=at + ch_dur,
+                last_accrued=at,
+                duration=ch_dur,
+                parts=res.new_parts,
+            )
+            payload.pre_notes.append(f"{ch_src}: started {format_number(ch_dur)} s channel")
+            res = DuelStepResult(
+                outcome=res.outcome,
+                new_parts=(),
+                heal_events=res.heal_events,
+                shield_events=res.shield_events,
+                health_cost=res.health_cost,
+                applied_grievous_until=res.applied_grievous_until,
+                applied_exhaust_until=res.applied_exhaust_until,
+                shield_reaver_ratio=res.shield_reaver_ratio,
+                cast_summoner=res.cast_summoner,
+            )
+    payload.step_result = res
     actor.actions_taken += 1
     if payload.is_scripted:
         actor.step_idx += 1
@@ -607,7 +676,7 @@ def _phase3_deliver_and_survive(
                         continue
                     if eval_dur.exact is None or eval_dur.exact <= 0:
                         continue
-                    _eff_dur, ss_heals, cc_lbls, cc_nts = p.defender.defense.apply_cc(
+                    eff_dur, ss_heals, cc_lbls, cc_nts = p.defender.defense.apply_cc(
                         cc,
                         eval_dur.exact,
                         at,
@@ -617,6 +686,21 @@ def _phase3_deliver_and_survive(
                         p.defender.healing_done += h_ev.amount
                     d_lbls.extend(cc_lbls)
                     d_nts.extend(cc_nts)
+                    if eff_dur > 0 and cc.kind in CC_BLOCKS_ABILITIES:
+                        reason = f"{cc.name} ({cc.kind})"
+                        d_nts.extend(p.defender.defense.interrupt_channel(at, reason))
+                        if (
+                            p.defender.active_channel is not None
+                            and at < p.defender.active_channel.end
+                        ):
+                            d_nts.append(
+                                f"{p.defender.active_channel.source}: channel interrupted at "
+                                f"{format_number(at)} s by {reason}"
+                            )
+                            p.defender.active_channel = None
+        if p.defender.defense.snapshot_state().health <= 0:
+            p.defender.active_channel = None
+            p.defender.defense.interrupt_channel(at, "death")
         delivery_results.append((p, dealt, sh_abs, hp_dmg, vamp_heals, reactive, d_lbls, d_nts))
 
     # 3c. Apply post-hit debuffs (Ignite / Grievous Wounds / Exhaust) & Thornmail reflect
@@ -704,6 +788,81 @@ def _phase3_deliver_and_survive(
         )
 
 
+def _deliver_channel_slice(
+    actor: _FighterRuntime,
+    defender: _FighterRuntime,
+    ch: _ActiveChannel,
+    frac: Fraction,
+    at: Fraction,
+) -> tuple[Fraction, Fraction, Fraction, list[HealEvent], Fraction, list[Label], list[str]]:
+    """Deliver a proportional time slice of an in-flight offensive channel (MEC-18)."""
+    total_dealt = Fraction(0)
+    total_shield_abs = Fraction(0)
+    total_hp_dmg = Fraction(0)
+    total_reactive = Fraction(0)
+    vamp_heals: list[HealEvent] = []
+    labels: list[Label] = []
+    notes: list[str] = []
+
+    for part in ch.parts:
+        slice_dmg = part.primary_damage * frac
+        if slice_dmg <= 0:
+            continue
+        hit_kind = "crit" if (part.kind == "attack" and ch.step_crit) else part.kind
+        hit = IncomingHit(
+            hit_kind,
+            part.damage_type,
+            slice_dmg,
+            f"{actor.side} {ch.step_label} (channel): {part.source}",
+            already_mitigated=True,
+            resistances_already_live=True,
+            time=at,
+            crit=ch.step_crit and part.kind == "attack",
+            label=part.label,
+        )
+        d_step = defender.defense.process_hit(hit)
+        actual_dmg = d_step.damage_after_flat
+        total_dealt += actual_dmg
+        total_shield_abs += d_step.shield_absorbed
+        total_hp_dmg += d_step.health_damage
+        total_reactive += d_step.reactive_damage
+        defender.damage_taken += actual_dmg
+        defender.shield_absorbed += d_step.shield_absorbed
+        for sh_ev in d_step.shields_granted:
+            defender.shield_granted += sh_ev.amount
+            defender.offense.notify_shield_granted(sh_ev.amount, at)
+        for h_ev in d_step.heals:
+            defender.healing_done += h_ev.amount
+        labels.append(d_step.label)
+        notes.extend(d_step.notes)
+
+        vamp_rate = part.healing.life_steal + part.healing.omnivamp
+        if vamp_rate > 0 and actual_dmg > 0:
+            raw_vamp = actual_dmg * vamp_rate
+            vamp_heals.append(
+                HealEvent(
+                    f"vamp ({part.source})",
+                    raw_vamp,
+                    raw_vamp,
+                    False,
+                    False,
+                    part.healing.label,
+                    part.healing.notes,
+                )
+            )
+
+    actor.damage_dealt += total_dealt
+    return (
+        total_dealt,
+        total_shield_abs,
+        total_hp_dmg,
+        vamp_heals,
+        total_reactive,
+        labels,
+        notes,
+    )
+
+
 def _accrue_both(
     fighter_a: _FighterRuntime,
     fighter_b: _FighterRuntime,
@@ -711,7 +870,7 @@ def _accrue_both(
     tie_break: str,
     events: list[DuelEvent],
 ) -> tuple[bool, bool]:
-    """Advance continuous HoTs/bleeds/burns/regen for both sides to ``until``."""
+    """Advance continuous HoTs/bleeds/burns/regen/channels for both sides to ``until``."""
     # 1. Defense continuous accruals (HoTs, Warmog, Doran's Shield, Second Wind, DD bleeds)
     a_d_heals, a_bleed, a_b_lbls, a_b_nts, _ = fighter_a.defense.accrue_to(until)
     b_d_heals, b_bleed, b_b_lbls, b_b_nts, _ = fighter_b.defense.accrue_to(until)
@@ -721,6 +880,76 @@ def _accrue_both(
     fighter_b.healing_done += b_h_gain
     fighter_a.damage_taken += a_bleed
     fighter_b.damage_taken += b_bleed
+
+    # 1b. Accrue in-flight offensive channels (MEC-18)
+    ch_pairs = (
+        ((fighter_b, fighter_a), (fighter_a, fighter_b))
+        if tie_break == "b_first"
+        else ((fighter_a, fighter_b), (fighter_b, fighter_a))
+    )
+    ch_records: list[
+        tuple[_FighterRuntime, str, Fraction, Fraction, Fraction, Fraction, list[Label], list[str]]
+    ] = []
+    for actor, defender in ch_pairs:
+        ch = actor.active_channel
+        if ch is None:
+            continue
+        if tie_break != "simultaneous" and actor.defense.snapshot_state().health <= 0:
+            actor.active_channel = None
+            continue
+        seg_end = min(until, ch.end)
+        if seg_end > ch.last_accrued:
+            frac = (seg_end - ch.last_accrued) / ch.duration
+            dealt, sh_abs, hp_dmg, vamp_heals, reactive, d_lbls, d_nts = _deliver_channel_slice(
+                actor, defender, ch, frac, seg_end
+            )
+            r_dmg, r_lbls, r_nts = _apply_reactive_reflect(actor, defender, reactive, seg_end)
+            v_gain = Fraction(0)
+            if vamp_heals:
+                v_gain, _, _, _ = actor.defense.apply_self_survival(vamp_heals, (), seg_end)
+                actor.healing_done += v_gain
+            ch.last_accrued = seg_end
+            if dealt > 0 or v_gain > 0 or r_dmg > 0:
+                ch_records.append(
+                    (
+                        actor,
+                        f"{ch.step_label} (channel)",
+                        dealt,
+                        sh_abs,
+                        hp_dmg,
+                        v_gain,
+                        [*d_lbls, *r_lbls],
+                        [*d_nts, *r_nts],
+                    )
+                )
+                actor.labels.extend([*d_lbls, *r_lbls])
+        if ch.last_accrued >= ch.end or actor.defense.snapshot_state().health <= 0:
+            actor.active_channel = None
+
+    if ch_records:
+        a_ch_after = fighter_a.defense.snapshot_state()
+        b_ch_after = fighter_b.defense.snapshot_state()
+        for actor, ch_act, dealt, sh_abs, hp_dmg, v_gain, lbls, nts in ch_records:
+            events.append(
+                DuelEvent(
+                    index=len(events) + 1,
+                    time=until,
+                    actor=actor.side,
+                    action=ch_act,
+                    damage_dealt=dealt,
+                    shield_absorbed=sh_abs,
+                    health_damage=hp_dmg,
+                    healing_done=v_gain,
+                    shield_granted=Fraction(0),
+                    reactive_damage=Fraction(0),
+                    a_health_after=a_ch_after.health,
+                    a_shield_after=a_ch_after.shield,
+                    b_health_after=b_ch_after.health,
+                    b_shield_after=b_ch_after.shield,
+                    label=weakest(lbls) if lbls else Label.OFFICIAL,
+                    notes=tuple(dict.fromkeys(nts)),
+                )
+            )
 
     # Sync offense targets before accruing burns/delayed procs
     a_st = fighter_a.defense.snapshot_state()
@@ -988,6 +1217,12 @@ def evaluate_duel(
             rt_b.defense.next_event_time(clock, max_duration),
             rt_a.offense.next_pending_time(clock, max_duration),
             rt_b.offense.next_pending_time(clock, max_duration),
+            rt_a.active_channel.end
+            if (rt_a.active_channel is not None and clock < rt_a.active_channel.end)
+            else None,
+            rt_b.active_channel.end
+            if (rt_b.active_channel is not None and clock < rt_b.active_channel.end)
+            else None,
         ):
             if pending_t is not None and pending_t <= max_duration:
                 candidates.append(pending_t)
@@ -1109,8 +1344,7 @@ def evaluate_duel(
 
     notes: list[str] = [
         f"duel: mode={mode}, tie_break={tie_break}, max_duration={format_number(max_duration)} s; "
-        "positioning, skillshot misses, channel interruptions, and cast animation times "
-        "are not modelled",
+        "positioning, skillshot misses, and cast animation times are not modelled",
         *(f"A: {n}" for n in rt_a.offense.get_notes()),
         *(f"A defense: {n}" for n in def_out_a.notes),
         *(f"B: {n}" for n in rt_b.offense.get_notes()),

@@ -255,6 +255,11 @@ def apply_one_active_effect(
         else:
             rt.active_invuln_ends.append((end_t, src, eff_lbl))
         return
+    ch_slot = slot if eff.channel_duration is not None else None
+    if eff.channel_duration is not None and eff.channel_duration > 0:
+        rt.active_channel_slot = slot
+        rt.active_channel_end = (at + eff.channel_duration) if rt.sim.timeline else None
+        rt.active_channel_source = src
     if eff.kind == "stat_bonus" and eff.stat is not None:
         if eff.stat == "health":
             gain = rt.current_max_health * val / 100 if eff.mode == "percent" else val
@@ -272,10 +277,10 @@ def apply_one_active_effect(
     elif eff.kind == "damage_taken_modifier":
         if eff.mode == "percent":
             frac = val / 100 if val > 1 else val
-            rt.active_percent_dr.append((end_t, eff.damage_type, frac, src, eff_lbl))
+            rt.active_percent_dr.append((end_t, eff.damage_type, frac, src, eff_lbl, ch_slot))
         else:
             rt.active_flat_dr.append(
-                (end_t, eff.damage_type, val, eff.damage_reduction_cap, src, eff_lbl)
+                (end_t, eff.damage_type, val, eff.damage_reduction_cap, src, eff_lbl, ch_slot)
             )
     elif eff.kind == "shield":
         rev_amp = rt.sim._revitalize_amp(rt.health)
@@ -299,7 +304,7 @@ def apply_one_active_effect(
         labels_out.append(sh_label)
     elif eff.kind == "heal":
         assert dur is not None and dur > 0
-        rt.active_hots.append((at + dur, val / dur, src, eff_lbl, eff.uses_hsp))
+        rt.active_hots.append((at + dur, val / dur, src, eff_lbl, eff.uses_hsp, ch_slot))
         labels_out.append(eff_lbl)
         notes_out.append(f"{src} started {format_number(val)} heal over {format_number(dur)} s")
 
@@ -630,6 +635,8 @@ def apply_cc(
     rt.clock = max(rt.clock, at)
     if rt.sim.timeline and rt.ga_stasis_until is not None and rt.clock < rt.ga_stasis_until:
         return Fraction(0), [], [Label.OFFICIAL], ["CC ignored during 4 s GA stasis"]
+    if rt.sim.timeline and rt.zhonya_stasis_until is not None and rt.clock < rt.zhonya_stasis_until:
+        return Fraction(0), [], [Label.OFFICIAL], ["CC ignored during 2.5 s Zhonya stasis"]
     if blocked_by_spell_shield:
         return Fraction(0), [], [cc.label], [f"{cc.name}: blocked by spell shield"]
     # Intercept zero-damage pure-CC spells with an unconsumed spell shield
@@ -853,7 +860,7 @@ def apply_damage_reductions(
 
     # Defender active ability percent damage reduction (e.g. Alistar R, Garen W, Yi W)
     if rt.active_percent_dr and incoming > 0 and rt.health > 0 and hit.damage_type is not None:
-        for end_t, dt_filter, frac, src, lbl in rt.active_percent_dr:
+        for end_t, dt_filter, frac, src, lbl, _ in rt.active_percent_dr:
             if end_t is not None and rt.clock >= end_t:
                 continue
             if dt_filter is not None and hit.damage_type is not dt_filter:
@@ -1017,7 +1024,7 @@ def apply_damage_reductions(
 
     # Defender active ability flat damage reduction (e.g. Leona W Eclipse)
     if rt.active_flat_dr and incoming - flat_red > 0 and hit.damage_type is not None:
-        for end_t, dt_filter, flat_val, dr_cap, src, lbl in rt.active_flat_dr:
+        for end_t, dt_filter, flat_val, dr_cap, src, lbl, _ in rt.active_flat_dr:
             if end_t is not None and rt.clock >= end_t:
                 continue
             if dt_filter is not None and hit.damage_type is not dt_filter:

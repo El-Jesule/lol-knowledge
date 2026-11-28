@@ -96,9 +96,13 @@ def apply_pre_damage_shields_and_heals(
                 sh_notes.extend(n for n in rt.sim.self_amp_notes if "shielding" in n)
             if dur is not None:
                 sh_notes.append(
-                    f"lasts {format_number(dur)} s (decay curve not modelled)"
-                    if title.startswith("3053 ")
-                    else f"lasts {format_number(dur)} s"
+                    f"decays linearly over {format_number(dur)} s"
+                    if (title.startswith("3053 ") and rt.sim.timeline)
+                    else (
+                        f"lasts {format_number(dur)} s (linear decay requires --timeline)"
+                        if title.startswith("3053 ")
+                        else f"lasts {format_number(dur)} s"
+                    )
                 )
             dep_labels = [
                 rt.sim.stat_origin[k][1]
@@ -122,12 +126,18 @@ def apply_pre_damage_shields_and_heals(
                 tuple(sh_notes),
             )
             granted.append(ev)
+            sh_decay = (
+                sh_amt / dur
+                if (title.startswith("3053 ") and rt.sim.timeline and dur is not None and dur > 0)
+                else Fraction(0)
+            )
             rt.shields.append(
                 _ActiveShield(
                     ev.source,
                     sh_amt,
                     shield_kind,
                     None if (not rt.sim.timeline or dur is None) else rt.clock + dur,
+                    decay_rate=sh_decay,
                 )
             )
             step_labels.append(ev.label)
@@ -155,7 +165,10 @@ def apply_pre_damage_shields_and_heals(
                 threshold = Fraction(str(lim["value"])) / 100
         if projected_hp < threshold * rt.current_max_health:
             dur = Fraction(str(eff.get("duration_seconds", 5)))
-            cd = Fraction(str(eff.get("cooldown_seconds", 90)))
+            cd = scale_item_cooldown(
+                Fraction(str(eff.get("cooldown_seconds", 90))),
+                rt.sim.item_haste,
+            )
             rt.lifeline_used.add(title)
             if rt.sim.timeline:
                 rt.lifeline_ready[title] = rt.clock + cd
@@ -1109,12 +1122,19 @@ def accrue_continuous(
         for b in rt.stagger_bleeds:
             if t < b.end < until:
                 boundaries.append(b.end)
-        for h_end, _, _, _, _ in rt.active_hots:
+        for h_end, _, _, _, _, _ in rt.active_hots:
             if t < h_end < until:
                 boundaries.append(h_end)
         for hp_end, _ in rt.active_hp_buffs:
             if t < hp_end < until:
                 boundaries.append(hp_end)
+        for sh in rt.shields:
+            if sh.decay_rate > 0 and sh.remaining > 0:
+                zero_t = t + sh.remaining / sh.decay_rate
+                if t < zero_t < until:
+                    boundaries.append(zero_t)
+                if sh.expires_at is not None and t < sh.expires_at < until:
+                    boundaries.append(sh.expires_at)
         t_next = min(boundaries)
         span = t_next - t
 
@@ -1174,7 +1194,7 @@ def accrue_continuous(
                 h_lbl,
                 h_hsp,
             )
-            for h_end, h_raw, h_src, h_lbl, h_hsp in rt.active_hots
+            for h_end, h_raw, h_src, h_lbl, h_hsp, _ in rt.active_hots
             if h_end > t and h_raw > 0
         ]
         ahot_eff_rate = sum((x[1] for x in cur_hots), start=Fraction(0))
@@ -1186,6 +1206,9 @@ def accrue_continuous(
         if net_rate < 0 and rt.health + net_rate * span <= 0:
             lethal_span = rt.health / (-net_rate)
             t_die = t + lethal_span
+            for sh in rt.shields:
+                if sh.decay_rate > 0 and sh.remaining > 0:
+                    sh.remaining = max(Fraction(0), sh.remaining - sh.decay_rate * lethal_span)
             if sw_active and rt.sw_rate > 0:
                 sw_start_t = t if sw_start_t is None else sw_start_t
                 sw_end_t = t_die
@@ -1213,6 +1236,10 @@ def accrue_continuous(
             died_at = t_die
             t = t_die
             break
+
+        for sh in rt.shields:
+            if sh.decay_rate > 0 and sh.remaining > 0:
+                sh.remaining = max(Fraction(0), sh.remaining - sh.decay_rate * span)
 
         if bleed_rate > 0:
             bleed_total += bleed_rate * span

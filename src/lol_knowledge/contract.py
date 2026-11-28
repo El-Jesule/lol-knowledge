@@ -114,6 +114,25 @@ def _optional_fraction(params: Mapping[str, Any], key: str) -> Fraction | None:
         raise ContractInputError("invalid_input", str(exc)) from exc
 
 
+def _fraction_list(params: Mapping[str, Any], key: str) -> list[Fraction]:
+    raw = params.get(key)
+    if raw is None:
+        return []
+    if isinstance(raw, (int, float, str)) and not isinstance(raw, bool):
+        raw = [raw]
+    if not isinstance(raw, list):
+        raise ContractInputError("invalid_input", f"parameter {key!r} must be a list of numbers")
+    out: list[Fraction] = []
+    for item in raw:
+        if isinstance(item, bool) or not isinstance(item, (int, float, str)):
+            raise ContractInputError("invalid_input", f"parameter {key!r} entries must be numbers")
+        try:
+            out.append(to_fraction(str(item), key))
+        except DamageInputError as exc:
+            raise ContractInputError("invalid_input", str(exc)) from exc
+    return out
+
+
 def _str_list(params: Mapping[str, Any], key: str) -> list[str]:
     val = params.get(key)
     if val is None:
@@ -608,6 +627,8 @@ def _handle_ability(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         inputs=inputs,
         allow_illegal=bool(params.get("allow_illegal_build", False)),
     )
+    flat_reds = _fraction_list(params, "target_flat_reduction")
+    pct_reds = _fraction_list(params, "target_percent_reduction")
     outcome = evaluate_ability(
         kit,
         sheet,
@@ -617,6 +638,8 @@ def _handle_ability(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         case=None if case is None else str(case),
         inputs=inputs,
         target_count=target_count,
+        flat_reduction=flat_reds,
+        percent_reduction=pct_reds,
     )
     payload = ability_to_dict(outcome, sheet, target)
     return {

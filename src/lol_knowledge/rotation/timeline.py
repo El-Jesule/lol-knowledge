@@ -178,8 +178,12 @@ class _TimelineMixin:
         for end_t, ms_pct, ms_src, ms_lbl in self._summoner_ms_buffs:
             if end_t is None or at < end_t:
                 ops.append(("p", "move_speed", ms_pct, ms_src, ms_lbl, ""))
-        for end_t, stat_id, mode, amount, src, lbl in self._ability_stat_buffs.values():
+        self._crit_stat_buffs = []
+        for end_t, stat_id, mode, amount, src, lbl, cond in self._ability_stat_buffs.values():
             if end_t is not None and at >= end_t:
+                continue
+            if cond == "critical_strike":
+                self._crit_stat_buffs.append((stat_id, amount, src, lbl))
                 continue
             if mode == "percent_ms":
                 ops.append(("p", stat_id, amount, src, lbl, ""))
@@ -235,7 +239,9 @@ class _TimelineMixin:
             if effect.cooldown is not None:
                 if clock < self.timed_ready.get(effect.title, Fraction(0)):
                     continue
-                opened_cooldowns[effect.title] = clock + effect.cooldown
+                opened_cooldowns[effect.title] = clock + scale_item_cooldown(
+                    effect.cooldown, self.rune_combat.item_haste
+                )
             assert effect.duration is not None
             value, labels = self._value(effect, target_stats)
             self.windows[_key(effect)] = _Window(
@@ -349,7 +355,9 @@ class _TimelineMixin:
             log.clear()
             if effect.cooldown is not None:
                 if self.timeline is not None:
-                    self.proc_ready[effect.title] = clock + effect.cooldown
+                    self.proc_ready[effect.title] = clock + scale_item_cooldown(
+                        effect.cooldown, self.rune_combat.item_haste
+                    )
                 else:
                     self.proc_fired.add(effect.title)
                     self.notes.append(
@@ -434,7 +442,7 @@ class _TimelineMixin:
                 *(b_end for b_end, _, _, _, _ in self._summoner_burns),
                 *(
                     b_end
-                    for b_end, _, _, _, _, _ in self._ability_stat_buffs.values()
+                    for b_end, _, _, _, _, _, _ in self._ability_stat_buffs.values()
                     if b_end is not None
                 ),
                 *(window.end for window in self.windows.values()),

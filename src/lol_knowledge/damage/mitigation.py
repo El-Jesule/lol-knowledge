@@ -95,6 +95,7 @@ class Modifiers:
     flat_reduction: tuple[Fraction, ...] = ()
     percent_reduction: tuple[Fraction, ...] = ()
     percent_penetration: tuple[Fraction, ...] = ()
+    bonus_percent_penetration: tuple[Fraction, ...] = ()
     flat_penetration: tuple[Fraction, ...] = ()
 
     def __post_init__(self) -> None:
@@ -102,6 +103,9 @@ class Modifiers:
             "flat_reduction": _amounts(self.flat_reduction, "flat reduction"),
             "percent_reduction": _shares(self.percent_reduction, "percent reduction"),
             "percent_penetration": _shares(self.percent_penetration, "percent penetration"),
+            "bonus_percent_penetration": _shares(
+                self.bonus_percent_penetration, "bonus percent penetration"
+            ),
             "flat_penetration": _amounts(self.flat_penetration, "flat penetration"),
         }
         for field_name, value in normalized.items():
@@ -113,6 +117,7 @@ class Modifiers:
             self.flat_reduction
             or self.percent_reduction
             or self.percent_penetration
+            or self.bonus_percent_penetration
             or self.flat_penetration
         )
 
@@ -146,13 +151,17 @@ def _remaining(shares: tuple[Fraction, ...]) -> Fraction:
 
 
 def effective_resistance(
-    resistance: Number, modifiers: Modifiers = NO_MODIFIERS
+    resistance: Number,
+    modifiers: Modifiers = NO_MODIFIERS,
+    *,
+    base_resistance: Number | None = None,
 ) -> ResistanceTrace:
     """Apply reductions and penetrations to a resistance, in the game's order.
 
     1. Flat reduction: subtracted; it may push the resistance below zero.
     2. Percent reduction: multiplicative; skipped at zero or below.
     3. Percent penetration: multiplicative; skipped at zero or below.
+       3b. Bonus percent penetration: multiplicative on the bonus share only (MEC-11).
     4. Flat penetration: subtracted, never below zero; skipped at zero or below.
     """
     initial = to_fraction(resistance, "resistance")
@@ -172,7 +181,23 @@ def effective_resistance(
 
     after_percent_penetration = after_percent_reduction
     if after_percent_reduction > 0:  # pragma: no mutate
-        after_percent_penetration *= _remaining(modifiers.percent_penetration)
+        total_pen_rem = _remaining(modifiers.percent_penetration)
+        if modifiers.bonus_percent_penetration:
+            if base_resistance is None:
+                raise DamageInputError("bonus percent penetration requires target base_resistance")
+            base_val = to_fraction(base_resistance, "base resistance")
+            if initial > 0:
+                bonus_initial = max(ZERO, initial - base_val)
+                bonus_after_red = bonus_initial * (after_percent_reduction / initial)
+            else:
+                bonus_after_red = ZERO
+            base_after_red = after_percent_reduction - bonus_after_red
+            bonus_pen_rem = _remaining(modifiers.bonus_percent_penetration)
+            after_percent_penetration = (
+                base_after_red * total_pen_rem + bonus_after_red * total_pen_rem * bonus_pen_rem
+            )
+        else:
+            after_percent_penetration *= total_pen_rem
 
     effective = after_percent_penetration
     if after_percent_penetration > 0:  # pragma: no mutate
@@ -208,6 +233,8 @@ def mitigate(
     damage_type: DamageType | str,
     resistance: Number | None = None,
     modifiers: Modifiers = NO_MODIFIERS,
+    *,
+    base_resistance: Number | None = None,
 ) -> DamageResult:
     """Return the post-mitigation damage of one damage instance.
 
@@ -227,6 +254,6 @@ def mitigate(
 
     if resistance is None:
         raise DamageInputError(f"{kind.value} damage needs the target's resistance")
-    trace = effective_resistance(resistance, modifiers)
+    trace = effective_resistance(resistance, modifiers, base_resistance=base_resistance)
     multiplier = damage_multiplier(trace.effective)
     return DamageResult(kind, raw, modifiers, trace, multiplier, raw * multiplier)

@@ -953,7 +953,49 @@ class _EffectsMixin:
                 modifiers,
                 percent_reduction=(*modifiers.percent_reduction, *pct_shreds),
             )
-        mitigation = mitigate(raw, damage_type, self.target.resistance(damage_type), modifiers)
+        base_res: Fraction | None = None
+        if damage_type is DamageType.PHYSICAL:
+            bonus_pens: list[Fraction] = []
+            sheet_bonus_pen = self.sheet["bonus_armor_penetration_percent"].total()
+            if sheet_bonus_pen > 0:
+                bonus_pens.append(sheet_bonus_pen)
+                labels = [*labels, self.sheet["bonus_armor_penetration_percent"].label]
+            if crit and self._crit_stat_buffs:
+                for st_id, amount, buff_src, buff_lbl in self._crit_stat_buffs:
+                    if st_id != "bonus_armor_penetration_percent":
+                        continue
+                    pen_frac = amount / 100 if amount > 1 else amount
+                    if pen_frac > 0:
+                        bonus_pens.append(pen_frac)
+                        labels = [*labels, buff_lbl]
+                        notes = (
+                            *notes,
+                            f"{buff_src}: +{format_number(pen_frac * 100)}% "
+                            "bonus armor penetration on crit",
+                        )
+            if bonus_pens:
+                if self.target.base_armor is not None:
+                    base_res = self.target.base_armor
+                    modifiers = replace(
+                        modifiers,
+                        bonus_percent_penetration=(
+                            *modifiers.bonus_percent_penetration,
+                            *bonus_pens,
+                        ),
+                    )
+                else:
+                    labels = [*labels, Label.PENDING]
+                    notes = (
+                        *notes,
+                        "bonus armor penetration requires target base armor (--target-champion)",
+                    )
+        mitigation = mitigate(
+            raw,
+            damage_type,
+            self.target.resistance(damage_type),
+            modifiers,
+            base_resistance=base_res,
+        )
         if damage_type in PENETRATION:
             percent, flat = PENETRATION[damage_type]
             labels = [*labels, self.sheet[percent].label, self.sheet[flat].label]
@@ -991,10 +1033,7 @@ class _EffectsMixin:
             return True
         if any("critical_strike" in w.effect.conditions for w in self.active_dealt):
             return True
-        for end_t, stat_id, *_rest in self._ability_stat_buffs.values():
-            if stat_id == "bonus_armor_penetration_percent" and (end_t is None or self.now < end_t):
-                return True
-        return False
+        return bool(self._crit_stat_buffs)
 
     def _expected_part(
         self,

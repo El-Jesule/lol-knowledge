@@ -15,7 +15,7 @@ from ..resources import ResourceEvent, ResourceTracker, StepResourceCost, resolv
 from ..rune_combat import RuneCombat
 from ..runes import Rune, RuneData, fraction_input, int_input
 from ..scenario import Target
-from ..stats import Label, StatBlocked, StatSheet, weakest
+from ..stats import Label, StatBlocked, StatSheet, weakest, with_attack_speed_slow
 from ..summoners import SummonerSpellData, SummonerSpellSpec, resolve_loadout, summoner_spell_haste
 from ..survival import GRIEVOUS_WOUNDS_REDUCTION, HealEvent, ShieldEvent
 from .combat_steps import _CombatStepsMixin
@@ -101,8 +101,9 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
         self._summoner_ms_buffs: list[tuple[Fraction | None, Fraction, str, Label]] = []
         self._summoner_burns: list[tuple[Fraction, Fraction, str, Label, tuple[str, ...]]] = []
         self._ability_stat_buffs: dict[
-            str, tuple[Fraction | None, str, str, Fraction, str, Label]
+            str, tuple[Fraction | None, str, str, Fraction, str, Label, str | None]
         ] = {}
+        self._crit_stat_buffs: list[tuple[str, Fraction, str, Label]] = []
         self.attacker_exhausted = Fraction(str(inputs.get("exhausted", 0))) > 0
         self.timeline = self._timeline() if timeline else None
         self.crit_base, self.holder_range, self.inputs = crit_base, holder_range, inputs
@@ -415,6 +416,7 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
                 "several Energized items: whether their Energized effects stack is not verified"
             )
             self.weakened = True
+        as_slow_applied = False
         for effect in defender:
             kind = effect.component.get("kind")
             if (
@@ -430,8 +432,43 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
                 and effect.component.get("effect") == "grievous_wounds"
             ):
                 self.defender_grievous.append(effect)
+            elif (
+                kind == "stat_modifier"
+                and effect.component.get("stat") == "attack_speed"
+                and effect.component.get("mode") == "percent"
+            ):
+                pct, stat_labels = self._value(effect, self.target.stats)
+                slow = -pct / 100
+                if slow > 0:
+                    src = f"target {effect.title} ({effect.name})"
+                    lbl = weakest([effect.label, *stat_labels])
+                    self.base_sheet = with_attack_speed_slow(self.base_sheet, slow, src, lbl)
+                    as_slow_applied = True
+                    self.notes.append(f"{src}: -{format_number(slow * 100)}% attack speed (MEC-22)")
             else:
                 self._skip(effect, f"{effect.trigger} {kind}", owner="target")
+        if "attack_speed_slow" in inputs and not any(
+            "attack_speed_slow" in c.source for c in self.base_sheet["attack_speed"].contributions
+        ):
+            slow_in = fraction_input(inputs, "attack_speed_slow")
+            if slow_in is not None and slow_in > 0:
+                if slow_in > 1:
+                    raise RotationError(
+                        f"input attack_speed_slow must be between 0 and 1, got {slow_in}"
+                    )
+                self.base_sheet = with_attack_speed_slow(
+                    self.base_sheet,
+                    slow_in,
+                    f"scenario input attack_speed_slow (-{format_number(slow_in * 100)}%)",
+                    Label.DERIVED,
+                )
+                as_slow_applied = True
+        if as_slow_applied:
+            self.sheet = self.base_sheet
+            self.base_stats, self.base_origin = self.base_sheet.cached_sheet_stats()
+            self.stats, self.origin = self.base_stats, self.base_origin
+            if timeline:
+                self.timeline = self._timeline()
 
     def open_session(self) -> RotationSession:
         """Open a step-by-step offensive session sharing all ``_Rotation`` mechanics."""
@@ -617,7 +654,7 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
 
             if step.item_id is not None:
                 name, active_parts, act_heals, act_shields, reset_attack = self._item_active(
-                    step, target_stats, clock
+                    step, target_stats, clock, allow_utility=True
                 )
                 parts += active_parts
                 heal_events += act_heals

@@ -267,6 +267,7 @@ class _ActiveShield:
     remaining: Fraction
     shield_type: str
     expires_at: Fraction | None
+    decay_rate: Fraction = Fraction(0)
 
 
 @dataclass
@@ -305,6 +306,7 @@ class DefenseState:
     abilities_locked_until: Fraction | None = None
     suppressed_until: Fraction | None = None
     blinded_until: Fraction | None = None
+    channeling_until: Fraction | None = None
 
 
 @dataclass
@@ -326,6 +328,8 @@ class DefenseSession:
         [SummonerSpellSpec, Fraction],
         tuple[list[ShieldEvent], list[HealEvent], list[Label], list[str]],
     ]
+    activate_item: Callable[[str, Fraction], tuple[list[Label], list[str]]]
+    interrupt_channel: Callable[[Fraction, str], list[str]]
     apply_self_survival: Callable[
         [Sequence[HealEvent], Sequence[ShieldEvent], Fraction],
         tuple[Fraction, Fraction, list[HealEvent], list[ShieldEvent]],
