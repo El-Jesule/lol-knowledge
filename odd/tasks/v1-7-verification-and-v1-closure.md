@@ -1,19 +1,19 @@
-# Fase `v1.6` — Verificación Empírica en Partida (`QA-01`), Auditoría Legal (`OP-05`) y Cierre de `v1.x`
+# Fase `v1.7` — Verificación Empírica en Partida (`QA-01`), Auditoría Legal (`OP-05`) y Cierre de `v1.x`
 
-- **Versión objetivo:** `1.6.0` *(última versión de la serie `1.x` antes del salto a `v2.0`)*
+- **Versión objetivo:** `1.7.0` *(última versión de la serie `1.x` antes del salto a `v2.0`)*
 - **Estado:** Planificada — pendiente de implementación
-- **Prerrequisitos:** `v1.5.0` completada e integrada en `dev`
-- **Rama sugerida:** `chore/v1-6-verification-and-closure`
+- **Prerrequisitos:** `v1.6.0` completada e integrada en `dev`
+- **Rama sugerida:** `chore/v1-7-verification-and-closure`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`QA-01`, `OP-05`, `MEC-12`, `MEC-14..16`, `MEC-19..20`, `RUN-03`, `OBJ-10..11`)
-- **Modo de ejecución recomendado:** Mixto (sesión guiada de medición en Herramienta de Práctica + 2 pistas de agente: Pista A suite *golden* y ajustes de reglas; Pista B cierre documental/legal `OP-05` y auditoría integral de `1.6.0`).
+- **Modo de ejecución recomendado:** Mixto (sesión guiada de medición en Herramienta de Práctica + 2 pistas de agente: Pista A suite *golden* y ajustes de reglas; Pista B cierre documental/legal `OP-05` y auditoría integral de `1.7.0`).
 
 ---
 
 ## 1. Contexto y propósito del cierre `1.x`
 
-Con las fases `v1.1`–`v1.5` completadas, el motor determinista tendrá velocidad sub-milisegundo, arquitectura modular, crítico esperado, identidad automática, frontera de Pareto y los `173/173` campeones cubiertos.
+Con las fases `v1.1`–`v1.6` completadas, el motor determinista tendrá velocidad sub-milisegundo, arquitectura modular, crítico esperado, identidad automática, frontera de Pareto, inteligencia analítica (umbrales, curva de poder, autonomía de recursos y *Doctor de Builds*) y los `173/173` campeones cubiertos.
 
-Para cerrar definitivamente la familia **`1.x`** antes de construir encima el asistente en vivo de Selección de Campeones (`v2.0`), `v1.6` resuelve los dos últimos pilares de rigor del proyecto:
+Para cerrar definitivamente la familia **`1.x`** antes de construir encima el asistente en vivo de Selección de Campeones (`v2.0`), `v1.7` resuelve los dos últimos pilares de rigor del proyecto:
 
 1. **Contraste empírico en el cliente real (`QA-01`):** medir en la Herramienta de Práctica (*Practice Tool*) la lista acotada de interacciones que hoy degradan resultados a `Pendiente de verificación` por falta de confirmación directa en partida.
 2. **Saneamiento jurídico y de redistribución (`OP-05`):** cerrar las cuatro cuestiones abiertas en [`research/evidence/usage-conditions.md`](../../research/evidence/usage-conditions.md) para que el repositorio pueda publicarse o compartirse sin ambigüedades legales.
@@ -38,9 +38,9 @@ Para cerrar definitivamente la familia **`1.x`** antes de construir encima el as
    - Verificar que no exista ningún binario ni volcado íntegro del cliente (solo constantes numéricas mínimas o fixtures sintéticos para tests). Si algún recorte de `research/fixtures/` contiene estructura superflua del cliente, sustituirlo por datos mínimos o moverlo a regeneración local en `.cache/` documentada en `odd/procedures/patch-update.md`.
 2. Actualizar [`research/evidence/usage-conditions.md`](../../research/evidence/usage-conditions.md) cerrando las 4 cuestiones pendientes (distinción entre datos numéricos factuales y texto creativo bajo CC BY-SA 3.0, atribución de CommunityDragon/Wiki y bloque de aviso legal de Riot Games en [`README.md`](../../README.md) y [`lol-knowledge/INDEX.md`](../../lol-knowledge/INDEX.md)).
 
-### Paso 3 — Auditoría integral de cierre `v1.6.0` (Contrato, MCP y Rendimiento)
-1. Ejecutar barrido automatizado sobre los `173` campeones en `stats`, `rotation`, `duel` y `optimize` verificando `0` excepciones inesperadas y tiempos objetivos (`< 5 ms` consultas individuales en caliente, `< 1.000 ms` optimización estándar de 6 huecos).
-2. Actualizar [`README.md`](../../README.md), [`lol-knowledge/INDEX.md`](../../lol-knowledge/INDEX.md) y [`lol-knowledge/ai-layer.md`](../../lol-knowledge/ai-layer.md) al estado completo de `v1.6.0` y elevar `__version__` a `"1.6.0"`.
+### Paso 3 — Auditoría integral de cierre `v1.7.0` (Contrato, MCP y Rendimiento)
+1. Ejecutar barrido automatizado sobre los `173` campeones en `stats`, `rotation`, `duel`, `optimize` y `doctor` verificando `0` excepciones inesperadas y tiempos objetivos (`< 5 ms` consultas individuales en caliente, `< 1.000 ms` optimización estándar de 6 huecos).
+2. Actualizar [`README.md`](../../README.md), [`lol-knowledge/INDEX.md`](../../lol-knowledge/INDEX.md) y [`lol-knowledge/ai-layer.md`](../../lol-knowledge/ai-layer.md) al estado completo de `v1.7.0` y elevar `__version__` a `"1.7.0"`.
 
 ---
 
