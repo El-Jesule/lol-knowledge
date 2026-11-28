@@ -1,8 +1,8 @@
 # Impacto crítico
 
 - **Ámbito:** regla general del juego para los ataques básicos que asestan un impacto crítico, y para la probabilidad de crítico. La usa `python -m lol_knowledge rotation` en los pasos `attack:crit`.
-- **Parche de referencia:** cliente 16.22 (2026-11-15). El daño crítico base es 200 % desde el parche 26.1.
-- **Fecha de consulta:** 2026-11-15 (probabilidad de crítico y pasivas de Yasuo y Yone: 2026-11-16)
+- **Parche de referencia:** cliente 16.23 y Data Dragon 16.23.1 (actualizado 2026-11-28). El daño crítico base es 200 % desde el parche 26.1.
+- **Fecha de consulta:** 2026-11-15 (probabilidad de crítico y pasivas de Yasuo y Yone: 2026-11-16; valor esperado y habilidades críticas `v1.3.0`: 2026-11-28)
 
 ## Fuentes
 
@@ -54,7 +54,20 @@ probabilidad = min(base + crecimiento(n) + Σ objetos_i, 100 %)
 
 **Implementación (`Calculado`):** `src/lol_knowledge/stats/registry.py` declara `crit_chance` como fracción aditiva con `cap` 1. La hoja añade la base de Data Dragon como aporte `Oficial`; si `crit` o `critperlevel` dejaran de valer 0, la estadística se bloquea, porque su unidad no está documentada. El total respeta el tope y `bonus` conserva el exceso (el texto añade `(capped at 100%)`). Para Yasuo y Yone, la hoja añade un aporte igual a la suma del resto (la duplicación) y, si el total pasa del 100 %, un aporte de daño de ataque adicional con el exceso. `rotation` aplica la reducción del 5 % a su multiplicador crítico con una nota. Las Flechas de los Yun Tal entran por el escenario `max_stacks` del catálogo ([objetos](../objects/README.md)), con la nota `scenario: maximum stacks`. Pruebas: `tests/test_stats_crit_chance.py`, `tests/test_rotation.py`, `tests/test_stats_item_scenarios.py` y `tests/test_stats_real_items.py`.
 
+## Valor esperado de crítico y habilidades críticas (`Calculado`, `v1.3.0`)
+
+- **Modos de evaluación (`--crit-mode explicit|expected`):**
+  - `explicit` *(por defecto en `rotation` y `duel`)*: cada paso declara si critica (`attack:crit`) o no (`attack`), conservando la trazabilidad determinista por tirada y la equivalencia histórica.
+  - `expected` *(opt-in en `rotation`/`duel` y por defecto en `optimize`)*: para todo ataque básico sin modificador `:crit` (respetando la regla propia de Ashe que ya escala determinísticamente con `crit_chance`) y toda habilidad declarada con `can_crit = true`, el motor calcula con aritmética exacta `Fraction` la esperanza matemática:
+
+```text
+E[D] = (1 − p) × D_no_crit + p × D_crit
+```
+
+- **Modificadores exclusivos de crítico (`Calculado`):** reducciones anti-crítico como *Presagio de Randuin* (`data:item:3143`, `-30 %`) y penetraciones condicionadas a crítico (como `Yasuo R`, `+60 %` pen. armadura adicional) se aplican únicamente a la rama crítica `p × D_crit`. En `--timeline`, *Flechas de los Yun Tal* (`data:item:3032`) reembolsa el enfriamiento esperado `1 + p` segundos por ataque. Los críticos forzados (*Cielo desgarrado* `data:item:6610`, *Pernos cazademonios* `data:item:2512`) no se duplican en modo `expected`.
+- **Habilidades que critican (`Derivado`, cliente `16.23`):** cada `CaseSpec` (o parte individual en `Yasuo Q` y `Yone Q`, donde solo el escalado de DA critica) puede declarar `can_crit: true` y `crit_bonus_multiplier: c` (`1` por defecto; ej. `0,5` en `Samira Q`, `0,45` en `MissFortune R`, `0,3` en `Garen E`). El multiplicador efectivo de la rama crítica es `1 + c × (M − 1)` donde `M` es el multiplicador crítico del campeón tras su pasiva y objetos (`Filo infinito` `data:item:3031`).
+
 ## Fuera de alcance
 
-- **Valor esperado del crítico:** la rotación no usa la probabilidad. Cada paso dice si critica (`attack:crit`) o no (`attack`).
-- **Habilidades que critican** y otras reducciones específicas de campeón: dependen del kit de cada campeón. Las de Yasuo y Yone sí están modeladas, porque afectan a su hoja y a sus ataques básicos.
+- **Corrección pseudoaleatoria por tirada individual:** en modo `expected` se evalúa la esperanza exacta en régimen estacionario, no secuencias PRNG concretas.
+- **Resto de campeones aún no curados con `can_crit`:** las 22 curaciones prioritarias de `v1.3.0` cubren los principales tiradores y luchadores de crítico; las habilidades restantes figuran en su `not_modelled`.
