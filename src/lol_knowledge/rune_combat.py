@@ -106,9 +106,13 @@ class RuneCombat:
         self._ready: dict[int, Fraction] = {}
         self._demolish_hits = 0
         self._delayed: list[DelayedRuneProc] = []
+        self._has_stat_bonuses = False
+        self._has_dealt_modifiers = False
 
         if not rune_ids or data is None:
             return
+        self._has_stat_bonuses = True
+        self._has_dealt_modifiers = True
         self._base = Label.DERIVED if data.matches_patch(sheet.champion.patch) else Label.PENDING
         seen: set[int] = set()
         for rune_id in rune_ids:

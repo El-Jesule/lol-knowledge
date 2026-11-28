@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
 from ..damage import DamageType, format_number, mitigate
+from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import KitError, RotationError, StatsError
 from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
 from ..item_combat import ItemHeal, ItemProc
@@ -183,7 +184,7 @@ class _CombatStepsMixin:
         target_stats: Mapping[str, Fraction],
         empowered: bool = False,
         active_empowers: Sequence[_Effect] = (),
-        clock: Fraction = Fraction(0),
+        clock: Fraction = ZERO,
     ) -> tuple[list[Part], list[HealEvent]]:
         attack_damage = self.sheet["attack_damage"]
         raw = attack_damage.total()
@@ -191,9 +192,7 @@ class _CombatStepsMixin:
         notes: list[str] = []
         source = "basic attack: total attack damage"
         use_expected = self.crit_mode == "expected" and not step.crit
-        crit_p, crit_p_label = (
-            self._crit_chance() if use_expected else (Fraction(0), Label.OFFICIAL)
-        )
+        crit_p, crit_p_label = self._crit_chance() if use_expected else (ZERO, Label.OFFICIAL)
         ov = self.item_combat.on_attack(
             step_crit=step.crit,
             normal_crit_multiplier=self._normal_crit_value(),
@@ -203,7 +202,7 @@ class _CombatStepsMixin:
             crit_prob=crit_p if use_expected else None,
         )
         eff_crit = step.crit or ov.crit_multiplier_override is not None
-        self._last_attack_crit_prob = Fraction(1) if eff_crit else crit_p
+        self._last_attack_crit_prob = ONE if eff_crit else crit_p
         crit_info = self._crit_multiplier(step)
         if crit_info is not None:
             multiplier, crit_labels, crit_notes, crit_suffix = crit_info
@@ -211,7 +210,7 @@ class _CombatStepsMixin:
             labels += crit_labels
             notes += crit_notes
             source += crit_suffix
-            if use_expected and self.sheet.champion.id == "Ashe" and crit_p > 0:
+            if use_expected and self.sheet.champion.id == "Ashe" and crit_p.numerator > 0:
                 attack_part = self._expected_part(
                     "attack",
                     source,
@@ -242,12 +241,13 @@ class _CombatStepsMixin:
             attack_part = self._part(
                 "attack", source, DamageType.PHYSICAL, raw, labels, True, target_stats, notes
             )
-        elif use_expected and crit_p > 0:
+        elif use_expected and crit_p.numerator > 0:
             multiplier, crit_labels, crit_notes = self._crit_multiplier_details(step.text)
             labels.extend([crit_p_label, *crit_labels, *ov.labels])
             notes.extend([*crit_notes, *ov.notes])
             source += (
-                f" x expected crit ({format_number(crit_p * 100)}% at {format_number(multiplier)}x)"
+                f" x expected crit ({format_number(crit_p * HUNDRED)}% at "
+                f"{format_number(multiplier)}x)"
             )
             attack_part = self._expected_part(
                 "attack",
@@ -261,13 +261,15 @@ class _CombatStepsMixin:
                 notes,
             )
         else:
-            labels.extend(ov.labels)
-            notes.extend(ov.notes)
+            if ov.labels:
+                labels.extend(ov.labels)
+            if ov.notes:
+                notes.extend(ov.notes)
             attack_part = self._part(
                 "attack", source, DamageType.PHYSICAL, raw, labels, eff_crit, target_stats, notes
             )
         parts = [attack_part]
-        if ov.bonus_true_damage_ratio > 0:
+        if ov.bonus_true_damage_ratio.numerator > 0:
             parts.append(
                 self._part(
                     "item",
@@ -281,26 +283,39 @@ class _CombatStepsMixin:
                     apply_modifiers=False,
                 )
             )
-        attack_heals = self._convert_item_heals(ov.heals, clock)
-        for proc in ov.extra_procs:
-            p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
-            parts.append(p_part)
-            attack_heals.extend(p_heals)
-        replaced = {eff.item for eff in active_empowers}
-        active_on_hit = [e for e in self.on_hit if e.item not in replaced] + [
-            e for e in active_empowers if not e.component.get("secondary_only")
-        ]
-        parts += self._on_hit(active_on_hit, step, target_stats)
+        attack_heals = self._convert_item_heals(ov.heals, clock) if ov.heals else []
+        if ov.extra_procs:
+            for proc in ov.extra_procs:
+                p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
+                parts.append(p_part)
+                if p_heals:
+                    attack_heals.extend(p_heals)
+        if active_empowers:
+            replaced = {eff.item for eff in active_empowers}
+            active_on_hit = [e for e in self.on_hit if e.item not in replaced] + [
+                e for e in active_empowers if not e.component.get("secondary_only")
+            ]
+            active_secondary = [e for e in self.secondary_attacks if e.item not in replaced] + [
+                e for e in active_empowers if e.component.get("secondary_only") is True
+            ]
+        else:
+            active_on_hit = self.on_hit
+            active_secondary = self.secondary_attacks
+        if active_on_hit:
+            parts += self._on_hit(active_on_hit, step, target_stats)
         if empowered:
             parts += self._on_hit(self.spellblade, step, target_stats)
-            for repeat in self.repeats:
-                parts += self._on_hit(
-                    active_on_hit, step, target_stats, f" - again by {repeat.title}", repeat.label
-                )
-        active_secondary = [e for e in self.secondary_attacks if e.item not in replaced] + [
-            e for e in active_empowers if e.component.get("secondary_only") is True
-        ]
-        parts += self._secondary_attacks(step, target_stats, active_secondary)
+            if self.repeats and active_on_hit:
+                for repeat in self.repeats:
+                    parts += self._on_hit(
+                        active_on_hit,
+                        step,
+                        target_stats,
+                        f" - again by {repeat.title}",
+                        repeat.label,
+                    )
+        if self.target_count > 1 and active_secondary:
+            parts += self._secondary_attacks(step, target_stats, active_secondary)
         return parts, attack_heals
 
     def _secondary_attacks(
@@ -604,18 +619,25 @@ class _CombatStepsMixin:
         parts: Sequence[Part],
         health: Fraction,
         target_stats: Mapping[str, Fraction],
-        shield_absorbed: Fraction = Fraction(0),
+        shield_absorbed: Fraction = ZERO,
     ) -> list[Part]:
         """An execute: the target's remaining health as true damage (execute.md)."""
+        if not self.executes or not parts:
+            return []
         left = health - (
-            sum((part.primary_damage for part in parts), start=Fraction(0)) - shield_absorbed
+            (
+                parts[0].primary_damage
+                if len(parts) == 1
+                else sum((p.primary_damage for p in parts), start=ZERO)
+            )
+            - shield_absorbed
         )
         for effect in self.executes:
-            if left <= 0 or not parts:
+            if left.numerator <= 0:
                 return []
             if not _conditions_hold(effect, self.target, "execute", False, target_stats):
                 continue
-            threshold = self._percent(effect, target_stats) / 100
+            threshold = self._percent(effect, target_stats) / HUNDRED
             if left < threshold * target_stats["max_health"]:
                 return [
                     Part(
@@ -639,7 +661,7 @@ class _CombatStepsMixin:
         clock: Fraction | None = None,
         extra: list[Label] | None = None,
         *,
-        effectiveness: Fraction = Fraction(1),
+        effectiveness: Fraction = ONE,
         on_hit_only: bool = False,
     ) -> list[Part]:
         """Effects on every Nth attack: count this attack and fire those that reach N.
@@ -647,6 +669,8 @@ class _CombatStepsMixin:
         With the timeline (``clock``), a counter with a stack window loses its
         stacks when this attack comes the window or later after the last one.
         """
+        if not self.counted and not self.counted_repeats:
+            return []
         parts: list[Part] = []
         for effect in [*self.counted, *self.counted_repeats]:
             if on_hit_only and effect.trigger != "on_hit":

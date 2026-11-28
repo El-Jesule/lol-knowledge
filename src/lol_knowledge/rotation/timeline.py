@@ -8,6 +8,7 @@ from fractions import Fraction
 from typing import Any
 
 from ..damage import DamageType, format_number
+from ..damage.mitigation import HUNDRED, ZERO
 from ..errors import RotationError
 from ..runes import scale_item_cooldown
 from ..stats import (
@@ -95,54 +96,65 @@ class _TimelineMixin:
         Also the stacks gained per attack (combat-stacks.md), with or without the timeline.
         """
         self.now = at
-        self.active_dealt, self.shred = [], {}
+        if self.active_dealt:
+            self.active_dealt = []
+        if self.shred:
+            self.shred = {}
+        if self._crit_stat_buffs:
+            self._crit_stat_buffs = []
         ops: list[tuple[Any, ...]] = []
-        for effect in self.stacked:
-            count = self.stacks.get(_key(effect), 0)
-            if not count or self._expired(effect, at):
-                continue
-            stat_id = str(effect.component.get("stat"))
-            per_stack, stat_labels = self._value(effect, self.target.stats)
-            labels = [effect.label, *stat_labels]
-            note = f"{count} stack{'' if count == 1 else 's'}"
-            if effect.alternation is not None:
-                labels.append(Label.PENDING)
-                note += "; light and dark hits alternate from a light one (not verified)"
-            ops.append(
-                (
-                    "b",
-                    stat_id,
-                    effect_amount(stat_id, per_stack * count),
-                    f"{effect.title} ({effect.name})",
-                    weakest(labels),
-                    note,
-                )
-            )
-        for window in self.windows.values():
-            if window.end <= at:
-                continue
-            effect = window.effect
-            component = effect.component
-            if component.get("kind") == "damage_modifier":
-                self.active_dealt.append(window)
-            elif effect.affects == "self":
-                source = f"{effect.title} ({effect.name}) until {format_number(window.end)} s"
-                label = weakest(window.labels)
-                stat_id = str(component.get("stat"))
-                if component.get("mode") == "flat":
-                    ops.append(
-                        ("b", stat_id, effect_amount(stat_id, window.value), source, label, "")
-                    )
-                elif stat_id == "move_speed":
-                    ops.append(("p", stat_id, window.value / 100, source, label, ""))
+        ops_key_list: list[tuple[Any, ...]] = []
+        if self.stacked:
+            for effect in self.stacked:
+                count = self.stacks.get(_key(effect), 0)
+                if not count or self._expired(effect, at):
+                    continue
+                stat_id = str(effect.component.get("stat"))
+                per_stack, stat_labels = self._value(effect, self.target.stats)
+                labels = [effect.label, *stat_labels]
+                note = f"{count} stack{'' if count == 1 else 's'}"
+                if effect.alternation is not None:
+                    labels.append(Label.PENDING)
+                    note += "; light and dark hits alternate from a light one (not verified)"
+                amt = effect_amount(stat_id, per_stack * count)
+                lbl = weakest(labels)
+                ops.append(("b", stat_id, amt, f"{effect.title} ({effect.name})", lbl, note))
+                ops_key_list.append(("b", stat_id, amt, lbl))
+        if self.windows:
+            for window in self.windows.values():
+                if window.end <= at:
+                    continue
+                effect = window.effect
+                component = effect.component
+                if component.get("kind") == "damage_modifier":
+                    self.active_dealt.append(window)
+                elif effect.affects == "self":
+                    stat_id = str(component.get("stat"))
+                    if stat_id == "move_speed" and not self.ms_affects_damage:
+                        continue
+                    source = f"{effect.title} ({effect.name}) until {format_number(window.end)} s"
+                    label = weakest(window.labels)
+                    if component.get("mode") == "flat":
+                        amt = effect_amount(stat_id, window.value)
+                        ops.append(("b", stat_id, amt, source, label, ""))
+                        ops_key_list.append(("b", stat_id, amt, label))
+                    elif stat_id == "move_speed":
+                        amt = window.value / HUNDRED
+                        ops.append(("p", stat_id, amt, source, label, ""))
+                        ops_key_list.append(("p", stat_id, amt, label))
+                    else:
+                        ops.append(("a", stat_id, window.value, source, label))
+                        ops_key_list.append(("a", stat_id, window.value, label))
                 else:
-                    ops.append(("a", stat_id, window.value, source, label))
-            else:
-                damage_type = RESISTANCE_STATS[str(component.get("stat"))]
-                self.shred.setdefault(damage_type, []).append(window)
-        for bonus in self.rune_combat.active_stat_bonuses(at, self.base_sheet):
-            kind = "p" if bonus.percent else "b"
-            ops.append((kind, bonus.stat_id, bonus.amount, bonus.source, bonus.label, bonus.note))
+                    damage_type = RESISTANCE_STATS[str(component.get("stat"))]
+                    self.shred.setdefault(damage_type, []).append(window)
+        if self.rune_combat._has_stat_bonuses:
+            for bonus in self.rune_combat.active_stat_bonuses(at, self.base_sheet):
+                kind = "p" if bonus.percent else "b"
+                ops.append(
+                    (kind, bonus.stat_id, bonus.amount, bonus.source, bonus.label, bonus.note)
+                )
+                ops_key_list.append((kind, bonus.stat_id, bonus.amount, bonus.label))
         if self.passive_combat._stacking:
             p_flats, p_amps = self.passive_combat.active_stat_modifiers(
                 at, self.base_sheet.level, stats=self.base_stats
@@ -159,38 +171,64 @@ class _TimelineMixin:
                         p_bonus.note,
                     )
                 )
+                ops_key_list.append((kind, p_bonus.stat_id, p_bonus.amount, p_bonus.label))
             for p_amp in p_amps:
                 ops.append(("a", p_amp.stat_id, p_amp.percent, p_amp.source, p_amp.label))
-        ic_as = self.item_combat.dynamic_bonus_as(at)
-        if ic_as:
-            ops.append(
-                ("b", "attack_speed", ic_as, "item_combat dynamic attack speed", Label.DERIVED, "")
-            )
-        ic_ap = self.item_combat.dynamic_bonus_ap(at)
-        if ic_ap:
-            ops.append(("b", "ability_power", ic_ap, "6616 rapids (+40 AP)", Label.OFFICIAL, ""))
-        ic_ah = self.item_combat.dynamic_bonus_ah(at)
-        if ic_ah:
-            ops.append(("b", "ability_haste", ic_ah, "6616 rapids (+15 AH)", Label.OFFICIAL, ""))
-        ic_ms = self.item_combat.dynamic_bonus_flat_ms(at)
-        if ic_ms:
-            ops.append(("b", "move_speed", ic_ms, "2524 fanfare (+20 MS)", Label.DERIVED, ""))
-        for end_t, ms_pct, ms_src, ms_lbl in self._summoner_ms_buffs:
-            if end_t is None or at < end_t:
-                ops.append(("p", "move_speed", ms_pct, ms_src, ms_lbl, ""))
-        self._crit_stat_buffs = []
-        for end_t, stat_id, mode, amount, src, lbl, cond in self._ability_stat_buffs.values():
-            if end_t is not None and at >= end_t:
-                continue
-            if cond == "critical_strike":
-                self._crit_stat_buffs.append((stat_id, amount, src, lbl))
-                continue
-            if mode == "percent_ms":
-                ops.append(("p", stat_id, amount, src, lbl, ""))
-            elif mode == "percent":
-                ops.append(("a", stat_id, amount, src, lbl))
-            else:
-                ops.append(("b", stat_id, effect_amount(stat_id, amount), src, lbl, ""))
+                ops_key_list.append(("a", p_amp.stat_id, p_amp.percent, p_amp.label))
+        if self.item_combat._has_dynamic_stats:
+            ic_as = self.item_combat.dynamic_bonus_as(at)
+            if ic_as:
+                ops.append(
+                    (
+                        "b",
+                        "attack_speed",
+                        ic_as,
+                        "item_combat dynamic attack speed",
+                        Label.DERIVED,
+                        "",
+                    )
+                )
+                ops_key_list.append(("b", "attack_speed", ic_as, Label.DERIVED))
+            ic_ap = self.item_combat.dynamic_bonus_ap(at)
+            if ic_ap:
+                ops.append(
+                    ("b", "ability_power", ic_ap, "6616 rapids (+40 AP)", Label.OFFICIAL, "")
+                )
+                ops_key_list.append(("b", "ability_power", ic_ap, Label.OFFICIAL))
+            ic_ah = self.item_combat.dynamic_bonus_ah(at)
+            if ic_ah:
+                ops.append(
+                    ("b", "ability_haste", ic_ah, "6616 rapids (+15 AH)", Label.OFFICIAL, "")
+                )
+                ops_key_list.append(("b", "ability_haste", ic_ah, Label.OFFICIAL))
+            ic_ms = self.item_combat.dynamic_bonus_flat_ms(at)
+            if ic_ms and self.ms_affects_damage:
+                ops.append(("b", "move_speed", ic_ms, "2524 fanfare (+20 MS)", Label.DERIVED, ""))
+                ops_key_list.append(("b", "move_speed", ic_ms, Label.DERIVED))
+        if self._summoner_ms_buffs and self.ms_affects_damage:
+            for end_t, ms_pct, ms_src, ms_lbl in self._summoner_ms_buffs:
+                if end_t is None or at < end_t:
+                    ops.append(("p", "move_speed", ms_pct, ms_src, ms_lbl, ""))
+                    ops_key_list.append(("p", "move_speed", ms_pct, ms_lbl))
+        if self._ability_stat_buffs:
+            for end_t, stat_id, mode, amount, src, lbl, cond in self._ability_stat_buffs.values():
+                if end_t is not None and at >= end_t:
+                    continue
+                if cond == "critical_strike":
+                    self._crit_stat_buffs.append((stat_id, amount, src, lbl))
+                    continue
+                if stat_id == "move_speed" and not self.ms_affects_damage:
+                    continue
+                if mode == "percent_ms":
+                    ops.append(("p", stat_id, amount, src, lbl, ""))
+                    ops_key_list.append(("p", stat_id, amount, lbl))
+                elif mode == "percent":
+                    ops.append(("a", stat_id, amount, src, lbl))
+                    ops_key_list.append(("a", stat_id, amount, lbl))
+                else:
+                    amt = effect_amount(stat_id, amount)
+                    ops.append(("b", stat_id, amt, src, lbl, ""))
+                    ops_key_list.append(("b", stat_id, amt, lbl))
 
         if not ops:
             self._last_moment_ops = None
@@ -198,11 +236,11 @@ class _TimelineMixin:
                 self.sheet = self.base_sheet
                 self.stats, self.origin = self.base_stats, self.base_origin
             return
-        ops_key = tuple(ops)
+        ops_key = tuple(ops_key_list)
         if ops_key == self._last_moment_ops:
             return
         sheet = self.base_sheet
-        for op in ops_key:
+        for op in ops:
             kind = op[0]
             if kind == "b":
                 sheet = with_bonus(sheet, op[1], op[2], op[3], op[4], op[5])
@@ -430,11 +468,15 @@ class _TimelineMixin:
             and not self._summoner_burns
             and not self.rune_combat.has_active_burn()
             and not self.rune_combat.has_due_procs(until)
-            and not any(t <= until for t, _, _, _ in self.delayed_item_procs)
+            and not (
+                self.delayed_item_procs
+                and any(t <= until for t, _, _, _ in self.delayed_item_procs)
+            )
             and not self.item_combat.has_periodic_due(until)
         ):
-            self.accrued = max(start, until)
-            return [], health, shield, Fraction(0)
+            if until > start:
+                self.accrued = until
+            return [], health, shield, ZERO
         ends = {
             end
             for end in [
@@ -452,7 +494,7 @@ class _TimelineMixin:
                     if effect.window is not None and _key(effect) in self.stacked_at
                 ),
                 # Seconds in combat change the in-combat increases on whole seconds.
-                *(Fraction(second) for second in range(math.ceil(until)) if self.combat),
+                *(Fraction(second) for second in (range(math.ceil(until)) if self.combat else ())),
                 *self.rune_combat.burn_split_times(start, until),
                 *self.rune_combat.due_times(until),
                 *(t for t, _, _, _ in self.delayed_item_procs if t <= until),
@@ -461,122 +503,144 @@ class _TimelineMixin:
             ]
             if start < end < until
         }
-        points = sorted({start, until, *ends})
+        points = sorted({start, until, *ends}) if ends else [start, until]
         parts: list[Part] = []
-        total_absorbed = Fraction(0)
+        total_absorbed = ZERO
+        has_rune_burn = self.rune_combat.has_active_burn()
+        has_rune_due = self.rune_combat.has_due_procs(until)
+        has_delayed_items = bool(self.delayed_item_procs)
+        has_periodic_items = self.item_combat.has_periodic_due(until)
         for begin, finish in zip(points, points[1:], strict=False):
             self._set_moment(begin)
             target_stats = self._target_stats(health)
-            for burn in self.burning.values():
-                if burn.end <= begin:
-                    continue
-                effect = burn.effect
-                labels = list(burn.labels)
-                notes: tuple[str, ...] = ()
-                if self._percent(effect, target_stats) != burn.per_second:
-                    labels.append(Label.PENDING)
-                    notes = (
-                        "its damage per second is the one when it was applied; the stats have "
-                        "changed since, and whether the game updates it is not verified",
-                    )
-                part = self._part(
-                    "burn",
-                    f"{effect.title} ({effect.name}) from {format_number(begin)} s to "
-                    f"{format_number(finish)} s",
-                    DamageType(str(effect.component.get("damage_type"))),
-                    burn.per_second * (finish - begin),
-                    labels,
-                    False,
-                    target_stats,
-                    notes,
-                )
-                parts.append(part)
-                health, shield, absorbed = self._absorb_parts([part], health, shield)
-                total_absorbed += absorbed
-            rune_burn = self.rune_combat.accrue_burn(begin, finish)
-            if rune_burn is not None:
-                part = self._part(
-                    "burn",
-                    rune_burn.source,
-                    rune_burn.damage_type,
-                    rune_burn.raw,
-                    [rune_burn.label],
-                    False,
-                    target_stats,
-                    rune_burn.notes,
-                )
-                parts.append(part)
-                health, shield, absorbed = self._absorb_parts([part], health, shield)
-                total_absorbed += absorbed
-            for b_end, b_rate, b_src, b_lbl, b_notes in self._summoner_burns:
-                if b_end <= begin:
-                    continue
-                part = self._part(
-                    "summoner",
-                    f"{b_src} from {format_number(begin)} s to {format_number(finish)} s",
-                    DamageType.TRUE,
-                    b_rate * (finish - begin),
-                    [b_lbl],
-                    False,
-                    target_stats,
-                    b_notes,
-                    apply_modifiers=False,
-                )
-                parts.append(part)
-                health, shield, absorbed = self._absorb_parts([part], health, shield)
-                total_absorbed += absorbed
-            due_procs = self.rune_combat.pop_due(finish)
-            if due_procs:
-                self._set_moment(finish)
-                for proc in due_procs:
+            dt_span = finish - begin
+            if self.burning:
+                for burn in self.burning.values():
+                    if burn.end <= begin:
+                        continue
+                    effect = burn.effect
+                    labels = list(burn.labels)
+                    notes: tuple[str, ...] = ()
+                    if self._percent(effect, target_stats) != burn.per_second:
+                        labels.append(Label.PENDING)
+                        notes = (
+                            "its damage per second is the one when it was applied; the stats have "
+                            "changed since, and whether the game updates it is not verified",
+                        )
                     part = self._part(
-                        "rune",
-                        proc.source,
-                        proc.damage_type,
-                        proc.raw,
-                        [proc.label],
-                        False,
-                        self._target_stats(health),
-                        proc.notes,
-                        apply_modifiers=proc.apply_modifiers,
-                    )
-                    parts.append(part)
-                    health, shield, absorbed = self._absorb_parts([part], health, shield)
-                    total_absorbed += absorbed
-            due_items = [entry for entry in self.delayed_item_procs if entry[0] <= finish]
-            if due_items:
-                self.delayed_item_procs = [
-                    entry for entry in self.delayed_item_procs if entry[0] > finish
-                ]
-                self._set_moment(finish)
-                for due_at, effect, raw_val, eff_labels in due_items:
-                    part = self._part(
-                        "item",
-                        f"{effect.title} ({effect.name}) at {format_number(due_at)} s",
+                        "burn",
+                        f"{effect.title} ({effect.name}) from {format_number(begin)} s to "
+                        f"{format_number(finish)} s",
                         DamageType(str(effect.component.get("damage_type"))),
-                        raw_val,
-                        list(eff_labels),
+                        burn.per_second * dt_span,
+                        labels,
                         False,
-                        self._target_stats(health),
+                        target_stats,
+                        notes,
+                    )
+                    parts.append(part)
+                    if shield.numerator > 0:
+                        health, shield, absorbed = self._absorb_parts([part], health, shield)
+                        total_absorbed += absorbed
+                    else:
+                        rem = health - part.primary_damage
+                        health = rem if rem.numerator > 0 else ZERO
+            if has_rune_burn:
+                rune_burn = self.rune_combat.accrue_burn(begin, finish)
+                if rune_burn is not None:
+                    part = self._part(
+                        "burn",
+                        rune_burn.source,
+                        rune_burn.damage_type,
+                        rune_burn.raw,
+                        [rune_burn.label],
+                        False,
+                        target_stats,
+                        rune_burn.notes,
                     )
                     parts.append(part)
                     health, shield, absorbed = self._absorb_parts([part], health, shield)
                     total_absorbed += absorbed
-            ic_procs, ic_heals = self.item_combat.pop_periodic(finish)
-            if ic_procs or ic_heals:
-                self._set_moment(finish)
-                for proc in ic_procs:
-                    p_part, p_heals = self._emit_item_proc(proc, self._target_stats(health), finish)
-                    parts.append(p_part)
-                    health, shield, absorbed = self._absorb_parts([p_part], health, shield)
+            if self._summoner_burns:
+                for b_end, b_rate, b_src, b_lbl, b_notes in self._summoner_burns:
+                    if b_end <= begin:
+                        continue
+                    part = self._part(
+                        "summoner",
+                        f"{b_src} from {format_number(begin)} s to {format_number(finish)} s",
+                        DamageType.TRUE,
+                        b_rate * dt_span,
+                        [b_lbl],
+                        False,
+                        target_stats,
+                        b_notes,
+                        apply_modifiers=False,
+                    )
+                    parts.append(part)
+                    health, shield, absorbed = self._absorb_parts([part], health, shield)
                     total_absorbed += absorbed
-                    self._pending_accrued_heals.extend(p_heals)
-                if ic_heals:
-                    self._pending_accrued_heals.extend(self._convert_item_heals(ic_heals, finish))
+            if has_rune_due:
+                due_procs = self.rune_combat.pop_due(finish)
+                if due_procs:
+                    self._set_moment(finish)
+                    for proc in due_procs:
+                        part = self._part(
+                            "rune",
+                            proc.source,
+                            proc.damage_type,
+                            proc.raw,
+                            [proc.label],
+                            False,
+                            self._target_stats(health),
+                            proc.notes,
+                            apply_modifiers=proc.apply_modifiers,
+                        )
+                        parts.append(part)
+                        health, shield, absorbed = self._absorb_parts([part], health, shield)
+                        total_absorbed += absorbed
+            if has_delayed_items:
+                due_items = [entry for entry in self.delayed_item_procs if entry[0] <= finish]
+                if due_items:
+                    self.delayed_item_procs = [
+                        entry for entry in self.delayed_item_procs if entry[0] > finish
+                    ]
+                    self._set_moment(finish)
+                    for due_at, effect, raw_val, eff_labels in due_items:
+                        part = self._part(
+                            "item",
+                            f"{effect.title} ({effect.name}) at {format_number(due_at)} s",
+                            DamageType(str(effect.component.get("damage_type"))),
+                            raw_val,
+                            list(eff_labels),
+                            False,
+                            self._target_stats(health),
+                        )
+                        parts.append(part)
+                        health, shield, absorbed = self._absorb_parts([part], health, shield)
+                        total_absorbed += absorbed
+            if has_periodic_items:
+                ic_procs, ic_heals = self.item_combat.pop_periodic(finish)
+                if ic_procs or ic_heals:
+                    self._set_moment(finish)
+                    for proc in ic_procs:
+                        p_part, p_heals = self._emit_item_proc(
+                            proc, self._target_stats(health), finish
+                        )
+                        parts.append(p_part)
+                        health, shield, absorbed = self._absorb_parts([p_part], health, shield)
+                        total_absorbed += absorbed
+                        self._pending_accrued_heals.extend(p_heals)
+                    if ic_heals:
+                        self._pending_accrued_heals.extend(
+                            self._convert_item_heals(ic_heals, finish)
+                        )
         self.accrued = until
-        self.burning = {key: burn for key, burn in self.burning.items() if burn.end > until}
-        self._summoner_burns = [item for item in self._summoner_burns if item[0] > until]
-        self.rune_combat.clear_expired_burns(until)
+        if self.burning:
+            self.burning = {key: burn for key, burn in self.burning.items() if burn.end > until}
+        if self._summoner_burns:
+            self._summoner_burns = [item for item in self._summoner_burns if item[0] > until]
+        if has_rune_burn:
+            self.rune_combat.clear_expired_burns(until)
         return parts, health, shield, total_absorbed
 
     def _timeline(self) -> Timeline:

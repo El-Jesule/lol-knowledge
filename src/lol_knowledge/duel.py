@@ -15,10 +15,11 @@ from fractions import Fraction
 from typing import Any
 
 from .damage import DamageType, format_number
+from .damage.mitigation import ONE, ZERO
 from .defense import DefenseSession, DefenseState, IncomingHit, open_defense_session
 from .errors import RotationError
 from .formula import ABILITY_OPS, FormulaError, evaluate_formula
-from .kit import CC_BLOCKS_ABILITIES, Kit, sheet_stats
+from .kit import CC_BLOCKS_ABILITIES, Kit
 from .resources import ResourceSummary
 from .rotation import (
     CRIT_MODES,
@@ -353,16 +354,16 @@ def _deliver_parts(
     actor_blinded: bool = False,
 ) -> tuple[Fraction, Fraction, Fraction, list[HealEvent], Fraction, list[Label], list[str]]:
     """Deliver post-resistance ``parts`` into ``defender.defense`` and build scaled vamp heals."""
-    total_dealt = Fraction(0)
-    total_shield_abs = Fraction(0)
-    total_hp_dmg = Fraction(0)
-    total_reactive = Fraction(0)
+    total_dealt = ZERO
+    total_shield_abs = ZERO
+    total_hp_dmg = ZERO
+    total_reactive = ZERO
     vamp_heals: list[HealEvent] = []
     labels: list[Label] = []
     notes: list[str] = []
 
     for part in parts:
-        if part.primary_damage <= 0:
+        if part.primary_damage.numerator <= 0:
             continue
         if actor_blinded and part.kind in {"attack", "on_hit"}:
             notes.append(f"{actor.side} {step_label}: missed (blinded)")
@@ -383,34 +384,40 @@ def _deliver_parts(
         d_step = defender.defense.process_hit(hit)
         actual_dmg = d_step.damage_after_flat
         total_dealt += actual_dmg
-        total_shield_abs += d_step.shield_absorbed
+        if d_step.shield_absorbed.numerator > 0:
+            total_shield_abs += d_step.shield_absorbed
+            defender.shield_absorbed += d_step.shield_absorbed
         total_hp_dmg += d_step.health_damage
-        total_reactive += d_step.reactive_damage
+        if d_step.reactive_damage.numerator > 0:
+            total_reactive += d_step.reactive_damage
         defender.damage_taken += actual_dmg
-        defender.shield_absorbed += d_step.shield_absorbed
-        for sh_ev in d_step.shields_granted:
-            defender.shield_granted += sh_ev.amount
-            defender.offense.notify_shield_granted(sh_ev.amount, at)
-        for h_ev in d_step.heals:
-            defender.healing_done += h_ev.amount
+        if d_step.shields_granted:
+            for sh_ev in d_step.shields_granted:
+                defender.shield_granted += sh_ev.amount
+                defender.offense.notify_shield_granted(sh_ev.amount, at)
+        if d_step.heals:
+            for h_ev in d_step.heals:
+                defender.healing_done += h_ev.amount
         labels.append(d_step.label)
-        notes.extend(d_step.notes)
+        if d_step.notes:
+            notes.extend(d_step.notes)
 
         # Scale life steal & omnivamp by actual post-DR/post-negation damage landed
-        vamp_rate = part.healing.life_steal + part.healing.omnivamp
-        if vamp_rate > 0 and actual_dmg > 0:
-            raw_vamp = actual_dmg * vamp_rate
-            vamp_heals.append(
-                HealEvent(
-                    f"vamp ({part.source})",
-                    raw_vamp,
-                    raw_vamp,
-                    False,
-                    False,
-                    part.healing.label,
-                    part.healing.notes,
+        if part.healing.life_steal.numerator > 0 or part.healing.omnivamp.numerator > 0:
+            vamp_rate = part.healing.life_steal + part.healing.omnivamp
+            if vamp_rate.numerator > 0 and actual_dmg.numerator > 0:
+                raw_vamp = actual_dmg * vamp_rate
+                vamp_heals.append(
+                    HealEvent(
+                        f"vamp ({part.source})",
+                        raw_vamp,
+                        raw_vamp,
+                        False,
+                        False,
+                        part.healing.label,
+                        part.healing.notes,
+                    )
                 )
-            )
 
     actor.damage_dealt += total_dealt
     return (
@@ -431,8 +438,8 @@ def _apply_reactive_reflect(
     at: Fraction,
 ) -> tuple[Fraction, list[Label], list[str]]:
     """Apply Thornmail reactive magic damage + 3 s GW back onto ``actor``."""
-    if reactive_damage <= 0:
-        return Fraction(0), [], []
+    if reactive_damage.numerator <= 0:
+        return ZERO, [], []
     actor.defense.set_grievous_until(at + 3)
     hit = IncomingHit(
         "ability",
@@ -461,14 +468,19 @@ def _scale_damage_dealt_heals(
     actual_total_dealt: Fraction,
 ) -> list[HealEvent]:
     """Scale ``damage_dealt_heal`` events when defender DR/negations reduced landed damage."""
-    expected_total = sum((p.primary_damage for p in parts if p.primary_damage > 0), Fraction(0))
-    ratio = (actual_total_dealt / expected_total) if expected_total > 0 else Fraction(1)
+    if not heal_events:
+        return []
+    expected_total = ZERO
+    for p in parts:
+        if p.primary_damage.numerator > 0:
+            expected_total += p.primary_damage
+    ratio = (actual_total_dealt / expected_total) if expected_total.numerator > 0 else ONE
     out: list[HealEvent] = []
     for h_ev in heal_events:
         is_dd_heal = any(("post-mitigation damage" in n or "damage dealt" in n) for n in h_ev.notes)
-        if is_dd_heal and ratio != 1:
+        if is_dd_heal and ratio != ONE:
             scaled_raw = h_ev.raw * ratio
-            if scaled_raw <= 0:
+            if scaled_raw.numerator <= 0:
                 continue
             out.append(
                 HealEvent(
@@ -659,7 +671,7 @@ def _phase3_deliver_and_survive(
             ab = p.actor.spec.kit.abilities.get(p.step.slot)
             if ab is not None and ab.cc_effects:
                 spell_blocked = any("spell shield" in n.lower() for n in d_nts)
-                actor_stats, _ = sheet_stats(p.actor.spec.sheet)
+                actor_stats, _ = p.actor.spec.sheet.cached_sheet_stats()
                 rank = p.actor.spec.ranks[p.step.slot]
                 for cc in ab.cc_effects:
                     if not cc.applies_to_case(p.step.case):
@@ -730,16 +742,41 @@ def _phase3_deliver_and_survive(
         res = p.step_result
         assert res is not None
         scaled_heals = _scale_damage_dealt_heals(res.heal_events, res.new_parts, dealt)
-        all_in_heals = [*vamp_heals, *scaled_heals]
-        healed_amt, shielded_amt, out_heals, out_shields = p.actor.defense.apply_self_survival(
-            all_in_heals, res.shield_events, at
+        if vamp_heals or scaled_heals or res.shield_events:
+            all_in_heals = [*vamp_heals, *scaled_heals] if vamp_heals else scaled_heals
+            healed_amt, shielded_amt, out_heals, out_shields = p.actor.defense.apply_self_survival(
+                all_in_heals, res.shield_events, at
+            )
+            if healed_amt.numerator > 0:
+                p.actor.healing_done += healed_amt
+            if shielded_amt.numerator > 0:
+                p.actor.shield_granted += shielded_amt
+            if out_shields:
+                for sh_ev in out_shields:
+                    p.actor.offense.notify_shield_granted(sh_ev.amount, at)
+        else:
+            healed_amt = ZERO
+            shielded_amt = ZERO
+            out_heals = []
+            out_shields = []
+        pre_heal_total = (
+            (
+                p.pre_heals[0].amount
+                if len(p.pre_heals) == 1
+                else sum((h.amount for h in p.pre_heals), ZERO)
+            )
+            if p.pre_heals
+            else ZERO
         )
-        p.actor.healing_done += healed_amt
-        p.actor.shield_granted += shielded_amt
-        for sh_ev in out_shields:
-            p.actor.offense.notify_shield_granted(sh_ev.amount, at)
-        pre_heal_total = sum((h.amount for h in p.pre_heals), Fraction(0))
-        pre_shield_total = sum((s.amount for s in p.pre_shields), Fraction(0))
+        pre_shield_total = (
+            (
+                p.pre_shields[0].amount
+                if len(p.pre_shields) == 1
+                else sum((s.amount for s in p.pre_shields), ZERO)
+            )
+            if p.pre_shields
+            else ZERO
+        )
         final_heals.append(pre_heal_total + healed_amt)
         final_shields.append(pre_shield_total + shielded_amt)
         ev_lbls = [
@@ -874,12 +911,24 @@ def _accrue_both(
     # 1. Defense continuous accruals (HoTs, Warmog, Doran's Shield, Second Wind, DD bleeds)
     a_d_heals, a_bleed, a_b_lbls, a_b_nts, _ = fighter_a.defense.accrue_to(until)
     b_d_heals, b_bleed, b_b_lbls, b_b_nts, _ = fighter_b.defense.accrue_to(until)
-    a_h_gain = sum((h.amount for h in a_d_heals), Fraction(0))
-    b_h_gain = sum((h.amount for h in b_d_heals), Fraction(0))
-    fighter_a.healing_done += a_h_gain
-    fighter_b.healing_done += b_h_gain
-    fighter_a.damage_taken += a_bleed
-    fighter_b.damage_taken += b_bleed
+    if a_d_heals:
+        a_h_gain = (
+            a_d_heals[0].amount if len(a_d_heals) == 1 else sum((h.amount for h in a_d_heals), ZERO)
+        )
+        fighter_a.healing_done += a_h_gain
+    else:
+        a_h_gain = ZERO
+    if b_d_heals:
+        b_h_gain = (
+            b_d_heals[0].amount if len(b_d_heals) == 1 else sum((h.amount for h in b_d_heals), ZERO)
+        )
+        fighter_b.healing_done += b_h_gain
+    else:
+        b_h_gain = ZERO
+    if a_bleed:
+        fighter_a.damage_taken += a_bleed
+    if b_bleed:
+        fighter_b.damage_taken += b_bleed
 
     # 1b. Accrue in-flight offensive channels (MEC-18)
     ch_pairs = (
@@ -951,21 +1000,25 @@ def _accrue_both(
                 )
             )
 
-    # Sync offense targets before accruing burns/delayed procs
-    a_st = fighter_a.defense.snapshot_state()
-    b_st = fighter_b.defense.snapshot_state()
-    fighter_a.offense.sync_context(
-        fighter_b.defense.target_snapshot(until),
-        a_st.health,
-        a_st.max_health,
-        exhausted=_is_exhausted(fighter_a, until),
-    )
-    fighter_b.offense.sync_context(
-        fighter_a.defense.target_snapshot(until),
-        b_st.health,
-        b_st.max_health,
-        exhausted=_is_exhausted(fighter_b, until),
-    )
+    # Sync offense targets lazily ONLY when offense actually has pending burns/procs (PERF-05c)
+    a_pend = fighter_a.offense.has_pending_accruals(until)
+    b_pend = fighter_b.offense.has_pending_accruals(until)
+    if a_pend:
+        a_st = fighter_a.defense.snapshot_state()
+        fighter_a.offense.sync_context(
+            fighter_b.defense.target_snapshot(until),
+            a_st.health,
+            a_st.max_health,
+            exhausted=_is_exhausted(fighter_a, until),
+        )
+    if b_pend:
+        b_st = fighter_b.defense.snapshot_state()
+        fighter_b.offense.sync_context(
+            fighter_a.defense.target_snapshot(until),
+            b_st.health,
+            b_st.max_health,
+            exhausted=_is_exhausted(fighter_b, until),
+        )
 
     a_b_parts, a_o_heals, _ = fighter_a.offense.accrue_to(until)
     b_b_parts, b_o_heals, _ = fighter_b.offense.accrue_to(until)
@@ -980,63 +1033,67 @@ def _accrue_both(
         b_h_gain += bh
 
     # Deliver burns / delayed procs (respecting tie_break order when lethal)
-    burn_pairs: list[tuple[_FighterRuntime, _FighterRuntime, list[Part]]] = []
-    if tie_break == "b_first":
-        if b_b_parts:
-            burn_pairs.append((fighter_b, fighter_a, b_b_parts))
-        if a_b_parts:
-            burn_pairs.append((fighter_a, fighter_b, a_b_parts))
-    else:
-        if a_b_parts:
-            burn_pairs.append((fighter_a, fighter_b, a_b_parts))
-        if b_b_parts:
-            burn_pairs.append((fighter_b, fighter_a, b_b_parts))
+    if a_b_parts or b_b_parts:
+        burn_pairs: list[tuple[_FighterRuntime, _FighterRuntime, list[Part]]] = []
+        if tie_break == "b_first":
+            if b_b_parts:
+                burn_pairs.append((fighter_b, fighter_a, b_b_parts))
+            if a_b_parts:
+                burn_pairs.append((fighter_a, fighter_b, a_b_parts))
+        else:
+            if a_b_parts:
+                burn_pairs.append((fighter_a, fighter_b, a_b_parts))
+            if b_b_parts:
+                burn_pairs.append((fighter_b, fighter_a, b_b_parts))
 
-    burn_records: list[
-        tuple[_FighterRuntime, Fraction, Fraction, Fraction, Fraction, list[Label], list[str]]
-    ] = []
-    for actor, defender, b_parts in burn_pairs:
-        if tie_break != "simultaneous" and actor.defense.snapshot_state().health <= 0:
-            continue
-        dealt, sh_abs, hp_dmg, vamp_heals, reactive, d_lbls, d_nts = _deliver_parts(
-            actor, defender, b_parts, "burns", False, until
-        )
-        r_dmg, r_lbls, r_nts = _apply_reactive_reflect(actor, defender, reactive, until)
-        v_gain = Fraction(0)
-        if vamp_heals:
-            v_gain, _, _, _ = actor.defense.apply_self_survival(vamp_heals, (), until)
-            actor.healing_done += v_gain
-        if dealt > 0 or v_gain > 0 or r_dmg > 0:
-            burn_records.append(
-                (actor, dealt, sh_abs, hp_dmg, v_gain, [*d_lbls, *r_lbls], [*d_nts, *r_nts])
+        burn_records: list[
+            tuple[_FighterRuntime, Fraction, Fraction, Fraction, Fraction, list[Label], list[str]]
+        ] = []
+        for actor, defender, b_parts in burn_pairs:
+            if tie_break != "simultaneous" and actor.defense.snapshot_state().health.numerator <= 0:
+                continue
+            dealt, sh_abs, hp_dmg, vamp_heals, reactive, d_lbls, d_nts = _deliver_parts(
+                actor, defender, b_parts, "burns", False, until
             )
-            actor.labels.extend([*d_lbls, *r_lbls])
+            r_dmg, r_lbls, r_nts = _apply_reactive_reflect(actor, defender, reactive, until)
+            v_gain = ZERO
+            if vamp_heals:
+                v_gain, _, _, _ = actor.defense.apply_self_survival(vamp_heals, (), until)
+                actor.healing_done += v_gain
+            if dealt.numerator > 0 or v_gain.numerator > 0 or r_dmg.numerator > 0:
+                burn_records.append(
+                    (actor, dealt, sh_abs, hp_dmg, v_gain, [*d_lbls, *r_lbls], [*d_nts, *r_nts])
+                )
+                actor.labels.extend([*d_lbls, *r_lbls])
+    else:
+        burn_records = []
 
     a_after = fighter_a.defense.snapshot_state()
     b_after = fighter_b.defense.snapshot_state()
-    for actor, dealt, sh_abs, hp_dmg, v_gain, lbls, nts in burn_records:
-        events.append(
-            DuelEvent(
-                index=len(events) + 1,
-                time=until,
-                actor=actor.side,
-                action="burns",
-                damage_dealt=dealt,
-                shield_absorbed=sh_abs,
-                health_damage=hp_dmg,
-                healing_done=v_gain,
-                shield_granted=Fraction(0),
-                reactive_damage=Fraction(0),
-                a_health_after=a_after.health,
-                a_shield_after=a_after.shield,
-                b_health_after=b_after.health,
-                b_shield_after=b_after.shield,
-                label=weakest(lbls) if lbls else Label.OFFICIAL,
-                notes=tuple(dict.fromkeys(nts)),
+    if burn_records:
+        for actor, dealt, sh_abs, hp_dmg, v_gain, lbls, nts in burn_records:
+            events.append(
+                DuelEvent(
+                    index=len(events) + 1,
+                    time=until,
+                    actor=actor.side,
+                    action="burns",
+                    damage_dealt=dealt,
+                    shield_absorbed=sh_abs,
+                    health_damage=hp_dmg,
+                    healing_done=v_gain,
+                    shield_granted=ZERO,
+                    reactive_damage=ZERO,
+                    a_health_after=a_after.health,
+                    a_shield_after=a_after.shield,
+                    b_health_after=b_after.health,
+                    b_shield_after=b_after.shield,
+                    label=weakest(lbls) if lbls else Label.OFFICIAL,
+                    notes=tuple(dict.fromkeys(nts)),
+                )
             )
-        )
 
-    if a_bleed > 0 or b_bleed > 0:
+    if a_bleed.numerator > 0 or b_bleed.numerator > 0:
         sys_lbls = [*a_b_lbls, *b_b_lbls]
         sys_nts = tuple(dict.fromkeys([*a_b_nts, *b_b_nts]))
         events.append(
@@ -1046,11 +1103,11 @@ def _accrue_both(
                 actor="system",
                 action="bleed",
                 damage_dealt=a_bleed + b_bleed,
-                shield_absorbed=Fraction(0),
+                shield_absorbed=ZERO,
                 health_damage=a_bleed + b_bleed,
                 healing_done=a_h_gain + b_h_gain,
-                shield_granted=Fraction(0),
-                reactive_damage=Fraction(0),
+                shield_granted=ZERO,
+                reactive_damage=ZERO,
                 a_health_after=a_after.health,
                 a_shield_after=a_after.shield,
                 b_health_after=b_after.health,
@@ -1060,7 +1117,7 @@ def _accrue_both(
             )
         )
 
-    return a_after.health <= 0, b_after.health <= 0
+    return a_after.health.numerator <= 0, b_after.health.numerator <= 0
 
 
 def _summary(fighter: _FighterRuntime) -> FighterDuelSummary:

@@ -26,6 +26,9 @@ from .schema import (
     STAT_SUBJECTS,
 )
 
+_ZERO = Fraction(0)
+_ONE = Fraction(1)
+
 
 class FormulaError(Exception):
     """A formula cannot be evaluated without inventing data."""
@@ -514,19 +517,44 @@ def _eval_compiled(node: Any, ctx: _Context) -> tuple[Fraction, list[str]]:
             raise FormulaError(f"missing input {node.name!r}", code="missing_input", node=node.raw)
         return _exact(value), [node.dep]
     if ntype is _AggNode:
+        children = node.children
+        n = len(children)
+        if n == 2:
+            v0, d0 = _eval_compiled(children[0], ctx)
+            v1, d1 = _eval_compiled(children[1], ctx)
+            if not d0:
+                deps = d1
+            elif not d1:
+                deps = d0
+            else:
+                deps = list(d0)
+                for item in d1:
+                    if item not in deps:
+                        deps.append(item)
+            if node.op == "add":
+                return v0 + v1, deps
+            if node.op == "min":
+                return (v0 if v0 <= v1 else v1), deps
+            return v0 * v1, deps
         dependencies: list[str] = []
         values: list[Fraction] = []
-        for child_node in node.children:
+        for child_node in children:
             value, child = _eval_compiled(child_node, ctx)
             values.append(value)
             for item in child:
                 if item not in dependencies:
                     dependencies.append(item)
         if node.op == "add":
-            return sum(values, start=Fraction(0)), dependencies
+            total = _ZERO
+            for v in values:
+                total += v
+            return total, dependencies
         if node.op == "min":
             return min(values), dependencies
-        return math.prod(values, start=Fraction(1)), dependencies
+        prod = _ONE
+        for v in values:
+            prod *= v
+        return prod, dependencies
     if ntype is _ByRangeNode:
         if ctx.holder_range == "melee":
             branch = node.melee

@@ -6,6 +6,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from ..damage import DamageType, format_number
+from ..damage.mitigation import HUNDRED, ZERO
 from ..formula import ABILITY_OPS, evaluate_formula
 from ..kit import ActiveEffectSpec, CCEffectSpec
 from ..passives import _effect_cooldown
@@ -29,10 +30,19 @@ if TYPE_CHECKING:
 def effective_resists(
     rt: _DefenseRuntime, at: Fraction
 ) -> tuple[Fraction, Fraction, list[Label], list[str]]:
-    cur_armor = rt.sim.armor
-    cur_mr = rt.sim.magic_resist
-    extra_bonus_armor = Fraction(0)
-    extra_bonus_mr = Fraction(0)
+    sim = rt.sim
+    if (
+        sim.unflinching_rune is None
+        and sim.aftershock_rune is None
+        and not sim.stacking_resist_effects
+        and not sim.combat_resist_ramps
+        and not rt.active_resist_buffs
+    ):
+        return sim.armor, sim.magic_resist, [], []
+    cur_armor = sim.armor
+    cur_mr = sim.magic_resist
+    extra_bonus_armor = ZERO
+    extra_bonus_mr = ZERO
     res_labels: list[Label] = []
     res_notes: list[str] = []
 
@@ -544,16 +554,18 @@ def activate_ability_cast(
             )
             labels_out.append(ev_lbl)
         rt.active_instant_heals = still_waiting
+    rt._state_dirty = True
     return granted_out, heals_out, labels_out, notes_out
 
 
 def activate_summoner(
     rt: _DefenseRuntime, sp: SummonerSpellSpec, at: Fraction
 ) -> tuple[list[ShieldEvent], list[HealEvent], list[Label], list[str]]:
-    if rt.health <= 0:
+    if rt.health <= ZERO:
         return [], [], [], []
     rt.clock = max(rt.clock, at)
     rt.sync_dynamic_debuffs(rt.clock)
+    rt._state_dirty = True
     granted_out: list[ShieldEvent] = []
     heals_out: list[HealEvent] = []
     labels_out: list[Label] = []
@@ -619,6 +631,7 @@ def cleanse_cc(rt: _DefenseRuntime, *, qss: bool = False, at: Fraction) -> list[
         else:
             kept.append(lock)
     rt.cc_locks = kept
+    rt._state_dirty = True
     return cleared
 
 
@@ -740,6 +753,7 @@ def apply_cc(
             weakest(out_labels),
         )
     )
+    rt._state_dirty = True
     new_unf = end_at + 2
     if rt.unflinching_cc_until is None or new_unf > rt.unflinching_cc_until:
         rt.unflinching_cc_until = new_unf
@@ -754,6 +768,16 @@ def check_hit_negations(
     step_notes: list[str],
 ) -> bool:
     """Evaluate spell shields, active defender casts, invulnerability, dodge, and blocks."""
+    sim = rt.sim
+    if (
+        not sim.spell_shields
+        and (not sim.defender_active_effects or rt.active_cast_triggered)
+        and not rt.active_invuln_ends
+        and not rt.active_dodge_ends
+        and not rt.active_spell_shields
+        and not rt.active_first_hit_blocks
+    ):
+        return False
     spell_blocked = False
     if hit.kind == "ability" and hit.amount > 0 and rt.health > 0:
         for title, eff, eff_label in rt.sim.spell_shields:
@@ -825,6 +849,24 @@ def apply_damage_reductions(
     step_notes: list[str],
 ) -> tuple[Fraction, Fraction, Fraction, bool]:
     """Apply percent/flat DR, Death's Dance stagger, and Serpent's Fang shred."""
+    if incoming.numerator <= 0 or rt.health.numerator <= 0:
+        return incoming, ZERO, incoming if incoming.numerator > 0 else ZERO, False
+    sim = rt.sim
+    if (
+        not sim.glacial_ally
+        and sim.summoner_exhaust is None
+        and not rt.active_percent_dr
+        and not sim.passive_dr_specs
+        and not sim.timed_taken_modifiers
+        and sim.flat_input.numerator <= 0
+        and not sim.flat_taken_modifiers
+        and not rt.dream_dr_armed
+        and (sim.bone_rune is None or rt.bone_charges <= 0)
+        and not rt.active_flat_dr
+        and not sim.stagger_effects
+        and sim.shield_reaver_rate.numerator <= 0
+    ):
+        return incoming, ZERO, incoming, False
     # 8351 Glacial Augment ally freeze zone (-15% incoming physical & magic damage for 3 s)
     if (
         rt.sim.glacial_ally
@@ -943,13 +985,17 @@ def apply_damage_reductions(
                 step_notes.append(f"{title} {format_number(pct)}%")
 
     # Flat damage reduction (MEC-08): scenario flat, champion passives (Fizz), Bone Plating
-    flat_red = Fraction(0)
-    if rt.sim.flat_input > 0 and incoming > 0:
-        applied = min(incoming, rt.sim.flat_input)
+    flat_red = ZERO
+    if rt.sim.flat_input > ZERO and incoming > ZERO:
+        applied = incoming if incoming < rt.sim.flat_input else rt.sim.flat_input
         flat_red += applied
         step_notes.append(f"flat reduction -{format_number(applied)} (scenario)")
 
-    if incoming - flat_red > 0 and hit.damage_type is not DamageType.TRUE:
+    if (
+        rt.sim.passive_dr_specs
+        and incoming - flat_red > ZERO
+        and hit.damage_type is not DamageType.TRUE
+    ):
         for p_dr in rt.sim.passive_dr_specs:
             if p_dr.mode != "flat":
                 continue
@@ -963,12 +1009,12 @@ def apply_damage_reductions(
             if p_dr.damage_reduction_cap is not None:
                 raw_val = min(raw_val, (incoming - flat_red) * p_dr.damage_reduction_cap)
             applied = min(incoming - flat_red, raw_val)
-            if applied > 0:
+            if applied > ZERO:
                 flat_red += applied
                 step_labels.append(p_dr.label)
                 step_notes.append(f"passive P {p_dr.name} (-{format_number(applied)})")
 
-    if incoming - flat_red > 0:
+    if rt.sim.flat_taken_modifiers and incoming - flat_red > ZERO:
         for title, eff, comp, eff_label in rt.sim.flat_taken_modifiers:
             src = comp.get("source")
             if src == "attack" and hit.kind not in {"attack", "crit"}:
@@ -984,15 +1030,15 @@ def apply_damage_reductions(
             cap_amt = incoming
             for lim in eff.get("limits") or ():
                 if lim.get("kind") == "cap" and lim.get("unit") == "percent":
-                    cap_amt = min(cap_amt, incoming * Fraction(str(lim["value"])) / 100)
+                    cap_amt = min(cap_amt, incoming * Fraction(str(lim["value"])) / HUNDRED)
             applied = min(incoming - flat_red, raw_val, cap_amt)
-            if applied > 0:
+            if applied > ZERO:
                 flat_red += applied
                 step_labels.append(eff_label)
                 step_notes.append(f"{title} -{format_number(applied)}")
 
     # 3870 Dream Maker blue bubble: flat attack damage reduction (50 L1-6, +12/lvl L7+)
-    if rt.dream_dr_armed and hit.kind in {"attack", "crit"} and incoming - flat_red > 0:
+    if rt.dream_dr_armed and hit.kind in {"attack", "crit"} and incoming - flat_red > ZERO:
         rt.dream_dr_armed = False
         lvl = rt.sim.sheet.level
         dm_block = Fraction(50) if lvl < 7 else Fraction(50 + 12 * (lvl - 6))
@@ -1001,13 +1047,12 @@ def apply_damage_reductions(
         step_labels.append(Label.DERIVED)
         step_notes.append(f"3870 dream-maker (blue bubble) -{format_number(applied)}")
 
-    bone_active = (
+    if (
         rt.sim.bone_rune is not None
         and rt.bone_charges > 0
         and (not rt.sim.timeline or (rt.bone_expires is not None and rt.clock <= rt.bone_expires))
-    )
-    if bone_active and incoming - flat_red > 0:
-        assert rt.sim.bone_rune is not None
+        and incoming - flat_red > ZERO
+    ):
         block = linear_by_level(
             rune_value(rt.sim.bone_rune, "BlockBase"),
             rune_value(rt.sim.bone_rune, "BlockMax"),
@@ -1023,7 +1068,7 @@ def apply_damage_reductions(
         )
 
     # Defender active ability flat damage reduction (e.g. Leona W Eclipse)
-    if rt.active_flat_dr and incoming - flat_red > 0 and hit.damage_type is not None:
+    if rt.active_flat_dr and incoming - flat_red > ZERO and hit.damage_type is not None:
         for end_t, dt_filter, flat_val, dr_cap, src, lbl, _ in rt.active_flat_dr:
             if end_t is not None and rt.clock >= end_t:
                 continue
@@ -1033,12 +1078,13 @@ def apply_damage_reductions(
                 continue
             cap_amt = incoming * dr_cap if dr_cap is not None else incoming
             applied = min(incoming - flat_red, flat_val, cap_amt)
-            if applied > 0:
+            if applied > ZERO:
                 flat_red += applied
                 step_labels.append(lbl)
                 step_notes.append(f"{src} (-{format_number(applied)} flat)")
 
-    dmg_after_flat = max(Fraction(0), incoming - flat_red)
+    diff = incoming - flat_red
+    dmg_after_flat = diff if diff > ZERO else ZERO
     bypass = hit.kind == "execute"
     assert hit.damage_type is not None
 

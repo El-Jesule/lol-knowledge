@@ -10,7 +10,7 @@ from typing import Any
 
 from ..damage import format_number, format_percent, to_fraction
 from ..errors import DamageInputError, StatsError
-from ..formula import FormulaError, evaluate_formula
+from ..formula import CompiledFormula, FormulaError, compile_formula, evaluate_formula
 from ..objects.transforms import TEAR_BASE_TO_TRANSFORM, TEAR_STACK_MAX
 from .data import ChampionData, ItemData, transformed_tear_item
 from .derived import DerivedRecords
@@ -367,6 +367,14 @@ class PostMsEffect:
     source: str
     label: Label
     note: str = ""
+    _compiled: CompiledFormula | None = field(default=None, init=False, repr=False, compare=False)
+
+    def compiled_formula(self) -> CompiledFormula:
+        compiled = self._compiled
+        if compiled is None:
+            compiled = compile_formula(self.formula)
+            object.__setattr__(self, "_compiled", compiled)
+        return compiled
 
 
 @dataclass(frozen=True)
@@ -1124,7 +1132,7 @@ def _apply_ms_conversions(
     for eff in post_ms_effects:
         try:
             evaluated = evaluate_formula(
-                eff.formula, ms_env, holder_range=holder_range, level=level
+                eff.compiled_formula(), ms_env, holder_range=holder_range, level=level
             )
         except FormulaError as exc:
             raise StatsError(f"{eff.source}: {exc}") from exc

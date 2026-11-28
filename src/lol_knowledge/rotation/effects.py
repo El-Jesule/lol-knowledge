@@ -9,6 +9,7 @@ from fractions import Fraction
 from typing import Any
 
 from ..damage import DamageResult, DamageType, format_number, mitigate
+from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import RotationError
 from ..formula import OBJECT_OPS, CompiledFormula, FormulaError, compile_formula, evaluate_formula
 from ..item_combat import SPECIALIZED_ITEM_EFFECTS
@@ -802,6 +803,17 @@ class _EffectsMixin:
         damage_type: DamageType,
         slot: str | None = None,
     ) -> tuple[list[tuple[str, Fraction]], list[tuple[str, Fraction]], list[Label], list[str]]:
+        if (
+            not self.rune_combat._has_dealt_modifiers
+            and not self.dealt
+            and not self.ability_stacked
+            and not self.combat
+            and not self.active_dealt
+            and not self.item_combat._has_dealt_modifiers
+            and not self.taken
+            and not self.attacker_exhausted
+        ):
+            return [], [], [], []
         dealt: list[tuple[str, Fraction]] = []
         taken: list[tuple[str, Fraction]] = []
         labels: list[Label] = []
@@ -909,86 +921,93 @@ class _EffectsMixin:
         hits_primary: bool = True,
     ) -> Part:
         modifiers = penetration_modifiers(self.sheet, damage_type)
-        shred = self.shred.get(damage_type, [])
-        if shred:
-            modifiers = replace(
-                modifiers,
-                flat_reduction=(*modifiers.flat_reduction, *(-window.value for window in shred)),
-            )
-            labels = [*labels, *(label for window in shred for label in window.labels)]
-            notes = (
-                *notes,
-                *(
-                    f"{window.effect.title} ({window.effect.name}): target "
-                    f"{window.effect.component.get('stat')} {format_number(window.value)}"
-                    for window in shred
-                ),
-            )
-        pct_shreds: list[Fraction] = []
-        for eff in self.shred_percent_effects:
-            if RESISTANCE_STATS.get(str(eff.component.get("stat"))) is not damage_type:
-                continue
-            count = self.shred_stacks.get(eff.title, 0)
-            if not count:
-                continue
-            last = self.shred_stacked_at.get(eff.title)
-            if (
-                self.timeline is not None
-                and eff.window is not None
-                and last is not None
-                and self.now - last >= eff.window
-            ):
-                continue
-            per_stack, stat_labels = self._value(eff, target_stats)
-            pct = abs(per_stack) * count / 100
-            pct_shreds.append(pct)
-            labels = [*labels, eff.label, *stat_labels]
-            notes = (
-                *notes,
-                f"{eff.title} ({eff.name}): -{format_number(pct * 100)}% "
-                f"{eff.component.get('stat')} ({count}x)",
-            )
-        if pct_shreds:
-            modifiers = replace(
-                modifiers,
-                percent_reduction=(*modifiers.percent_reduction, *pct_shreds),
-            )
+        if self.shred:
+            shred = self.shred.get(damage_type)
+            if shred:
+                modifiers = replace(
+                    modifiers,
+                    flat_reduction=(
+                        *modifiers.flat_reduction,
+                        *(-window.value for window in shred),
+                    ),
+                )
+                labels = [*labels, *(label for window in shred for label in window.labels)]
+                notes = (
+                    *notes,
+                    *(
+                        f"{window.effect.title} ({window.effect.name}): target "
+                        f"{window.effect.component.get('stat')} {format_number(window.value)}"
+                        for window in shred
+                    ),
+                )
+        if self.shred_percent_effects:
+            pct_shreds: list[Fraction] = []
+            for eff in self.shred_percent_effects:
+                if RESISTANCE_STATS.get(str(eff.component.get("stat"))) is not damage_type:
+                    continue
+                count = self.shred_stacks.get(eff.title, 0)
+                if not count:
+                    continue
+                last = self.shred_stacked_at.get(eff.title)
+                if (
+                    self.timeline is not None
+                    and eff.window is not None
+                    and last is not None
+                    and self.now - last >= eff.window
+                ):
+                    continue
+                per_stack, stat_labels = self._value(eff, target_stats)
+                pct = abs(per_stack) * count / HUNDRED
+                pct_shreds.append(pct)
+                labels = [*labels, eff.label, *stat_labels]
+                notes = (
+                    *notes,
+                    f"{eff.title} ({eff.name}): -{format_number(pct * HUNDRED)}% "
+                    f"{eff.component.get('stat')} ({count}x)",
+                )
+            if pct_shreds:
+                modifiers = replace(
+                    modifiers,
+                    percent_reduction=(*modifiers.percent_reduction, *pct_shreds),
+                )
         base_res: Fraction | None = None
         if damage_type is DamageType.PHYSICAL:
-            bonus_pens: list[Fraction] = []
             sheet_bonus_pen = self.sheet["bonus_armor_penetration_percent"].total()
-            if sheet_bonus_pen > 0:
-                bonus_pens.append(sheet_bonus_pen)
-                labels = [*labels, self.sheet["bonus_armor_penetration_percent"].label]
-            if crit and self._crit_stat_buffs:
-                for st_id, amount, buff_src, buff_lbl in self._crit_stat_buffs:
-                    if st_id != "bonus_armor_penetration_percent":
-                        continue
-                    pen_frac = amount / 100 if amount > 1 else amount
-                    if pen_frac > 0:
-                        bonus_pens.append(pen_frac)
-                        labels = [*labels, buff_lbl]
+            if sheet_bonus_pen > ZERO or (crit and self._crit_stat_buffs):
+                bonus_pens: list[Fraction] = []
+                if sheet_bonus_pen > ZERO:
+                    bonus_pens.append(sheet_bonus_pen)
+                    labels = [*labels, self.sheet["bonus_armor_penetration_percent"].label]
+                if crit and self._crit_stat_buffs:
+                    for st_id, amount, buff_src, buff_lbl in self._crit_stat_buffs:
+                        if st_id != "bonus_armor_penetration_percent":
+                            continue
+                        pen_frac = amount / HUNDRED if amount > ONE else amount
+                        if pen_frac > ZERO:
+                            bonus_pens.append(pen_frac)
+                            labels = [*labels, buff_lbl]
+                            notes = (
+                                *notes,
+                                f"{buff_src}: +{format_number(pen_frac * HUNDRED)}% "
+                                "bonus armor penetration on crit",
+                            )
+                if bonus_pens:
+                    if self.target.base_armor is not None:
+                        base_res = self.target.base_armor
+                        modifiers = replace(
+                            modifiers,
+                            bonus_percent_penetration=(
+                                *modifiers.bonus_percent_penetration,
+                                *bonus_pens,
+                            ),
+                        )
+                    else:
+                        labels = [*labels, Label.PENDING]
                         notes = (
                             *notes,
-                            f"{buff_src}: +{format_number(pen_frac * 100)}% "
-                            "bonus armor penetration on crit",
+                            "bonus armor penetration requires target base armor "
+                            "(--target-champion)",
                         )
-            if bonus_pens:
-                if self.target.base_armor is not None:
-                    base_res = self.target.base_armor
-                    modifiers = replace(
-                        modifiers,
-                        bonus_percent_penetration=(
-                            *modifiers.bonus_percent_penetration,
-                            *bonus_pens,
-                        ),
-                    )
-                else:
-                    labels = [*labels, Label.PENDING]
-                    notes = (
-                        *notes,
-                        "bonus armor penetration requires target base armor (--target-champion)",
-                    )
         mitigation = mitigate(
             raw,
             damage_type,
@@ -1198,7 +1217,11 @@ class _EffectsMixin:
         if part.kind == "summoner":
             return NO_HEALING
         life_steal = self.life_steal.total()
-        omnivamp = self.omnivamp.total() + self.item_combat.dynamic_bonus_omnivamp(self.now)
+        omnivamp = (
+            self.omnivamp.total() + self.item_combat.dynamic_bonus_omnivamp(self.now)
+            if self.item_combat._has_dynamic_omnivamp
+            else self.omnivamp.total()
+        )
         rune_heal = self.rune_combat.healing_rate()
         if not life_steal and not omnivamp and rune_heal is None:
             return NO_HEALING

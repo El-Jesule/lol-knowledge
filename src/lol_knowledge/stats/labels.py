@@ -27,4 +27,10 @@ _STRENGTH = {Label.OFFICIAL: 2, Label.DERIVED: 1, Label.PENDING: 0}
 
 def weakest(labels: Iterable[Label]) -> Label:
     """Return the weakest label; an empty input is ``Oficial`` (nothing weakens it)."""
-    return min(labels, key=_STRENGTH.__getitem__, default=Label.OFFICIAL)
+    result = Label.OFFICIAL
+    for label in labels:
+        if label is Label.PENDING:
+            return Label.PENDING
+        if label is Label.DERIVED:
+            result = Label.DERIVED
+    return result

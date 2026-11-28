@@ -13,8 +13,9 @@ from fractions import Fraction
 from typing import Any
 
 from .damage import DamageType, format_number
+from .damage.mitigation import ONE as _ONE
 from .errors import RotationError, StatsError
-from .formula import ABILITY_OPS, FormulaError, evaluate_formula
+from .formula import ABILITY_OPS, CompiledFormula, FormulaError, compile_formula, evaluate_formula
 from .kit import Kit, PassiveEffectSpec
 from .runes import int_input
 from .scenario import Target
@@ -293,6 +294,7 @@ class PassiveCombat:
         self._ready: dict[str, Fraction] = {}
         self._fired: set[str] = set()
         self._noted_target_kind: set[str] = set()
+        self._compiled_formulas: dict[str, CompiledFormula] = {}
 
         if not enabled:
             return
@@ -400,13 +402,17 @@ class PassiveCombat:
             if effect.only_at_max and count < effect.max_stacks:
                 continue
             try:
+                compiled = self._compiled_formulas.get(effect.id)
+                if compiled is None:
+                    compiled = compile_formula(effect.formula, ops=ABILITY_OPS)
+                    self._compiled_formulas[effect.id] = compiled
                 per_stack = evaluate_formula(
-                    effect.formula, stat_env, level=level, inputs=self.inputs, ops=ABILITY_OPS
+                    compiled, stat_env, level=level, inputs=self.inputs, ops=ABILITY_OPS
                 ).exact
             except FormulaError as exc:
                 raise RotationError(f"passive P.{effect.id}: {exc}") from exc
             assert per_stack is not None
-            mult = effect.max_stacks_multiplier if count == effect.max_stacks else Fraction(1)
+            mult = effect.max_stacks_multiplier if count == effect.max_stacks else _ONE
             total = per_stack * mult if effect.only_at_max else per_stack * count * mult
             source = f"kit:{self.kit.champion} P {effect.id} ({count}/{effect.max_stacks} stacks)"
             if effect.mode == "percent":

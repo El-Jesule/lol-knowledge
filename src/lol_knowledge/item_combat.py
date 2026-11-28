@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from .damage import DamageType, format_number
+from .damage.mitigation import ZERO as _ZERO
 from .errors import RotationError, StatsError
 from .runes import int_input, scale_item_cooldown
 from .stats.data import ItemData
@@ -145,6 +146,9 @@ class AttackOverride:
     labels: tuple[Label, ...] = ()
     heals: tuple[ItemHeal, ...] = ()
     extra_procs: tuple[ItemProc, ...] = ()
+
+
+_EMPTY_ATTACK_OVERRIDE = AttackOverride()
 
 
 def _nonneg_input(inputs: Mapping[str, Fraction], key: str) -> Fraction | None:
@@ -351,6 +355,17 @@ class ItemCombat:
         # 2524 Bandlepipes (Fanfare: 8 s melee / 4 s ranged)
         self.fanfare_until: Fraction | None = None
         self.fanfare_active = False
+
+        # O(1) fast-path flags for hot combat loops (PERF-06)
+        self._has_dynamic_stats = bool({"2512", "3504", "2524", "6616"} & self.item_ids)
+        self._has_dealt_modifiers = bool({"3168", "2523", "4628", "4005"} & self.item_ids)
+        self._has_dynamic_omnivamp = "2517" in self.item_ids
+        self._has_on_attack = bool(
+            {"6610", "2512", "3084", "3742", "3087", "3504", "2520"} & self.item_ids
+        )
+        self._has_on_damage_dealt = bool(
+            {"2139", "2140", "6695", "6620", "3870", "3121", "3876", "2524", "2502"} & self.item_ids
+        )
 
     def _is_ranged(self) -> bool:
         return self.holder_range == "ranged"
@@ -663,8 +678,10 @@ class ItemCombat:
         crit_prob: Fraction | None = None,
     ) -> AttackOverride:
         """Evaluate specialized attack-time passives (Sundered Sky, Fiendhunter, Heartsteel...)."""
+        if not self._has_on_attack:
+            return _EMPTY_ATTACK_OVERRIDE
         crit_override: Fraction | None = None
-        bonus_true_ratio = Fraction(0)
+        bonus_true_ratio = _ZERO
         notes: list[str] = []
         labels: list[Label] = []
         heals: list[ItemHeal] = []
@@ -994,10 +1011,12 @@ class ItemCombat:
         ``shield_shred_ratio`` is ``0`` or ``0.5``/``0.35`` on the first application of
         6695 Serpent's Fang.
         """
+        if not self._has_on_damage_dealt:
+            return [], [], [], _ZERO
         procs: list[ItemProc] = []
         heals: list[ItemHeal] = []
         shields: list[ItemShield] = []
-        shred_ratio = Fraction(0)
+        shred_ratio = _ZERO
 
         # 2139 Elixir of Sorcery (+25 true damage vs champion [5 s CD] or structure [no CD])
         if (
