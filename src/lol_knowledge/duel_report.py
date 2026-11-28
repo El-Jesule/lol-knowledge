@@ -156,6 +156,7 @@ def to_dict(outcome: DuelOutcome) -> dict[str, Any]:
         "patch": outcome.patch,
         "mode": outcome.mode,
         "tie_break": outcome.tie_break,
+        "crit_mode": outcome.crit_mode,
         "max_duration": float(outcome.max_duration),
         "winner": outcome.winner,
         "duration": float(outcome.duration),

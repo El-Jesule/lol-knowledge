@@ -497,6 +497,7 @@ def test_optimize_objectives_equivalence() -> None:
         crit_base=CRIT_BASE,
         holder_range="ranged",
         timeline=True,
+        crit_mode="explicit",
     )
     assert res_dps.verified_builds[0].items == ("3089", "3115")
     assert res_dps.verified_builds[0].score == Fraction(3631137613, 2880000)
@@ -560,6 +561,7 @@ def test_optimize_objectives_equivalence() -> None:
             holder_range="ranged",
         ),
         duel_max_duration=Fraction(15),
+        crit_mode="explicit",
     )
     assert res_duel.verified_builds[0].items == ("3073",)
     assert res_duel.verified_builds[0].score == Fraction(

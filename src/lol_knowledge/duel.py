@@ -21,6 +21,8 @@ from .formula import ABILITY_OPS, FormulaError, evaluate_formula
 from .kit import Kit, sheet_stats
 from .resources import ResourceSummary
 from .rotation import (
+    CRIT_MODES,
+    DEFAULT_CRIT_MODE,
     CritBase,
     DuelStepResult,
     Part,
@@ -127,6 +129,7 @@ class DuelOutcome:
     events: tuple[DuelEvent, ...]
     label: Label
     notes: tuple[str, ...]
+    crit_mode: str = DEFAULT_CRIT_MODE
 
 
 @dataclass
@@ -860,6 +863,7 @@ def evaluate_duel(
     mode: str = DEFAULT_DUEL_MODE,
     tie_break: str = DEFAULT_DUEL_TIE_BREAK,
     max_duration: Fraction = DEFAULT_DUEL_MAX_DURATION,
+    crit_mode: str = DEFAULT_CRIT_MODE,
 ) -> DuelOutcome:
     """Run a deterministic coupled 1v1 duel between ``fighter_a`` and ``fighter_b``."""
     if mode not in DUEL_MODES:
@@ -867,6 +871,10 @@ def evaluate_duel(
     if tie_break not in DUEL_TIE_BREAKS:
         raise RotationError(
             f"unknown duel tie_break {tie_break!r}; expected one of {sorted(DUEL_TIE_BREAKS)}"
+        )
+    if crit_mode not in CRIT_MODES:
+        raise RotationError(
+            f"unknown crit_mode {crit_mode!r}; expected one of {sorted(CRIT_MODES)}"
         )
     if max_duration <= 0:
         raise RotationError("max_duration must be positive")
@@ -919,6 +927,7 @@ def evaluate_duel(
         apply_passives=fighter_a.apply_passives,
         summoners=fighter_a.summoners,
         summoner_data=fighter_a.summoner_data,
+        crit_mode=crit_mode,
     )
     off_b = open_rotation_session(
         fighter_b.kit,
@@ -936,6 +945,7 @@ def evaluate_duel(
         apply_passives=fighter_b.apply_passives,
         summoners=fighter_b.summoners,
         summoner_data=fighter_b.summoner_data,
+        crit_mode=crit_mode,
     )
     off_a.sync_context(def_b.target_snapshot(Fraction(0)), init_a.health, init_a.max_health)
     off_b.sync_context(def_a.target_snapshot(Fraction(0)), init_b.health, init_b.max_health)
@@ -1122,4 +1132,5 @@ def evaluate_duel(
         events=tuple(events),
         label=weakest(all_labels) if all_labels else Label.DERIVED,
         notes=tuple(dict.fromkeys(notes)),
+        crit_mode=crit_mode,
     )

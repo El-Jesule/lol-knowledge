@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Any
 
-from ..damage import DamageType, format_number, mitigate
+from ..damage import DamageResult, DamageType, format_number, mitigate
 from ..errors import RotationError
 from ..formula import OBJECT_OPS, CompiledFormula, FormulaError, compile_formula, evaluate_formula
 from ..item_combat import SPECIALIZED_ITEM_EFFECTS
@@ -360,7 +360,7 @@ def _conditions_hold(
             if part_kind != "on_hit":
                 return False
         elif condition == "critical_strike":
-            if not (crit and part_kind == "attack"):
+            if not crit:
                 return False
         elif condition == "damage_source_is_attack":
             if part_kind != "attack":
@@ -973,6 +973,177 @@ class _EffectsMixin:
             tuple(taken),
             weakest([*labels, *modifier_labels]),
             (*notes, *modifier_notes),
+            targets_hit=targets_hit,
+            secondary_damage_ratio=secondary_damage_ratio,
+            aoe=aoe,
+            hits_primary=hits_primary,
+        )
+        healing = self._healing(part, life_steal_tag)
+        if healing is not NO_HEALING:
+            object.__setattr__(part, "healing", healing)
+        return part
+
+    def _has_crit_only_modifiers(self) -> bool:
+        """Whether any active dealt/taken/penetration modifier branches on ``crit``."""
+        if any("critical_strike" in eff.conditions for eff in self.taken):
+            return True
+        if any("critical_strike" in eff.conditions for eff in self.dealt):
+            return True
+        if any("critical_strike" in w.effect.conditions for w in self.active_dealt):
+            return True
+        for end_t, stat_id, *_rest in self._ability_stat_buffs.values():
+            if stat_id == "bonus_armor_penetration_percent" and (end_t is None or self.now < end_t):
+                return True
+        return False
+
+    def _expected_part(
+        self,
+        kind: str,
+        source: str,
+        damage_type: DamageType,
+        raw_no_crit: Fraction,
+        raw_crit: Fraction,
+        crit_prob: Fraction,
+        labels: list[Label],
+        target_stats: Mapping[str, Fraction],
+        notes: Sequence[str] = (),
+        life_steal_tag: Mapping[str, Any] | None = None,
+        slot: str | None = None,
+        apply_modifiers: bool = True,
+        targets_hit: int = 1,
+        secondary_damage_ratio: Fraction = Fraction(1),
+        aoe: bool | None = None,
+        hits_primary: bool = True,
+    ) -> Part:
+        """Exact Fraction expected-value part: ``(1 - p) * D_no_crit + p * D_crit``."""
+        if crit_prob <= 0:
+            return self._part(
+                kind,
+                source,
+                damage_type,
+                raw_no_crit,
+                labels,
+                False,
+                target_stats,
+                notes,
+                life_steal_tag=life_steal_tag,
+                slot=slot,
+                apply_modifiers=apply_modifiers,
+                targets_hit=targets_hit,
+                secondary_damage_ratio=secondary_damage_ratio,
+                aoe=aoe,
+                hits_primary=hits_primary,
+            )
+        if crit_prob >= 1:
+            return self._part(
+                kind,
+                source,
+                damage_type,
+                raw_crit,
+                labels,
+                True,
+                target_stats,
+                notes,
+                life_steal_tag=life_steal_tag,
+                slot=slot,
+                apply_modifiers=apply_modifiers,
+                targets_hit=targets_hit,
+                secondary_damage_ratio=secondary_damage_ratio,
+                aoe=aoe,
+                hits_primary=hits_primary,
+            )
+        w0 = 1 - crit_prob
+        w1 = crit_prob
+        exp_raw = w0 * raw_no_crit + w1 * raw_crit
+        if not apply_modifiers or not self._has_crit_only_modifiers():
+            return self._part(
+                kind,
+                source,
+                damage_type,
+                exp_raw,
+                labels,
+                False,
+                target_stats,
+                notes,
+                life_steal_tag=life_steal_tag,
+                slot=slot,
+                apply_modifiers=apply_modifiers,
+                targets_hit=targets_hit,
+                secondary_damage_ratio=secondary_damage_ratio,
+                aoe=aoe,
+                hits_primary=hits_primary,
+            )
+        p0 = self._part(
+            kind,
+            source,
+            damage_type,
+            raw_no_crit,
+            labels,
+            False,
+            target_stats,
+            notes,
+            life_steal_tag=life_steal_tag,
+            slot=slot,
+            apply_modifiers=apply_modifiers,
+            targets_hit=targets_hit,
+            secondary_damage_ratio=secondary_damage_ratio,
+            aoe=aoe,
+            hits_primary=hits_primary,
+        )
+        p1 = self._part(
+            kind,
+            source,
+            damage_type,
+            raw_crit,
+            labels,
+            True,
+            target_stats,
+            notes,
+            life_steal_tag=life_steal_tag,
+            slot=slot,
+            apply_modifiers=apply_modifiers,
+            targets_hit=targets_hit,
+            secondary_damage_ratio=secondary_damage_ratio,
+            aoe=aoe,
+            hits_primary=hits_primary,
+        )
+        exp_mit_dmg = w0 * p0.mitigation.damage + w1 * p1.mitigation.damage
+        if p0.mitigation.resistance == p1.mitigation.resistance:
+            exp_mit = replace(p0.mitigation, raw=exp_raw, damage=exp_mit_dmg)
+        else:
+            eff_mult = exp_mit_dmg / exp_raw if exp_raw > 0 else p0.mitigation.multiplier
+            exp_mit = DamageResult(
+                exp_raw, damage_type, p0.mitigation.resistance, eff_mult, exp_mit_dmg
+            )
+        unit0 = p0.mitigation.damage * p0.dealt_factor * p0.taken_factor
+        unit1 = p1.mitigation.damage * p1.dealt_factor * p1.taken_factor
+        exp_unit = w0 * unit0 + w1 * unit1
+        dealt = p0.dealt
+        taken_list = list(p0.taken)
+        base_unit = exp_mit_dmg * p0.dealt_factor * p0.taken_factor
+        if base_unit > 0 and exp_unit != base_unit:
+            p0_taken_names = {name for name, _ in p0.taken}
+            crit_only_names = [name for name, _ in p1.taken if name not in p0_taken_names]
+            p0_dealt_names = {name for name, _ in p0.dealt}
+            crit_only_names.extend(name for name, _ in p1.dealt if name not in p0_dealt_names)
+            mod_name = (
+                f"{', '.join(crit_only_names)} (expected crit share)"
+                if crit_only_names
+                else "expected crit modifier share"
+            )
+            delta_pct = (exp_unit / base_unit - 1) * 100
+            taken_list.append((mod_name, delta_pct))
+        merged_notes = tuple(dict.fromkeys((*p0.notes, *p1.notes)))
+        part = Part(
+            kind,
+            source,
+            damage_type,
+            exp_raw,
+            exp_mit,
+            dealt,
+            tuple(taken_list),
+            weakest((p0.label, p1.label)),
+            merged_notes,
             targets_hit=targets_hit,
             secondary_damage_ratio=secondary_damage_ratio,
             aoe=aoe,

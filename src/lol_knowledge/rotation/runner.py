@@ -76,6 +76,14 @@ class _RunnerMixin:
             ):
                 clock = max(clock, next_attack)
             elif self.timeline is not None and step.slot is not None:
+                ab_check = self.kit.abilities.get(step.slot)
+                case_check = (
+                    ab_check.case(step.case)
+                    if (ab_check is not None and step.case is not None)
+                    else (ab_check.cases[0] if (ab_check is not None and ab_check.cases) else None)
+                )
+                if case_check is not None and case_check.casts_at_attack_speed:
+                    clock = max(clock, ready.get(step.slot, Fraction(0)))
                 self._cast(step, clock, ready, open_casts)
             parts: list[Part] = []
             heal_events: list[HealEvent] = []
@@ -168,7 +176,7 @@ class _RunnerMixin:
                 )
                 if timed:
                     self._open("on_attack", clock, target_stats)
-                    self._refund(clock, step.crit)
+                    self._refund(clock, self._last_attack_crit_prob)
                     self._apply_cooldown_refunds(clock, ready, target_stats)
                 if energized:
                     energized = False
@@ -231,6 +239,81 @@ class _RunnerMixin:
                 # An ability cast while Spellblade is on cooldown does not charge it.
                 if self.timeline is None or clock >= spellblade_ready:
                     charged, charged_at = True, clock
+                case_spec = self._last_ability_case
+                sb_empowered = False
+                if case_spec is not None and case_spec.triggers_spellblade:
+                    if charged and window is not None and clock - charged_at > window:
+                        charged = False
+                        extra.append(Label.PENDING)
+                        self.notes.append(
+                            f"Spellblade: the charge from {format_number(charged_at)} s expired "
+                            f"after {format_number(window)} s (LoL Wiki, secondary)"
+                        )
+                    sb_empowered = charged and step.spellblade and bool(self.spellblade)
+                    if sb_empowered:
+                        charged = False
+                        name += " with Spellblade"
+                        parts += self._on_hit(self.spellblade, step, target_stats)
+                        sb_heals, sb_shields = self._item_survival_events(
+                            "spellblade", target_stats, clock
+                        )
+                        heal_events += sb_heals
+                        shield_events += sb_shields
+                        resource_events.extend(
+                            self._item_resource_restores("spellblade", target_stats)
+                        )
+                        if self.timeline is not None:
+                            spellblade_ready = clock + self._spellblade_cooldown()
+                            if self._open("spellblade", clock, target_stats):
+                                extra.append(Label.PENDING)
+                if case_spec is not None and case_spec.applies_on_hit:
+                    oh_eff = case_spec.on_hit_effectiveness
+                    self._trigger_defender_grievous(clock)
+                    parts += self._on_hit(self.on_hit, step, target_stats, effectiveness=oh_eff)
+                    if sb_empowered:
+                        for repeat in self.repeats:
+                            parts += self._on_hit(
+                                self.on_hit,
+                                step,
+                                target_stats,
+                                f" - again by {repeat.title}",
+                                repeat.label,
+                                effectiveness=oh_eff,
+                            )
+                    for proc in self.item_combat.on_ability_on_hit(clock, effectiveness=oh_eff):
+                        p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
+                        parts.append(p_part)
+                        heal_events.extend(p_heals)
+                    oh_heals, oh_shields = self._item_survival_events("on_hit", target_stats, clock)
+                    heal_events += oh_heals
+                    shield_events += oh_shields
+                    resource_events.extend(self._item_resource_restores("on_hit", target_stats))
+                    timed = self.timeline is not None
+                    if case_spec.casts_at_attack_speed:
+                        self._stack(clock, target_stats)
+                    parts += self._counted(
+                        step,
+                        target_stats,
+                        counters,
+                        clock if timed else None,
+                        extra,
+                        effectiveness=oh_eff,
+                        on_hit_only=not case_spec.casts_at_attack_speed,
+                    )
+                    if timed and case_spec.casts_at_attack_speed:
+                        self._open("on_attack", clock, target_stats)
+                        self._refund(clock, self._last_ability_crit_prob)
+                        self._apply_cooldown_refunds(clock, ready, target_stats)
+                    if energized:
+                        energized = False
+                        name += " (Energized)"
+                        parts += self._on_hit(
+                            self.energized, step, target_stats, effectiveness=oh_eff
+                        )
+                        if self.timeline is not None and self._open(
+                            "energized", clock, target_stats
+                        ):
+                            extra.append(Label.PENDING)
                 parts += self._burns(step, ability_parts, target_stats, burned, clock)
                 if self.timeline is not None:
                     self._open("cast", clock, target_stats, step.slot)
@@ -590,6 +673,14 @@ class _RunnerMixin:
                 # The next attack: 1 / the attack speed just after this one (timeline.md).
                 self._set_moment(clock)
                 next_attack = clock + 1 / self.sheet["attack_speed"].total()
+            elif (
+                self.timeline is not None
+                and step.slot is not None
+                and self._last_ability_case is not None
+                and self._last_ability_case.casts_at_attack_speed
+            ):
+                self._set_moment(clock)
+                ready[step.slot] = clock + 1 / self.sheet["attack_speed"].total()
         for item_id, active_effs in self.item_actives.items():
             if item_id not in self.cast_actives:
                 self.notes.append(
@@ -710,4 +801,5 @@ class _RunnerMixin:
             grievous_wounds_applied=self.grievous_used,
             resource=resource_summary,
             target_count=self.target_count,
+            crit_mode=self.crit_mode,
         )

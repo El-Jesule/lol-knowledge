@@ -26,6 +26,8 @@ RULES = (
     "lol-knowledge/mechanics/passives.md",
 )
 HOLDER_RANGES = frozenset({"melee", "ranged"})
+CRIT_MODES = frozenset({"explicit", "expected"})
+DEFAULT_CRIT_MODE = "explicit"
 ATTACK_MODIFIERS = frozenset({"crit", "nospellblade"})
 # Triggers whose ``stacks.required`` counts basic attacks (attack-counters.md).
 COUNTED_TRIGGERS = frozenset({"on_hit", "on_attack"})
@@ -67,7 +69,9 @@ ATTACK_SPEED_STATS = frozenset({"attack_speed", "attack_speed_bonus"})
 REDUCED_OMNIVAMP_KINDS = frozenset({"minion", "monster"})
 
 WAIT_SECONDS = re.compile(r"\d+(?:\.\d+)?")
-_ABILITY_STEP = re.compile(r"(?P<slot>[QWER])(?:\.(?P<case>[a-z0-9_]+))?(?:@(?P<targets>\d+))?")
+_ABILITY_STEP = re.compile(
+    r"(?P<slot>[QWER])(?:\.(?P<case>[a-z0-9_]+))?(?P<crit>:crit)?(?:@(?P<targets>\d+))?"
+)
 _ITEM_STEP = re.compile(r"item:(?P<id>\d+)(?:@(?P<targets>\d+))?", re.IGNORECASE)
 _SUMMONER_STEP = re.compile(r"summoner:(?P<name>[a-z0-9_\u00c0-\u017f]+)", re.IGNORECASE)
 # Active component kinds executable via ``item:<id>`` steps.
@@ -144,7 +148,15 @@ def parse_steps(text: str) -> tuple[Step, ...]:
             step_targets = int(raw_targets)
             if step_targets < 1:
                 raise RotationError(f"step {token!r}: target count must be at least 1")
-        steps.append(Step(token, match.group("slot"), match.group("case"), targets=step_targets))
+        steps.append(
+            Step(
+                token,
+                match.group("slot"),
+                match.group("case"),
+                crit=match.group("crit") is not None,
+                targets=step_targets,
+            )
+        )
     return tuple(steps)
 
 
@@ -381,6 +393,7 @@ class RotationOutcome:
     grievous_wounds_applied: bool = False
     resource: ResourceSummary | None = None
     target_count: int = 1
+    crit_mode: str = DEFAULT_CRIT_MODE
 
     @property
     def primary_total(self) -> Fraction:

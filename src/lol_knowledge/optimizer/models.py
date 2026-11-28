@@ -51,6 +51,7 @@ class OptimizeConstraints:
     ornn_upgrade: bool = False
     purchase_curve: bool = False
     gold_checkpoints: tuple[int, ...] = ()
+    crit_mode: str = "expected"
 
 
 @dataclass(frozen=True)

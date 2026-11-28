@@ -340,6 +340,15 @@ def _handle_lookup(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
                             "secondary_damage_ratio": None
                             if c.secondary_damage_ratio is None
                             else float(c.secondary_damage_ratio),
+                            "applies_on_hit": c.applies_on_hit,
+                            "on_hit_effectiveness": float(c.on_hit_effectiveness),
+                            "triggers_spellblade": c.triggers_spellblade,
+                            "can_crit": c.can_crit,
+                            "crit_bonus_multiplier": float(c.crit_bonus_multiplier),
+                            "casts_at_attack_speed": c.casts_at_attack_speed,
+                            "channel_duration": None
+                            if c.channel_duration is None
+                            else float(c.channel_duration),
                         }
                         for c in ab.cases
                     ],
@@ -634,6 +643,7 @@ def _handle_rotation(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     assumptions_map = _parse_assumptions_dict(params)
     timeline = bool(params.get("timeline", False))
     target_count = _optional_int(params, "target_count", 1) or 1
+    crit_mode = str(params.get("crit_mode", "explicit"))
     holder_range, inferred_assumptions = _infer_holder_range(champ, params.get("attacker_range"))
     issues = load_issues(root)
     derived = load_records(root)
@@ -693,6 +703,7 @@ def _handle_rotation(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         target_count=target_count,
         summoners=summoners,
         summoner_data=summoner_data,
+        crit_mode=crit_mode,
     )
     raw_windows = params.get("windows")
     win_secs: list[Fraction] = []
@@ -1000,6 +1011,7 @@ def _handle_duel(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     allow_illegal = bool(params.get("allow_illegal_build", False))
     mode = str(params.get("mode", DEFAULT_DUEL_MODE))
     tie_break = str(params.get("tie_break", DEFAULT_DUEL_TIE_BREAK))
+    crit_mode = str(params.get("crit_mode", "explicit"))
     max_duration = _optional_fraction(params, "max_duration") or DEFAULT_DUEL_MAX_DURATION
     issues = load_issues(root)
     derived = load_records(root)
@@ -1025,6 +1037,7 @@ def _handle_duel(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         mode=mode,
         tie_break=tie_break,
         max_duration=max_duration,
+        crit_mode=crit_mode,
     )
     return {
         "patch": outcome.patch,
@@ -1065,6 +1078,7 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         ornn_upgrade=bool(params.get("ornn_upgrade", False)),
         purchase_curve=bool(params.get("purchase_curve", False)),
         gold_checkpoints=tuple(_int_list(params, "gold_checkpoints")),
+        crit_mode=str(params.get("crit_mode", "expected")),
     )
     runes = _int_list(params, "runes")
     shards = _int_list(params, "shards")

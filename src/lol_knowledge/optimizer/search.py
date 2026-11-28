@@ -23,7 +23,14 @@ from ..errors import KitError, RotationError, StatsError
 from ..kit import Kit
 from ..objects.legality import INVENTORY_SLOTS, ItemGroups, check_build, load_item_groups
 from ..passives import sheet_passive_effects
-from ..rotation import ACTIVE_COMBAT_KINDS, DAMAGE_KINDS, CritBase, Step, evaluate_rotation
+from ..rotation import (
+    ACTIVE_COMBAT_KINDS,
+    CRIT_MODES,
+    DAMAGE_KINDS,
+    CritBase,
+    Step,
+    evaluate_rotation,
+)
 from ..runes import (
     RuneData,
     adaptive_stat,
@@ -772,6 +779,7 @@ class _BuildEvaluator:
                     target_count=self.target_count,
                     summoners=self.summoners,
                     summoner_data=self.summoner_data,
+                    crit_mode=self.constraints.crit_mode,
                 )
             except RotationError, KitError, StatsError:
                 return None
@@ -913,6 +921,7 @@ class _BuildEvaluator:
                     mode=self.duel_mode,
                     tie_break=self.duel_tie_break,
                     max_duration=self.duel_max_duration,
+                    crit_mode=self.constraints.crit_mode,
                 )
             except StatsError, RotationError, KitError:
                 return None
@@ -1224,6 +1233,7 @@ def optimize_build(
     duel_tie_break: str = DEFAULT_DUEL_TIE_BREAK,
     duel_max_duration: Fraction = DEFAULT_DUEL_MAX_DURATION,
     duel_priority_slots: Sequence[str] = DEFAULT_PRIORITY_SLOTS,
+    crit_mode: str | None = None,
 ) -> OptimizeOutcome:
     """Search legal builds for ``champion`` optimizing ``objective`` under ``constraints``."""
     t0 = time.perf_counter()
@@ -1246,6 +1256,12 @@ def optimize_build(
         raise StatsError("build optimization requires lol-knowledge/derived/item-groups.json")
 
     cfg = constraints or OptimizeConstraints()
+    if crit_mode is not None:
+        cfg = replace(cfg, crit_mode=crit_mode)
+    if cfg.crit_mode not in CRIT_MODES:
+        raise StatsError(
+            f"unknown crit_mode {cfg.crit_mode!r}; expected one of {sorted(CRIT_MODES)}"
+        )
     elixir_gold = elixir_contributions(cfg.elixir, level=level).extra_gold
     if cfg.budget is not None and elixir_gold > cfg.budget:
         raise StatsError(f"elixir costs {elixir_gold} gold, exceeding budget {cfg.budget}")

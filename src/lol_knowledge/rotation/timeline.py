@@ -257,13 +257,14 @@ class _TimelineMixin:
         self.timed_ready.update(opened_cooldowns)
         return uncertain
 
-    def _refund(self, clock: Fraction, crit: bool) -> None:
+    def _refund(self, clock: Fraction, crit: bool | Fraction) -> None:
         """An attack hit shortens the cooldowns that attacks reduce (Yun Tal, Scout's Slingshot)."""
+        crit_p = Fraction(1 if crit else 0) if isinstance(crit, bool) else crit
         for effect in self.timed:
             ready = self.timed_ready.get(effect.title)
             if effect.refund is None or ready is None or ready <= clock:
                 continue
-            seconds = effect.refund[1] if crit else effect.refund[0]
+            seconds = (1 - crit_p) * effect.refund[0] + crit_p * effect.refund[1]
             self.timed_ready[effect.title] = max(clock, ready - seconds)
         seen: set[str] = set()
         for effect in self.on_damage_procs:
@@ -273,7 +274,7 @@ class _TimelineMixin:
             ready = self.proc_ready.get(effect.title)
             if ready is None or ready <= clock:
                 continue
-            seconds = effect.refund[1] if crit else effect.refund[0]
+            seconds = (1 - crit_p) * effect.refund[0] + crit_p * effect.refund[1]
             self.proc_ready[effect.title] = max(clock, ready - seconds)
 
     def _apply_shred_stacks(
@@ -659,7 +660,10 @@ class _TimelineMixin:
                 f"step {step.text}: {step.slot} is on cooldown until {format_number(until)} s "
                 f"(now {format_number(clock)} s)"
             )
-        ready[step.slot] = clock + self.cooldowns[step.slot][self.ranks[step.slot] - 1]
+        if case is not None and case.casts_at_attack_speed:
+            ready[step.slot] = clock + 1 / self.sheet["attack_speed"].total()
+        else:
+            ready[step.slot] = clock + self.cooldowns[step.slot][self.ranks[step.slot] - 1]
         open_casts[step.slot] = (clock, 0, clock)
 
     def _burn_outcome(

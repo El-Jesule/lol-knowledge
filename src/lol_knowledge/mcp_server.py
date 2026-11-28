@@ -254,6 +254,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "allow_illegal_build": {"type": "boolean"},
                 "attacker_resource": {"type": "number"},
                 "allow_insufficient_resource": {"type": "boolean"},
+                "crit_mode": {"type": "string", "enum": ["explicit", "expected"]},
             },
         },
     },
@@ -321,6 +322,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "enum": ["simultaneous", "a_first", "b_first"],
                 },
                 "max_duration": {"type": "number"},
+                "crit_mode": {"type": "string", "enum": ["explicit", "expected"]},
                 "allow_illegal_build": {"type": "boolean"},
             },
         },
@@ -394,6 +396,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "enum": ["simultaneous", "a_first", "b_first"],
                 },
                 "duel_max_duration": {"type": "number"},
+                "crit_mode": {"type": "string", "enum": ["explicit", "expected"]},
                 "defender_casts": {
                     "type": "array",
                     "items": {"type": "string"},

@@ -483,6 +483,15 @@ def _add_rotation_parser(subparsers: argparse._SubParsersAction) -> None:
         metavar="SECONDS",
         help="Report cumulative damage and DPS in [0, SECONDS] (repeat; requires --timeline).",
     )
+    rotation.add_argument(
+        "--crit-mode",
+        choices=("explicit", "expected"),
+        default="explicit",
+        help=(
+            "Critical strike mode: explicit (only attack:crit crits, default) or expected "
+            "(exact Fraction expected value weighted by crit_chance)."
+        ),
+    )
     rotation.add_argument("--assume", action="append", default=[], metavar="FIELD=VALUE")
     rotation.add_argument(
         "--input", action="append", default=[], metavar="NAME=VALUE", help="Scenario input."
@@ -646,6 +655,15 @@ def _add_duel_parser(subparsers: argparse._SubParsersAction) -> None:
         "--max-duration",
         default=str(DEFAULT_DUEL_MAX_DURATION),
         help="Maximum simulated duel duration in seconds (default: 30).",
+    )
+    duel.add_argument(
+        "--crit-mode",
+        choices=("explicit", "expected"),
+        default="explicit",
+        help=(
+            "Critical strike mode: explicit (only attack:crit crits, default) or expected "
+            "(exact Fraction expected value weighted by crit_chance)."
+        ),
     )
     duel.add_argument(
         "--allow-insufficient-resource",
@@ -817,6 +835,15 @@ def _add_optimize_parser(subparsers: argparse._SubParsersAction) -> None:
         default=[],
         metavar="SLOT[=RANK]",
         help="Defensive Q/W/E/R ability cast by the defender during time_to_die.",
+    )
+    opt.add_argument(
+        "--crit-mode",
+        choices=("explicit", "expected"),
+        default="expected",
+        help=(
+            "Critical strike mode for rotation/dps/duel scoring: expected (exact Fraction "
+            "expected value weighted by crit_chance, default) or explicit."
+        ),
     )
     opt.add_argument("--assume", action="append", default=[], metavar="FIELD=VALUE")
     opt.add_argument("--input", action="append", default=[], metavar="NAME=VALUE")
@@ -1140,6 +1167,7 @@ def _run_rotation(args: argparse.Namespace) -> int:
             target_count=args.target_count,
             summoners=summoners,
             summoner_data=summoner_data,
+            crit_mode=args.crit_mode,
         )
         win_secs = [
             sec
@@ -1444,6 +1472,7 @@ def _run_duel(args: argparse.Namespace) -> int:
             mode=args.mode,
             tie_break=args.tie_break,
             max_duration=max_duration,
+            crit_mode=args.crit_mode,
         )
     except (StatsError, KitError, DamageInputError, RotationError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -1504,6 +1533,7 @@ def _run_optimize(args: argparse.Namespace) -> int:
             ornn_upgrade=args.ornn_upgrade,
             purchase_curve=args.purchase_curve,
             gold_checkpoints=gold_checkpoints,
+            crit_mode=args.crit_mode,
         )
         runes = _rune_ids(args.rune, "--rune")
         shards = _rune_ids(args.shard, "--shard")

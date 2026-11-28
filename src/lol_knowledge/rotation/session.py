@@ -23,6 +23,8 @@ from .effects import _Burn, _Effect, _effects, _EffectsMixin, _kit_uses_move_spe
 from .models import (
     ACTIVE_COMBAT_KINDS,
     BURN_TRIGGERS,
+    CRIT_MODES,
+    DEFAULT_CRIT_MODE,
     HOLDER_RANGES,
     RESISTANCE_STATS,
     TIMED_KINDS,
@@ -62,9 +64,18 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
         target_count: int = 1,
         summoners: Sequence[str] = (),
         summoner_data: SummonerSpellData | None = None,
+        crit_mode: str = DEFAULT_CRIT_MODE,
     ) -> None:
         if isinstance(target_count, bool) or not isinstance(target_count, int) or target_count < 1:
             raise RotationError("target count must be an integer >= 1")
+        if crit_mode not in CRIT_MODES:
+            raise RotationError(
+                f"unknown crit_mode {crit_mode!r}; expected one of {sorted(CRIT_MODES)}"
+            )
+        self.crit_mode = crit_mode
+        self._last_attack_crit_prob = Fraction(0)
+        self._last_ability_crit_prob = Fraction(0)
+        self._last_ability_case: Any = None
         self.kit, self.sheet, self.ranks, self.target = kit, sheet, ranks, target
         self.target_count = target_count
         self.base_sheet = sheet
@@ -663,7 +674,7 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
                 self._stack(clock, target_stats)
                 parts += self._counted(step, target_stats, counters, clock, extra)
                 self._open("on_attack", clock, target_stats)
-                self._refund(clock, step.crit)
+                self._refund(clock, self._last_attack_crit_prob)
                 self._apply_cooldown_refunds(clock, ready, target_stats)
                 if energized:
                     energized = False
@@ -731,6 +742,73 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
                     self._stack_ability(clock, target_stats, step.slot)
                 if clock >= spellblade_ready:
                     charged, charged_at = True, clock
+                case_spec = self._last_ability_case
+                sb_empowered = False
+                if case_spec is not None and case_spec.triggers_spellblade:
+                    if charged and window is not None and clock - charged_at > window:
+                        charged = False
+                        extra.append(Label.PENDING)
+                    sb_empowered = charged and step.spellblade and bool(self.spellblade)
+                    if sb_empowered:
+                        charged = False
+                        name += " with Spellblade"
+                        parts += self._on_hit(self.spellblade, step, target_stats)
+                        sb_heals, sb_shields = self._item_survival_events(
+                            "spellblade", target_stats, clock
+                        )
+                        heal_events += sb_heals
+                        shield_events += sb_shields
+                        resource_events.extend(
+                            self._item_resource_restores("spellblade", target_stats)
+                        )
+                        spellblade_ready = clock + self._spellblade_cooldown()
+                        if self._open("spellblade", clock, target_stats):
+                            extra.append(Label.PENDING)
+                if case_spec is not None and case_spec.applies_on_hit:
+                    oh_eff = case_spec.on_hit_effectiveness
+                    self._trigger_defender_grievous(clock)
+                    parts += self._on_hit(self.on_hit, step, target_stats, effectiveness=oh_eff)
+                    if sb_empowered:
+                        for repeat in self.repeats:
+                            parts += self._on_hit(
+                                self.on_hit,
+                                step,
+                                target_stats,
+                                f" - again by {repeat.title}",
+                                repeat.label,
+                                effectiveness=oh_eff,
+                            )
+                    for proc in self.item_combat.on_ability_on_hit(clock, effectiveness=oh_eff):
+                        p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
+                        parts.append(p_part)
+                        heal_events.extend(p_heals)
+                    oh_heals, oh_shields = self._item_survival_events("on_hit", target_stats, clock)
+                    heal_events += oh_heals
+                    shield_events += oh_shields
+                    resource_events.extend(self._item_resource_restores("on_hit", target_stats))
+                    if case_spec.casts_at_attack_speed:
+                        self._stack(clock, target_stats)
+                    parts += self._counted(
+                        step,
+                        target_stats,
+                        counters,
+                        clock,
+                        extra,
+                        effectiveness=oh_eff,
+                        on_hit_only=not case_spec.casts_at_attack_speed,
+                    )
+                    if case_spec.casts_at_attack_speed:
+                        self._open("on_attack", clock, target_stats)
+                        self._refund(clock, self._last_ability_crit_prob)
+                        self._apply_cooldown_refunds(clock, ready, target_stats)
+                    if energized:
+                        energized = False
+                        name += " (Energized)"
+                        parts += self._on_hit(
+                            self.energized, step, target_stats, effectiveness=oh_eff
+                        )
+                        if self._open("energized", clock, target_stats):
+                            extra.append(Label.PENDING)
                 parts += self._burns(step, ability_parts, target_stats, burned, clock)
                 self._open("cast", clock, target_stats, step.slot)
                 if ability_parts:
@@ -971,6 +1049,13 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
             if step.slot is None and step.item_id is None and step.summoner_id is None:
                 self._set_moment(clock)
                 next_attack = clock + 1 / self.sheet["attack_speed"].total()
+            elif (
+                step.slot is not None
+                and self._last_ability_case is not None
+                and self._last_ability_case.casts_at_attack_speed
+            ):
+                self._set_moment(clock)
+                ready[step.slot] = clock + 1 / self.sheet["attack_speed"].total()
             return DuelStepResult(
                 outcome=out,
                 new_parts=tuple(parts),
@@ -1019,6 +1104,7 @@ def open_rotation_session(
     apply_passives: bool = True,
     summoners: Sequence[str] = (),
     summoner_data: SummonerSpellData | None = None,
+    crit_mode: str = DEFAULT_CRIT_MODE,
 ) -> RotationSession:
     """Create a live timeline-enabled offensive stepper coupled to an external duel clock."""
     rot = _Rotation(
@@ -1040,6 +1126,7 @@ def open_rotation_session(
         target_count=1,
         summoners=summoners,
         summoner_data=summoner_data,
+        crit_mode=crit_mode,
     )
     return rot.open_session()
 
@@ -1064,6 +1151,7 @@ def evaluate_rotation(
     target_count: int = 1,
     summoners: Sequence[str] = (),
     summoner_data: SummonerSpellData | None = None,
+    crit_mode: str = DEFAULT_CRIT_MODE,
 ) -> RotationOutcome:
     """Damage of every step against ``target``, carrying its current health forward.
 
@@ -1095,5 +1183,6 @@ def evaluate_rotation(
         target_count=target_count,
         summoners=summoners,
         summoner_data=summoner_data,
+        crit_mode=crit_mode,
     )
     return rotation.run(steps)

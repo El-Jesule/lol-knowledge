@@ -43,6 +43,47 @@ from .models import (
 class _CombatStepsMixin:
     """Step-level combat resolvers for attacks, abilities, actives, and summoners."""
 
+    def _crit_chance(self) -> tuple[Fraction, Label]:
+        """Clamped critical strike chance in ``[0, 1]`` and its sheet label."""
+        stat = self.sheet["crit_chance"]
+        raw = stat.total()
+        if raw <= 0:
+            return Fraction(0), stat.label
+        if raw >= 1:
+            return Fraction(1), stat.label
+        return raw, stat.label
+
+    def _crit_multiplier_details(self, step_text: str) -> tuple[Fraction, list[Label], list[str]]:
+        """Champion normal critical multiplier, labels, and notes (requires ``crit_base``)."""
+        if self.crit_base is None:
+            raise RotationError(
+                f"step {step_text}: no critical multiplier for {self.sheet.champion.id} "
+                "(lol-knowledge/derived/champion-records.json has no critdamagemultiplier)"
+            )
+        bonus = self.sheet["crit_damage_bonus"]
+        multiplier = self.crit_base.value + bonus.total()
+        labels: list[Label] = [self.crit_base.label, bonus.label]
+        notes: list[str] = []
+        reduction = CRIT_DAMAGE_REDUCTIONS.get(self.sheet.champion.id)
+        if reduction is not None:
+            multiplier *= 1 - reduction
+            labels.append(Label.DERIVED)
+            notes.append(
+                f"{self.sheet.champion.id}'s passive reduces total critical strike damage "
+                f"by {format_number(reduction * 100)}%"
+            )
+        if len(bonus.sources()) > 1:
+            labels.append(Label.PENDING)
+            notes.append("several crit damage sources: their stacking is not verified")
+        if self.crit_base.value != PATCH_CRIT_MULTIPLIER:
+            labels.append(Label.PENDING)
+            notes.append(
+                f"{self.sheet.champion.id}'s record has a {self.crit_base.value} critical "
+                f"multiplier, not the patch's {PATCH_CRIT_MULTIPLIER}; its kit may change "
+                "crits"
+            )
+        return multiplier, labels, notes
+
     def _crit_multiplier(self, step: Step) -> tuple[Fraction, list[Label], list[str], str] | None:
         """Champion critical multiplier (including Ashe Frost Shot and passive reductions)."""
         labels: list[Label] = []
@@ -76,32 +117,7 @@ class _CombatStepsMixin:
             return None
         if not step.crit:
             return None
-        if self.crit_base is None:
-            raise RotationError(
-                f"step {step.text}: no critical multiplier for {self.sheet.champion.id} "
-                "(lol-knowledge/derived/champion-records.json has no critdamagemultiplier)"
-            )
-        bonus = self.sheet["crit_damage_bonus"]
-        multiplier = self.crit_base.value + bonus.total()
-        labels += [self.crit_base.label, bonus.label]
-        reduction = CRIT_DAMAGE_REDUCTIONS.get(self.sheet.champion.id)
-        if reduction is not None:
-            multiplier *= 1 - reduction
-            labels.append(Label.DERIVED)
-            notes.append(
-                f"{self.sheet.champion.id}'s passive reduces total critical strike damage "
-                f"by {format_number(reduction * 100)}%"
-            )
-        if len(bonus.sources()) > 1:
-            labels.append(Label.PENDING)
-            notes.append("several crit damage sources: their stacking is not verified")
-        if self.crit_base.value != PATCH_CRIT_MULTIPLIER:
-            labels.append(Label.PENDING)
-            notes.append(
-                f"{self.sheet.champion.id}'s record has a {self.crit_base.value} critical "
-                f"multiplier, not the patch's {PATCH_CRIT_MULTIPLIER}; its kit may change "
-                "crits"
-            )
+        multiplier, labels, notes = self._crit_multiplier_details(step.text)
         return multiplier, labels, notes, f" x critical multiplier {format_number(multiplier)}"
 
     def _normal_crit_value(self) -> Fraction | None:
@@ -174,14 +190,20 @@ class _CombatStepsMixin:
         labels = [attack_damage.label]
         notes: list[str] = []
         source = "basic attack: total attack damage"
+        use_expected = self.crit_mode == "expected" and not step.crit
+        crit_p, crit_p_label = (
+            self._crit_chance() if use_expected else (Fraction(0), Label.OFFICIAL)
+        )
         ov = self.item_combat.on_attack(
             step_crit=step.crit,
             normal_crit_multiplier=self._normal_crit_value(),
             clock=clock,
             attacker_hp=self.attacker_hp,
             attacker_max_hp=self.attacker_max_hp,
+            crit_prob=crit_p if use_expected else None,
         )
         eff_crit = step.crit or ov.crit_multiplier_override is not None
+        self._last_attack_crit_prob = Fraction(1) if eff_crit else crit_p
         crit_info = self._crit_multiplier(step)
         if crit_info is not None:
             multiplier, crit_labels, crit_notes, crit_suffix = crit_info
@@ -189,19 +211,62 @@ class _CombatStepsMixin:
             labels += crit_labels
             notes += crit_notes
             source += crit_suffix
+            if use_expected and self.sheet.champion.id == "Ashe" and crit_p > 0:
+                attack_part = self._expected_part(
+                    "attack",
+                    source,
+                    DamageType.PHYSICAL,
+                    raw,
+                    raw,
+                    crit_p,
+                    labels,
+                    target_stats,
+                    notes,
+                )
+            else:
+                attack_part = self._part(
+                    "attack",
+                    source,
+                    DamageType.PHYSICAL,
+                    raw,
+                    labels,
+                    eff_crit,
+                    target_stats,
+                    notes,
+                )
         elif ov.crit_multiplier_override is not None:
             raw *= ov.crit_multiplier_override
             labels.extend(ov.labels)
             notes.extend(ov.notes)
             source += f" x forced crit multiplier {format_number(ov.crit_multiplier_override)}"
+            attack_part = self._part(
+                "attack", source, DamageType.PHYSICAL, raw, labels, True, target_stats, notes
+            )
+        elif use_expected and crit_p > 0:
+            multiplier, crit_labels, crit_notes = self._crit_multiplier_details(step.text)
+            labels.extend([crit_p_label, *crit_labels, *ov.labels])
+            notes.extend([*crit_notes, *ov.notes])
+            source += (
+                f" x expected crit ({format_number(crit_p * 100)}% at {format_number(multiplier)}x)"
+            )
+            attack_part = self._expected_part(
+                "attack",
+                source,
+                DamageType.PHYSICAL,
+                raw,
+                raw * multiplier,
+                crit_p,
+                labels,
+                target_stats,
+                notes,
+            )
         else:
             labels.extend(ov.labels)
             notes.extend(ov.notes)
-        parts = [
-            self._part(
+            attack_part = self._part(
                 "attack", source, DamageType.PHYSICAL, raw, labels, eff_crit, target_stats, notes
             )
-        ]
+        parts = [attack_part]
         if ov.bonus_true_damage_ratio > 0:
             parts.append(
                 self._part(
@@ -267,7 +332,13 @@ class _CombatStepsMixin:
             ]
             source = f"{effect.title} ({effect.name})"
             can_crit = effect.component.get("can_crit") is True
-            if can_crit:
+            damage_type = DamageType(str(effect.component.get("damage_type")))
+            repeats_oh = effect.component.get("repeats_on_hit") is True
+            use_expected_sec = can_crit and self.crit_mode == "expected" and not step.crit
+            sec_crit_p, sec_crit_lbl = (
+                self._crit_chance() if use_expected_sec else (Fraction(0), Label.OFFICIAL)
+            )
+            if can_crit and (step.crit or self.sheet.champion.id == "Ashe"):
                 crit_info = self._crit_multiplier(step)
                 if crit_info is not None:
                     multiplier, crit_labels, crit_notes, crit_suffix = crit_info
@@ -275,24 +346,64 @@ class _CombatStepsMixin:
                     labels += crit_labels
                     notes += crit_notes
                     source += crit_suffix
-            damage_type = DamageType(str(effect.component.get("damage_type")))
-            repeats_oh = effect.component.get("repeats_on_hit") is True
-            parts.append(
-                self._part(
-                    part_kind,
-                    source,
-                    damage_type,
-                    raw,
-                    labels,
-                    step.crit and can_crit,
-                    target_stats,
-                    notes,
-                    life_steal_tag=effect.component.get("applies_life_steal"),
-                    targets_hit=secondary_count,
-                    aoe=not repeats_oh,
-                    hits_primary=False,
+                parts.append(
+                    self._part(
+                        part_kind,
+                        source,
+                        damage_type,
+                        raw,
+                        labels,
+                        step.crit and can_crit,
+                        target_stats,
+                        notes,
+                        life_steal_tag=effect.component.get("applies_life_steal"),
+                        targets_hit=secondary_count,
+                        aoe=not repeats_oh,
+                        hits_primary=False,
+                    )
                 )
-            )
+            elif use_expected_sec and sec_crit_p > 0:
+                multiplier, crit_labels, crit_notes = self._crit_multiplier_details(step.text)
+                labels += [sec_crit_lbl, *crit_labels]
+                notes += crit_notes
+                source += (
+                    f" x expected crit ({format_number(sec_crit_p * 100)}% at "
+                    f"{format_number(multiplier)}x)"
+                )
+                parts.append(
+                    self._expected_part(
+                        part_kind,
+                        source,
+                        damage_type,
+                        raw,
+                        raw * multiplier,
+                        sec_crit_p,
+                        labels,
+                        target_stats,
+                        notes,
+                        life_steal_tag=effect.component.get("applies_life_steal"),
+                        targets_hit=secondary_count,
+                        aoe=not repeats_oh,
+                        hits_primary=False,
+                    )
+                )
+            else:
+                parts.append(
+                    self._part(
+                        part_kind,
+                        source,
+                        damage_type,
+                        raw,
+                        labels,
+                        False,
+                        target_stats,
+                        notes,
+                        life_steal_tag=effect.component.get("applies_life_steal"),
+                        targets_hit=secondary_count,
+                        aoe=not repeats_oh,
+                        hits_primary=False,
+                    )
+                )
             if repeats_oh and self.on_hit:
                 parts += self._on_hit(
                     self.on_hit,
@@ -523,6 +634,9 @@ class _CombatStepsMixin:
         counters: dict[str, int],
         clock: Fraction | None = None,
         extra: list[Label] | None = None,
+        *,
+        effectiveness: Fraction = Fraction(1),
+        on_hit_only: bool = False,
     ) -> list[Part]:
         """Effects on every Nth attack: count this attack and fire those that reach N.
 
@@ -531,6 +645,8 @@ class _CombatStepsMixin:
         """
         parts: list[Part] = []
         for effect in [*self.counted, *self.counted_repeats]:
+            if on_hit_only and effect.trigger != "on_hit":
+                continue
             needed = effect.condition_values.get("stacks_full")
             if needed is not None and not self._full(effect.item, str(needed)):
                 continue  # phantom hits count only at full stacks (combat-stacks.md)
@@ -560,7 +676,12 @@ class _CombatStepsMixin:
                         "decision; an old Leaguepedia note), not verified"
                     )
                 parts += self._on_hit(
-                    self.on_hit, step, target_stats, f" - again by {effect.title}", label
+                    self.on_hit,
+                    step,
+                    target_stats,
+                    f" - again by {effect.title}",
+                    label,
+                    effectiveness=effectiveness,
                 )
                 # OBJ-05: Guinsoo (3124) Phantom Hit grants +1 Kraken Slayer (6672) stack.
                 if effect.item == "3124":
@@ -578,9 +699,10 @@ class _CombatStepsMixin:
                                 target_stats,
                                 f" - Phantom Hit stack from {effect.title}",
                                 Label.DERIVED,
+                                effectiveness=effectiveness,
                             )
             else:
-                parts += self._on_hit([effect], step, target_stats)
+                parts += self._on_hit([effect], step, target_stats, effectiveness=effectiveness)
         return parts
 
     def _on_hit(
@@ -593,6 +715,7 @@ class _CombatStepsMixin:
         *,
         targets_hit: int = 1,
         hits_primary: bool = True,
+        effectiveness: Fraction = Fraction(1),
     ) -> list[Part]:
         parts = []
         for effect in effects:
@@ -600,6 +723,10 @@ class _CombatStepsMixin:
                 continue
             value, stat_labels = self._value(effect, target_stats)
             value = self._limited(effect, value)
+            eff_notes: tuple[str, ...] = ()
+            if effectiveness != 1:
+                value *= effectiveness
+                eff_notes = (f"on-hit effectiveness {format_number(effectiveness * 100)}%",)
             damage_type = DamageType(str(effect.component.get("damage_type")))
             labels = [effect.label, *stat_labels]
             if extra is not None:
@@ -613,6 +740,7 @@ class _CombatStepsMixin:
                     labels,
                     step.crit,
                     target_stats,
+                    eff_notes,
                     life_steal_tag=effect.component.get("applies_life_steal"),
                     targets_hit=targets_hit,
                     hits_primary=hits_primary,
@@ -741,6 +869,8 @@ class _CombatStepsMixin:
                 raise RotationError(
                     f"step {step.text}: {step.slot} rank must be 1..{ability.max_rank}"
                 )
+            self._last_ability_case = None
+            self._last_ability_crit_prob = Fraction(0)
             return f"{ability.slot} {ability.name} rank {rank}", []
         if step.case is None and len(ability.cases) > 1:
             names = ", ".join(f"{step.slot}.{case.id}" for case in ability.cases)
@@ -777,23 +907,90 @@ class _CombatStepsMixin:
                     f"hits {targets_hit} targets (primary at 100% + {targets_hit - 1} secondary "
                     f"at {format_number(sec_ratio * 100)}%)"
                 )
-        parts = [
-            self._part(
-                "ability",
-                f"{ability.slot}.{part.case}[{part.index}] {part.source}",
-                part.damage_type,
-                part.raw,
-                [part.label, *extra_labels],
-                False,
-                target_stats,
-                tuple(notes),
-                slot=ability.slot,
-                targets_hit=targets_hit,
-                secondary_damage_ratio=sec_ratio,
-                aoe=case_spec.aoe,
+        parts: list[Part] = []
+        self._last_ability_case = case_spec
+        self._last_ability_crit_prob = Fraction(0)
+        for part in raw_parts:
+            part_spec = case_spec.parts[part.index]
+            part_can_crit = (
+                part_spec.can_crit if part_spec.can_crit is not None else case_spec.can_crit
             )
-            for part in raw_parts
-        ]
+            p_src = f"{ability.slot}.{part.case}[{part.index}] {part.source}"
+            p_labels = [part.label, *extra_labels]
+            p_notes = list(notes)
+            if part_can_crit:
+                if step.crit:
+                    p_eff = Fraction(1)
+                    p_lbl: Label | None = None
+                elif self.crit_mode == "expected":
+                    p_eff, p_lbl = self._crit_chance()
+                else:
+                    p_eff, p_lbl = Fraction(0), None
+                if p_eff > 0:
+                    self._last_ability_crit_prob = max(self._last_ability_crit_prob, p_eff)
+                    norm_m, c_labels, c_notes = self._crit_multiplier_details(step.text)
+                    ab_mult = 1 + case_spec.crit_bonus_multiplier * (norm_m - 1)
+                    if p_lbl is not None:
+                        p_labels.append(p_lbl)
+                    p_labels.extend(c_labels)
+                    p_notes.extend(c_notes)
+                    if p_eff == 1:
+                        p_src += f" x critical multiplier {format_number(ab_mult)}"
+                        parts.append(
+                            self._part(
+                                "ability",
+                                p_src,
+                                part.damage_type,
+                                part.raw * ab_mult,
+                                p_labels,
+                                True,
+                                target_stats,
+                                tuple(p_notes),
+                                slot=ability.slot,
+                                targets_hit=targets_hit,
+                                secondary_damage_ratio=sec_ratio,
+                                aoe=case_spec.aoe,
+                            )
+                        )
+                    else:
+                        p_src += (
+                            f" x expected crit ({format_number(p_eff * 100)}% at "
+                            f"{format_number(ab_mult)}x)"
+                        )
+                        parts.append(
+                            self._expected_part(
+                                "ability",
+                                p_src,
+                                part.damage_type,
+                                part.raw,
+                                part.raw * ab_mult,
+                                p_eff,
+                                p_labels,
+                                target_stats,
+                                tuple(p_notes),
+                                slot=ability.slot,
+                                targets_hit=targets_hit,
+                                secondary_damage_ratio=sec_ratio,
+                                aoe=case_spec.aoe,
+                            )
+                        )
+                    continue
+            parts.append(
+                self._part(
+                    "ability",
+                    p_src,
+                    part.damage_type,
+                    part.raw,
+                    p_labels,
+                    False,
+                    target_stats,
+                    tuple(p_notes),
+                    slot=ability.slot,
+                    targets_hit=targets_hit,
+                    secondary_damage_ratio=sec_ratio,
+                    aoe=case_spec.aoe,
+                )
+            )
         return f"{ability.slot} {ability.name} rank {rank}", parts
 
     def _active_duration(self, effect: ActiveEffectSpec, rank: int) -> Fraction | None:

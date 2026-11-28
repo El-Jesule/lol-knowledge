@@ -160,6 +160,7 @@ def to_dict(outcome: OptimizeOutcome) -> dict[str, Any]:
             "ornn_upgrade": cfg.ornn_upgrade,
             "purchase_curve": cfg.purchase_curve,
             "gold_checkpoints": list(cfg.gold_checkpoints),
+            "crit_mode": cfg.crit_mode,
         },
         "search_stats": {
             "candidate_pool_size": st.candidate_pool_size,

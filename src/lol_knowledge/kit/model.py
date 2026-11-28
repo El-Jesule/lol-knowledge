@@ -192,6 +192,7 @@ class ActiveEffectSpec:
     part_index: int | None = None
     input_name: str | None = None
     condition: str = ""
+    channel_duration: Fraction | None = None
 
     def applies_to_case(self, case_id: str | None) -> bool:
         if not self.case_ids:
@@ -255,6 +256,7 @@ class DamagePartSpec:
     label: Label
     source: str
     damage_type_source: str
+    can_crit: bool | None = None
     _compiled_formula: CompiledFormula | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -274,6 +276,14 @@ class CaseSpec:
     max_targets: int | None = None
     # Damage multiplier (0 < ratio <= 1) applied to each secondary target beyond the primary one.
     secondary_damage_ratio: Fraction = Fraction(1)
+    # Declarative combat properties (v1.3.0): on-hit, Spellblade, ability crits, AS cast, channel.
+    applies_on_hit: bool = False
+    on_hit_effectiveness: Fraction = Fraction(1)
+    triggers_spellblade: bool = False
+    can_crit: bool = False
+    crit_bonus_multiplier: Fraction = Fraction(1)
+    casts_at_attack_speed: bool = False
+    channel_duration: Fraction | None = None
 
     def resolve_targets(self, target_count: int) -> tuple[int, Fraction, bool]:
         """Return ``(targets_hit, secondary_damage_ratio, unverified)`` for ``target_count``."""
@@ -693,6 +703,7 @@ def _active_effects(
                 raise KitError(f"{entry_ctx}: unknown case_id {cid!r}")
             case_ids.append(cid)
         duration = _optional_positive_fraction(entry, "duration_seconds", entry_ctx)
+        channel_duration = _optional_positive_fraction(entry, "channel_duration", entry_ctx)
         duration_formula: Mapping[str, Any] | None = None
         if entry.get("duration_formula") is not None:
             duration_formula = _formula(
@@ -797,6 +808,7 @@ def _active_effects(
                 part_index=part_index,
                 input_name=input_name,
                 condition=condition,
+                channel_duration=channel_duration,
             )
         )
     return tuple(effects)
@@ -901,6 +913,9 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
                 damage_type = DamageType(part.get("damage_type"))
             except ValueError as exc:
                 raise KitError(f"{part_context}: unknown damage_type") from exc
+            part_can_crit = part.get("can_crit")
+            if part_can_crit is not None and not isinstance(part_can_crit, bool):
+                raise KitError(f"{part_context}: can_crit must be true or false")
             parts.append(
                 DamagePartSpec(
                     damage_type,
@@ -908,6 +923,7 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
                     _label(part, part_context),
                     _text(part, "source", part_context),
                     _text(part, "damage_type_source", part_context),
+                    can_crit=part_can_crit,
                 )
             )
         recast = case.get("recast", False)
@@ -926,6 +942,27 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
             raise KitError(
                 f"{case_context}: secondary_damage_ratio cannot be used with max_targets 1"
             )
+        applies_on_hit = case.get("applies_on_hit", False)
+        if not isinstance(applies_on_hit, bool):
+            raise KitError(f"{case_context}: applies_on_hit must be true or false")
+        on_hit_eff = _optional_positive_fraction(case, "on_hit_effectiveness", case_context)
+        if on_hit_eff is None:
+            on_hit_eff = Fraction(1)
+        elif on_hit_eff > 1:
+            raise KitError(f"{case_context}: on_hit_effectiveness must be <= 1")
+        triggers_spellblade = case.get("triggers_spellblade", False)
+        if not isinstance(triggers_spellblade, bool):
+            raise KitError(f"{case_context}: triggers_spellblade must be true or false")
+        can_crit = case.get("can_crit", False)
+        if not isinstance(can_crit, bool):
+            raise KitError(f"{case_context}: can_crit must be true or false")
+        crit_bonus_mult = _optional_positive_fraction(case, "crit_bonus_multiplier", case_context)
+        if crit_bonus_mult is None:
+            crit_bonus_mult = Fraction(1)
+        casts_at_as = case.get("casts_at_attack_speed", False)
+        if not isinstance(casts_at_as, bool):
+            raise KitError(f"{case_context}: casts_at_attack_speed must be true or false")
+        channel_dur = _optional_positive_fraction(case, "channel_duration", case_context)
         case_cost = _cost(case, max_rank, case_context)
         cases.append(
             CaseSpec(
@@ -937,6 +974,13 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
                 aoe=aoe,
                 max_targets=max_targets,
                 secondary_damage_ratio=sec_ratio,
+                applies_on_hit=applies_on_hit,
+                on_hit_effectiveness=on_hit_eff,
+                triggers_spellblade=triggers_spellblade,
+                can_crit=can_crit,
+                crit_bonus_multiplier=crit_bonus_mult,
+                casts_at_attack_speed=casts_at_as,
+                channel_duration=channel_dur,
             )
         )
     passive_stats = []
