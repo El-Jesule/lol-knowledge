@@ -2,7 +2,7 @@
 
 - **Ámbito:** estadística de poder de curaciones y escudos (`heal_and_shield_power`), absorción de escudos del objetivo, escudos y curaciones directas generadas por el atacante (objetos y runas), seguimiento de la vida del atacante, reducción por Heridas graves (`grievous_wounds`), reducción plana de daño (`MEC-08`) y simulación inversa de supervivencia (`MEC-09`). Lo usan `stats`, `ability`, `rotation` y `survive`.
 - **Parche de referencia:** cliente 16.23 y Data Dragon 16.23.1.
-- **Fecha de consulta:** 2026-11-20
+- **Fecha de consulta:** 2026-11-20 (actualizado `v1.3.0` el 2026-11-28: decaimiento lineal de Sterak `OBJ-02`, estasis de Zhonya `OBJ-07`, `item_haste` `MEC-29`/`OBJ-09`)
 - **Código:** [`src/lol_knowledge/survival.py`](../../src/lol_knowledge/survival.py), [`src/lol_knowledge/defense/`](../../src/lol_knowledge/defense/), [`src/lol_knowledge/defense_report.py`](../../src/lol_knowledge/defense_report.py), [`src/lol_knowledge/stats/registry.py`](../../src/lol_knowledge/stats/registry.py), [`src/lol_knowledge/rotation/`](../../src/lol_knowledge/rotation/), [`src/lol_knowledge/rune_combat.py`](../../src/lol_knowledge/rune_combat.py) y [`src/lol_knowledge/rune_keystones.py`](../../src/lol_knowledge/rune_keystones.py).
 
 ## Fuentes
@@ -72,7 +72,10 @@
 - **Colmillo de serpiente (`data:item:6695`, *Siegaescudos*):** reduce escudos existentes y nuevos en un `50 %` (cuerpo a cuerpo) o `35 %` (a distancia) durante `3 s` tanto en `rotation` como en `survive` (automático cuando `--enemy-champion` lleva `6695`, o vía `--input shield_reaver`).
 - **Pociones (`data:item:2003`/`data:item:2031`), Tejesueños (`data:item:3870`, burbuja azul) y Promesa de caballero (`data:item:3109`, *Sacrificio*):** regeneración continua de pociones (`--input potion_active=1`), reducción plana contra ataques de `50..194` por nivel (`--input dream_maker_active=1`) y redirección del `14 %` del daño del aliado digno por encima del `30 %` de vida (`--input worthy_ally_damage_taken`).
 
+- **Reloj de arena de Zhonya (`data:item:3157`, *Tiempo detenido*, `OBJ-07`, `Derivado` cliente `16.23`):** en `survive --defender-cast item:3157 --timeline` y `duel`, activa `2,5 s` de estasis invulnerable (`120 s` CD escalado por `item_haste`) que niega todo daño entrante y controles de masas mientras impide actuar al portador.
+- **Calibrador de Sterak (`data:item:3053`, *Salvavidas*, `OBJ-02`, `Calculado`):** en `--timeline`, el escudo (`60 %` de vida adicional durante `4,5 s`) decae linealmente de forma continua hasta `0` al cabo de los `4,5 s` (`decay_rate = escudo_inicial / 4,5`).
+- **Aceleración de objetos (`MEC-29`, `OBJ-09`, `Calculado`):** `item_haste` (*Perspicacia cósmica* `data:rune:8347`) reduce los enfriamientos de *Zhonya* (`3157`), *Randuin* (`3143`), *Fajín* (`3140`/`6035`), *Redención* (`3107`), *Solari* (`3190`) y *Arnés de protoplasma* (`2525`).
+
 ## Limitaciones
-- La curva de decaimiento del escudo de `3053` Salvavidas (`4,5 s` tras `0,75 s`) se anota como pendiente dentro de `--timeline`; el escudo caduca completo al final de los `4,5 s`.
 - En objetivos estáticos de EHP (`effective_health_*`), las pasivas defensivas activadas en combate (`6665`, `4401`, `3082`, `2525`, `6333`, `3869`, `3026`, `1054`) siguen marcándose como no modeladas en EHP estático; su efecto verificado se evalúa en `survive` y en el objetivo `time_to_die` del optimizador.
 - Sigue excluida la limpieza de hemorragia por derribo de `6333` (*Desafío*) en simulaciones sin derribo.

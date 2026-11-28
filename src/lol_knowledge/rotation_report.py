@@ -346,6 +346,7 @@ def to_dict(
     return {
         "label": RESULT_LABEL,
         "weakest_input_label": outcome.label.value,
+        "crit_mode": outcome.crit_mode,
         "rules": list(RULES),
         "attacker": {
             "champion": sheet.champion.id,

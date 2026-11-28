@@ -3,7 +3,7 @@
   "champion": "Fizz",
   "label": "Derivado",
   "game_version": "16.23",
-  "content_version": "16.23.8406595+branch.releases-16-23.content.release",
+  "content_version": "16.23.8418428+branch.releases-16-23.content.release",
   "verified_against": {
     "content_version": "16.23.8406595+branch.releases-16-23.content.release",
     "bin_sha256": "8be835281ec7d06232c7795568e29248729161d52a3555a1104dc613173cc36e",
@@ -49,7 +49,7 @@
             ]
           },
           "label": "Derivado",
-          "source": "Characters/Fizz/Spells/FizzPassiveAbility/FizzPassive.mSpellCalculations.DamageReductionCalc (16.23.8406595+branch.releases-16-23.content.release)",
+          "source": "Characters/Fizz/Spells/FizzPassiveAbility/FizzPassive.mSpellCalculations.DamageReductionCalc (16.23.8418428+branch.releases-16-23.content.release)",
           "mode": "flat",
           "damage_reduction_cap": 0.5
         }
@@ -80,7 +80,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzq_tooltip <physicalDamage>"
             },
             {
@@ -115,10 +115,12 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.QDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.QDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         },
         {
           "id": "physical_part",
@@ -141,16 +143,14 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzq_tooltip <physicalDamage>"
             }
           ]
         }
       ],
       "passive_stats": [],
-      "not_modelled": [
-        "Aplica efectos de impacto"
-      ]
+      "not_modelled": []
     },
     "W": {
       "name": "Tridente piedramar",
@@ -192,7 +192,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.DoTDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.DoTDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzw_tooltip <magicDamage>"
             }
           ]
@@ -233,10 +233,12 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.ActiveDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.ActiveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         },
         {
           "id": "on_hit",
@@ -274,7 +276,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.OnHitBuffDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.OnHitBuffDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzw_tooltip <magicDamage>"
             }
           ]
@@ -325,7 +327,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzEAbility/FizzE.mSpellCalculations.EDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzEAbility/FizzE.mSpellCalculations.EDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizze_tooltip <magicDamage>"
             }
           ]
@@ -374,7 +376,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.SmallSharkDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.SmallSharkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
           ]
@@ -422,7 +424,7 @@
                 ]
               },
               "label": "Derivado",
-              "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.BigSharkDamage (16.23.8406595+branch.releases-16-23.content.release)",
+              "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.BigSharkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
           ]

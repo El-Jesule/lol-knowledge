@@ -47,6 +47,12 @@
         {
           "id": "shot",
           "name": "Disparo normal",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritDamageMod"
+          },
           "parts": [
             {
               "calculation": "ShotDamage"
@@ -57,6 +63,8 @@
           "id": "crit",
           "name": "Disparo crítico",
           "tooltip": "spell_gangplankqwrapper_tooltipextendedbelowline",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "ShotCrit"
@@ -65,7 +73,7 @@
         }
       ],
       "not_modelled": [
-        "Aplicación de efectos al impactar, golpe crítico (ShotCrit), oro adicional y Serpientes de plata al rematar"
+        "Oro adicional y Serpientes de plata al rematar"
       ]
     },
     "W": {

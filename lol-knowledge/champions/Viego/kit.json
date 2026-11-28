@@ -199,7 +199,9 @@
               "source": "Characters/Viego/Spells/ViegoQAbility/ViegoQ.mSpellCalculations.SecondAttackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viegoq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "can_crit": true
         },
         {
           "id": "on_hit",
@@ -236,12 +238,14 @@
               "source": "Characters/Viego/Spells/ViegoQAbility/ViegoQ · mSpellCalculations.TotalPercentHealthOnHit % × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viegoq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "can_crit": true,
+          "crit_bonus_multiplier": 0.7
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Escalado con probabilidad de crítico (HealthCritDamage) y curación del segundo golpe"
+        "Escalado de la activa con probabilidad de crítico (ActiveCritMod) y curación del segundo golpe"
       ],
       "active_effects": [
         {
@@ -476,7 +480,8 @@
               "source": "Characters/Viego/Spells/ViegoRAbility/ViegoR · mSpellCalculations.TotalPercentHealth % × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viegor_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true
         }
       ],
       "passive_stats": [],

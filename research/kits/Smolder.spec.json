@@ -24,6 +24,8 @@
         {
           "id": "base",
           "name": "Aliento base (componente físico)",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamage"

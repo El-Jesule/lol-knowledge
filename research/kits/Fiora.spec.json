@@ -87,6 +87,9 @@
         {
           "id": "lunge",
           "name": "Estocada",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": false,
           "parts": [
             {
               "calculation": "TotalDamage"
@@ -95,7 +98,7 @@
         }
       ],
       "not_modelled": [
-        "Aplicación de efectos de impacto y reducción del 50 % de enfriamiento al acertar"
+        "Reducción del 50 % de enfriamiento al acertar"
       ]
     },
     "W": {

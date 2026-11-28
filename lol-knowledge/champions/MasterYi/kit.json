@@ -117,7 +117,11 @@
               "source": "Characters/MasterYi/Spells/AlphaStrikeAbility/AlphaStrike.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alphastrike_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "can_crit": true,
+          "on_hit_effectiveness": 0.75,
+          "crit_bonus_multiplier": 1
         },
         {
           "id": "subsequent",
@@ -158,7 +162,11 @@
               "source": "Characters/MasterYi/Spells/AlphaStrikeAbility/AlphaStrike.mSpellCalculations.SubesquentDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alphastrike_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "can_crit": true,
+          "on_hit_effectiveness": 0.1875,
+          "crit_bonus_multiplier": 1
         },
         {
           "id": "single_target",
@@ -235,7 +243,11 @@
               "source": "Characters/MasterYi/Spells/AlphaStrikeAbility/AlphaStrike.mSpellCalculations.SingleTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alphastrike_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "can_crit": true,
+          "on_hit_effectiveness": 0.75,
+          "crit_bonus_multiplier": 1
         },
         {
           "id": "single_target_4_hits_crit",
@@ -312,12 +324,16 @@
               "source": "Characters/MasterYi/Spells/AlphaStrikeAbility/AlphaStrike.mSpellCalculations.SingleCritTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alphastrike_tooltipextendedbelowline <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "can_crit": true,
+          "on_hit_effectiveness": 0.75,
+          "crit_bonus_multiplier": 1
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Inalcanzabilidad, daño crítico adicional (CritBonus, SingleCritTotalDamage) y efectos de impacto"
+        "Inalcanzabilidad y suma de 4 disparos al impactar en objetivo único (0,75 + 3 × 0,1875 = 1,3125; modelado como 1 disparo al 75 %)"
       ]
     },
     "W": {
@@ -346,6 +362,7 @@
           "label": "Derivado",
           "source": "Characters/MasterYi/Spells/MeditateAbility/Meditate.DataValues.DamageReduction (16.23.8418428+branch.releases-16-23.content.release)",
           "mode": "percent",
+          "channel_duration": 4,
           "duration_seconds": 4
         },
         {
@@ -384,6 +401,7 @@
           "label": "Derivado",
           "source": "Characters/MasterYi/Spells/MeditateAbility/Meditate.mSpellCalculations.TotalHeal (16.23.8418428+branch.releases-16-23.content.release)",
           "over_duration": true,
+          "channel_duration": 4,
           "duration_seconds": 4
         }
       ]

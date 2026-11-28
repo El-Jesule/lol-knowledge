@@ -8,6 +8,7 @@ from fractions import Fraction
 from typing import Any
 
 from ..damage import DamageType, format_number, mitigate
+from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import RotationError, StatsError
 from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
 from ..kit import (
@@ -16,10 +17,9 @@ from ..kit import (
     CC_BLOCKS_ATTACKS,
     ActiveEffectSpec,
     Kit,
-    sheet_stats,
 )
 from ..passives import passive_defense_specs
-from ..runes import Rune, RuneData, int_input, rune_value
+from ..runes import Rune, RuneData, int_input, rune_value, scale_item_cooldown
 from ..scenario import Target
 from ..stats import EVIDENCE_LABEL, Label, StatBlocked, StatSheet, weakest
 from ..summoners import SummonerSpellData, SummonerSpellSpec, cleanse_tenacity, resolve_loadout
@@ -82,21 +82,38 @@ class _DefenseSimulator:
         self.inputs = dict(inputs)
         self.passive_dr_specs, self.passive_shield_specs = passive_defense_specs(kit)
         self.defender_active_effects: list[tuple[str, int, ActiveEffectSpec]] = []
+        self.defender_item_casts: list[str] = []
+        equipped_ids = frozenset(item.id for item in sheet.items)
         if defender_casts:
-            if kit is None:
-                raise StatsError(f"defender_casts requires a kit for {sheet.champion.id}")
             ranks_upper = {k.upper(): int(v) for k, v in (defender_ranks or {}).items()}
             for raw_tok in defender_casts:
                 tok = raw_tok.strip()
                 if not tok:
                     continue
+                if tok.lower().startswith("item:"):
+                    iid = tok[5:].strip()
+                    if iid != "3157":
+                        raise StatsError(
+                            f"defender cast {tok!r}: only item:3157 (Zhonya's Hourglass) is "
+                            "supported as a defensive item cast"
+                        )
+                    if iid not in equipped_ids:
+                        raise StatsError(
+                            f"defender cast {tok!r}: item {iid} is not equipped on "
+                            f"{sheet.champion.id}"
+                        )
+                    self.defender_item_casts.append(iid)
+                    continue
+                if kit is None:
+                    raise StatsError(f"defender_casts requires a kit for {sheet.champion.id}")
                 slot_part, sep, rank_part = tok.partition("=")
                 slot_head, _, case_part = slot_part.partition(".")
                 slot = slot_head.strip().upper()
                 case_id = case_part.strip() or None
                 if slot not in {"Q", "W", "E", "R"}:
                     raise StatsError(
-                        f"defender cast {tok!r}: expected Q, W, E or R (optionally SLOT=RANK)"
+                        f"defender cast {tok!r}: expected Q, W, E, R (optionally SLOT=RANK) "
+                        "or item:3157"
                     )
                 ab = kit.ability(slot)
                 if sep:
@@ -158,12 +175,17 @@ class _DefenseSimulator:
             self.base_health = sheet["health"].scoped("base")
             self.bonus_health = sheet["health"].scoped("bonus")
             self.armor = sheet["armor"].total()
+            self.base_armor = sheet["armor"].scoped("base")
             self.magic_resist = sheet["magic_resist"].total()
             self.bonus_armor = sheet["armor"].scoped("bonus")
             self.bonus_mr = sheet["magic_resist"].scoped("bonus")
             self.hsp = sheet["heal_and_shield_power"].total()
         except StatBlocked as exc:
             raise RotationError(f"defense simulation needs defender stats: {exc}") from exc
+        self._base_target_label = weakest(
+            (sheet["armor"].label, sheet["magic_resist"].label, sheet["health"].label)
+        )
+        self._live_desc = f"{sheet.champion.name} (live duel state)"
         attack_range = sheet.champion.stats.get("attackrange")
         self.defender_range: str | None = (
             None if attack_range is None else ("melee" if attack_range < 300 else "ranged")
@@ -177,7 +199,7 @@ class _DefenseSimulator:
                 )
             self.start_health = start_health
         self.start_shield = start_shield
-        self.stats_env, self.stat_origin = sheet_stats(sheet)
+        self.stats_env, self.stat_origin = sheet.cached_sheet_stats()
         self.notes: list[str] = [*sheet.pending_effects, *self.summoner_init_notes]
         self.weakened = bool(sheet.pending_effects)
 
@@ -378,12 +400,12 @@ class _DefenseSimulator:
                             self.self_amp_notes.append(f"{title} +{format_number(pct)}% shielding")
 
     def _revitalize_amp(self, health: Fraction) -> Fraction:
-        if self.revitalize_rune is None or self.max_health <= 0:
-            return Fraction(0)
-        cutoff = rune_value(self.revitalize_rune, "HealthCutoff") / 100
+        if self.revitalize_rune is None or self.max_health <= ZERO:
+            return ZERO
+        cutoff = rune_value(self.revitalize_rune, "HealthCutoff") / HUNDRED
         if health / self.max_health < cutoff:
-            return rune_value(self.revitalize_rune, "ExtraAmp") / 100
-        return Fraction(0)
+            return rune_value(self.revitalize_rune, "ExtraAmp") / HUNDRED
+        return ZERO
 
     def _mitigate_manual(
         self,
@@ -424,13 +446,24 @@ class _DefenseSimulator:
         return dmg, labels, notes
 
     def _shield_total(self, shields: list[_ActiveShield]) -> Fraction:
-        return sum((s.remaining for s in shields), start=Fraction(0))
+        if not shields:
+            return ZERO
+        if len(shields) == 1:
+            return shields[0].remaining
+        total = ZERO
+        for s in shields:
+            total += s.remaining
+        return total
 
     def _expire_shields(self, shields: list[_ActiveShield], clock: Fraction) -> list[_ActiveShield]:
+        if not shields:
+            return shields
         if not self.timeline:
-            return [s for s in shields if s.remaining > 0]
+            return [s for s in shields if s.remaining > ZERO]
         return [
-            s for s in shields if s.remaining > 0 and (s.expires_at is None or clock < s.expires_at)
+            s
+            for s in shields
+            if s.remaining > ZERO and (s.expires_at is None or clock < s.expires_at)
         ]
 
     def _absorb_active(
@@ -441,17 +474,22 @@ class _DefenseSimulator:
         *,
         bypass: bool = False,
     ) -> tuple[Fraction, Fraction]:
-        if bypass or damage <= 0 or not shields:
-            return Fraction(0), damage
+        if bypass or damage <= ZERO or not shields:
+            return ZERO, damage
+        if len(shields) == 1:
+            sh = shields[0]
+            abs_amt, rem = absorb_shield(damage, damage_type, sh.remaining, sh.shield_type)
+            sh.remaining -= abs_amt
+            return abs_amt, rem
         # Soonest-expiring shields absorb first (Shield rev 4093144).
         ordered = sorted(
             shields,
             key=lambda s: (s.expires_at is None, s.expires_at if s.expires_at is not None else 0),
         )
         rem = damage
-        total_abs = Fraction(0)
+        total_abs = ZERO
         for sh in ordered:
-            if rem <= 0:
+            if rem <= ZERO:
                 break
             abs_amt, rem = absorb_shield(rem, damage_type, sh.remaining, sh.shield_type)
             sh.remaining -= abs_amt
@@ -460,8 +498,8 @@ class _DefenseSimulator:
 
     def _reactive_reflect(self, hit: IncomingHit) -> tuple[Fraction, list[str]]:
         if hit.kind not in {"attack", "crit"} or not self.reflect_effects:
-            return Fraction(0), []
-        total = Fraction(0)
+            return ZERO, []
+        total = ZERO
         notes: list[str] = []
         for title, comp, _ in self.reflect_effects:
             try:
@@ -470,7 +508,7 @@ class _DefenseSimulator:
                 ).exact
             except FormulaError:
                 continue
-            if val and val > 0:
+            if val and val > ZERO:
                 total += val
                 notes.append(f"reactive {title}: {format_number(val)} raw magic damage")
         return total, notes
@@ -582,6 +620,8 @@ class _DefenseSimulator:
                 rt, slot, rank, case_id, at
             ),
             activate_summoner=lambda sp, at: activate_summoner(rt, sp, at),
+            activate_item=lambda item_id, at: activate_item(rt, item_id, at),
+            interrupt_channel=lambda at, reason: interrupt_channel(rt, at, reason),
             apply_self_survival=lambda in_heals, in_shields, at: apply_self_survival(
                 rt, in_heals, in_shields, at
             ),
@@ -635,14 +675,16 @@ class _DefenseRuntime:
         default_factory=list
     )
     active_hp_buffs: list[tuple[Fraction, Fraction]] = field(default_factory=list)
-    active_percent_dr: list[tuple[Fraction | None, DamageType | None, Fraction, str, Label]] = (
-        field(default_factory=list)
-    )
+    active_percent_dr: list[
+        tuple[Fraction | None, DamageType | None, Fraction, str, Label, str | None]
+    ] = field(default_factory=list)
     active_flat_dr: list[
-        tuple[Fraction | None, DamageType | None, Fraction, Fraction | None, str, Label]
+        tuple[Fraction | None, DamageType | None, Fraction, Fraction | None, str, Label, str | None]
     ] = field(default_factory=list)
     active_instant_heals: list[tuple[str, str, ActiveEffectSpec, int]] = field(default_factory=list)
-    active_hots: list[tuple[Fraction, Fraction, str, Label, bool]] = field(default_factory=list)
+    active_hots: list[tuple[Fraction, Fraction, str, Label, bool, str | None]] = field(
+        default_factory=list
+    )
     active_dodge_ends: list[tuple[Fraction | None, str, Label]] = field(default_factory=list)
     active_spell_shields: list[list[Any]] = field(default_factory=list)
     active_first_hit_blocks: list[list[Any]] = field(default_factory=list)
@@ -689,6 +731,12 @@ class _DefenseRuntime:
     ga_ready: Fraction = Fraction(0)
     ga_used_once: bool = False
     ga_stasis_until: Fraction | None = None
+    zhonya_ready: Fraction = Fraction(0)
+    zhonya_used_once: bool = False
+    zhonya_stasis_until: Fraction | None = None
+    active_channel_slot: str | None = None
+    active_channel_end: Fraction | None = None
+    active_channel_source: str = ""
     shield_reaver_until: Fraction | None = None
     shield_reaver_applied: bool = False
     potion_end: Fraction | None = None
@@ -706,18 +754,24 @@ class _DefenseRuntime:
     cc_locks: list[_CCLock] = field(default_factory=list)
     cc_immune_windows: list[tuple[Fraction | None, bool, str, Label]] = field(default_factory=list)
     cleanse_tenacity_until: Fraction | None = None
-    cleanse_tenacity_val: Fraction = Fraction(0)
+    cleanse_tenacity_val: Fraction = ZERO
     unflinching_cc_until: Fraction | None = None
+    _cached_state: DefenseState | None = None
+    _state_dirty: bool = True
 
     def sync_dynamic_debuffs(self, at: Fraction) -> None:
-        if self.base_grievous > 0 or (
+        if self.base_grievous > ZERO or (
             self.dynamic_grievous_until is not None and at < self.dynamic_grievous_until
         ):
             self.sim.grievous = GRIEVOUS_WOUNDS_REDUCTION
         else:
-            self.sim.grievous = Fraction(0)
+            self.sim.grievous = ZERO
         if self.dynamic_sr_until is not None and at < self.dynamic_sr_until:
-            self.sim.shield_reaver_rate = max(self.base_sr_rate, self.dynamic_sr_rate)
+            self.sim.shield_reaver_rate = (
+                self.base_sr_rate
+                if self.base_sr_rate >= self.dynamic_sr_rate
+                else self.dynamic_sr_rate
+            )
         else:
             self.sim.shield_reaver_rate = self.base_sr_rate
 
@@ -764,35 +818,39 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
         )
         return rt.steps[-1]
 
-    if rt.sim.timeline and hit.time is not None:
-        rt.clock = max(rt.clock, hit.time)
-    rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
-    pre_h = rt.health
-    pre_s = rt.sim._shield_total(rt.shields)
-    sw_heals, bleed_dmg, bleed_labels, bleed_notes, died_at = accrue_continuous(rt, rt.clock)
-    if bleed_dmg > 0:
-        bleed_t = died_at if died_at is not None else rt.clock
-        rt.steps.append(
-            DefenseStep(
-                len(rt.steps) + 1,
-                f"Death's Dance bleed until {format_number(bleed_t)} s",
-                "bleed",
-                DamageType.TRUE,
-                bleed_t,
-                bleed_dmg,
-                Fraction(0),
-                bleed_dmg,
-                Fraction(0),
-                bleed_dmg,
-                pre_h,
-                rt.health,
-                pre_s,
-                rt.sim._shield_total(rt.shields),
-                heals=tuple(sw_heals),
-                label=weakest([*bleed_labels, *(h.label for h in sw_heals)]),
-                notes=tuple(bleed_notes),
+    if rt.sim.timeline and hit.time is not None and hit.time > rt.clock:
+        rt.clock = hit.time
+    if rt.shields:
+        rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
+    if rt.sim.timeline and rt.clock > rt.last_accrued:
+        pre_h = rt.health
+        pre_s = rt.sim._shield_total(rt.shields)
+        sw_heals, bleed_dmg, bleed_labels, bleed_notes, died_at = accrue_continuous(rt, rt.clock)
+        if bleed_dmg.numerator > 0:
+            bleed_t = died_at if died_at is not None else rt.clock
+            rt.steps.append(
+                DefenseStep(
+                    len(rt.steps) + 1,
+                    f"Death's Dance bleed until {format_number(bleed_t)} s",
+                    "bleed",
+                    DamageType.TRUE,
+                    bleed_t,
+                    bleed_dmg,
+                    ZERO,
+                    bleed_dmg,
+                    ZERO,
+                    bleed_dmg,
+                    pre_h,
+                    rt.health,
+                    pre_s,
+                    rt.sim._shield_total(rt.shields),
+                    heals=tuple(sw_heals),
+                    label=weakest([*bleed_labels, *(h.label for h in sw_heals)]),
+                    notes=tuple(bleed_notes),
+                )
             )
-        )
+            sw_heals = []
+    else:
         sw_heals = []
 
     h_before = rt.health
@@ -800,10 +858,10 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
     step_notes: list[str] = []
     step_labels: list[Label] = [rt.sim.sheet["health"].label]
     granted: list[ShieldEvent] = []
-    heals: list[HealEvent] = list(sw_heals)
+    heals: list[HealEvent] = list(sw_heals) if sw_heals else []
 
     # Expire Force of Nature stacks/buff if window elapsed in timeline
-    if rt.sim.timeline:
+    if rt.sim.timeline and rt.sim.stacking_resist_effects:
         for title, eff, _, _ in rt.sim.stacking_resist_effects:
             if title in rt.fon_active_until and rt.clock >= rt.fon_active_until[title]:
                 del rt.fon_active_until[title]
@@ -813,29 +871,57 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
                 if rt.clock - rt.fon_last_hit[title] >= win:
                     rt.fon_stacks[title] = 0
 
-    # Stasis immunity from 3026 Guardian Angel Rebirth (4 s)
-    if rt.sim.timeline and rt.ga_stasis_until is not None and rt.clock < rt.ga_stasis_until:
+    # Defender active item casts (3157 Zhonya's Hourglass: 2.5 s stasis)
+    if (
+        rt.sim.defender_item_casts
+        and "3157" in rt.sim.defender_item_casts
+        and not rt.zhonya_used_once
+        and rt.health.numerator > 0
+        and hit.amount.numerator > 0
+    ):
+        z_lbls, z_notes = activate_item(rt, "3157", rt.clock)
+        step_labels.extend(z_lbls)
+        step_notes.extend(z_notes)
+
+    # Stasis immunity from 3026 Guardian Angel Rebirth (4 s) or 3157 Zhonya's Hourglass (2.5 s)
+    ga_stasis = rt.sim.timeline and rt.ga_stasis_until is not None and rt.clock < rt.ga_stasis_until
+    zhonya_stasis = (
+        rt.sim.timeline and rt.zhonya_stasis_until is not None and rt.clock < rt.zhonya_stasis_until
+    ) or (not rt.sim.timeline and rt.zhonya_used_once and "3157" in rt.sim.defender_item_casts)
+    if ga_stasis or zhonya_stasis:
+        stasis_note = (
+            "3026 rebirth: invulnerable during 4 s stasis"
+            if ga_stasis
+            else (
+                "3157 time-stop: invulnerable during 2.5 s stasis"
+                if rt.sim.timeline
+                else (
+                    "3157 time-stop: invulnerable during 2.5 s stasis "
+                    "(use --timeline for exact window)"
+                )
+            )
+        )
         rt.steps.append(
             DefenseStep(
                 len(rt.steps) + 1,
                 hit.source,
                 hit.kind,
                 hit.damage_type,
-                rt.clock,
-                Fraction(0),
-                Fraction(0),
-                Fraction(0),
-                Fraction(0),
-                Fraction(0),
+                rt.clock if rt.sim.timeline else None,
+                ZERO,
+                ZERO,
+                ZERO,
+                ZERO,
+                ZERO,
                 h_before,
                 rt.health,
                 s_before,
                 rt.sim._shield_total(rt.shields),
                 (),
                 tuple(heals),
-                Fraction(0),
+                ZERO,
                 Label.OFFICIAL,
-                ("3026 rebirth: invulnerable during 4 s stasis",),
+                (stasis_note,),
             )
         )
         return rt.steps[-1]
@@ -844,12 +930,13 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
     if (
         rt.sim.has_knights_vow
         and not rt.knights_vow_applied
-        and rt.sim.worthy_ally_taken > 0
+        and rt.sim.worthy_ally_taken.numerator > 0
         and rt.health > rt.current_max_health * Fraction(3, 10)
     ):
         rt.knights_vow_applied = True
         redir = rt.sim.worthy_ally_taken * Fraction(14, 100)
-        rt.health = max(Fraction(0), rt.health - redir)
+        rem_hp = rt.health - redir
+        rt.health = rem_hp if rem_hp.numerator > 0 else ZERO
         step_notes.append(
             f"3109 sacrifice: redirected {format_number(redir)} true damage (14% of "
             f"worthy ally {format_number(rt.sim.worthy_ally_taken)})"
@@ -859,24 +946,24 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
     # 8352 Time Warp Tonic: if potion is popped while already injured, heal 40% upfront
     if (
         rt.sim.potion_active_flag
-        and rt.potion_upfront > 0
+        and rt.potion_upfront.numerator > 0
         and not rt.potion_upfront_applied
-        and rt.health > 0
+        and rt.health.numerator > 0
         and rt.health < rt.current_max_health
     ):
         rt.potion_upfront_applied = True
         amt = (
             scale_healing(
                 rt.potion_upfront,
-                hsp=Fraction(0),
-                revitalize_amp=Fraction(0),
+                hsp=ZERO,
+                revitalize_amp=ZERO,
                 grievous=rt.sim.grievous,
                 uses_hsp=False,
             )
             * rt.sim.self_heal_amp
         )
-        missing = max(Fraction(0), rt.current_max_health - rt.health)
-        gained = min(amt, missing)
+        missing = rt.current_max_health - rt.health
+        gained = amt if amt < missing else (missing if missing.numerator > 0 else ZERO)
         rt.health += gained
         heals.append(
             HealEvent(
@@ -884,57 +971,60 @@ def process_hit(rt: _DefenseRuntime, hit: IncomingHit, *, is_last: bool = False)
                 rt.potion_upfront,
                 gained,
                 False,
-                rt.sim.grievous > 0,
+                rt.sim.grievous.numerator > 0,
                 rt.sim.rune_base,
                 ("8352 Time Warp Tonic 40% upfront heal",),
             )
         )
 
     spell_blocked = check_hit_negations(rt, hit, granted, step_labels, step_notes)
-    cur_armor, cur_mr, res_labels, res_notes = effective_resists(rt, rt.clock)
     if spell_blocked:
-        incoming = Fraction(0)
-    elif hit.already_mitigated:
+        incoming = ZERO
+    elif hit.already_mitigated and hit.resistances_already_live:
         incoming = hit.amount
         step_labels.append(hit.label)
-        if (
-            not hit.resistances_already_live
-            and hit.damage_type is DamageType.PHYSICAL
-            and cur_armor > rt.sim.armor
-            and rt.sim.armor >= 0
-        ):
-            incoming = incoming * (100 + rt.sim.armor) / (100 + cur_armor)
-            step_labels.extend([*res_labels, Label.PENDING])
-            step_notes.extend(
-                [
-                    *res_notes,
-                    "pre-mitigated enemy hit rescaled for dynamic armor without enemy penetration",
-                ]
-            )
-        elif (
-            not hit.resistances_already_live
-            and hit.damage_type is DamageType.MAGIC
-            and cur_mr > rt.sim.magic_resist
-            and rt.sim.magic_resist >= 0
-        ):
-            incoming = incoming * (100 + rt.sim.magic_resist) / (100 + cur_mr)
-            step_labels.extend([*res_labels, Label.PENDING])
-            step_notes.extend(
-                [
-                    *res_notes,
-                    "pre-mitigated enemy hit rescaled for dynamic MR without enemy penetration",
-                ]
-            )
     else:
-        incoming, mit_labels, mit_notes = rt.sim._mitigate_manual(hit, cur_armor, cur_mr)
-        step_labels.extend([*mit_labels, *res_labels])
-        step_notes.extend([*mit_notes, *res_notes])
+        cur_armor, cur_mr, res_labels, res_notes = effective_resists(rt, rt.clock)
+        if hit.already_mitigated:
+            incoming = hit.amount
+            step_labels.append(hit.label)
+            if (
+                hit.damage_type is DamageType.PHYSICAL
+                and cur_armor > rt.sim.armor
+                and rt.sim.armor.numerator >= 0
+            ):
+                incoming = incoming * (HUNDRED + rt.sim.armor) / (HUNDRED + cur_armor)
+                step_labels.extend([*res_labels, Label.PENDING])
+                step_notes.extend(
+                    [
+                        *res_notes,
+                        "pre-mitigated enemy hit rescaled for dynamic armor "
+                        "without enemy penetration",
+                    ]
+                )
+            elif (
+                hit.damage_type is DamageType.MAGIC
+                and cur_mr > rt.sim.magic_resist
+                and rt.sim.magic_resist.numerator >= 0
+            ):
+                incoming = incoming * (HUNDRED + rt.sim.magic_resist) / (HUNDRED + cur_mr)
+                step_labels.extend([*res_labels, Label.PENDING])
+                step_notes.extend(
+                    [
+                        *res_notes,
+                        "pre-mitigated enemy hit rescaled for dynamic MR without enemy penetration",
+                    ]
+                )
+        else:
+            incoming, mit_labels, mit_notes = rt.sim._mitigate_manual(hit, cur_armor, cur_mr)
+            step_labels.extend([*mit_labels, *res_labels])
+            step_notes.extend([*mit_notes, *res_notes])
     incoming, flat_red, dmg_after_flat, sr_active_now = apply_damage_reductions(
         rt, hit, incoming, step_labels, step_notes
     )
     bypass = hit.kind == "execute"
     assert hit.damage_type is not None
-    if rt.health > 0 and dmg_after_flat > 0 and not bypass:
+    if rt.health.numerator > 0 and dmg_after_flat.numerator > 0 and not bypass:
         apply_pre_damage_shields_and_heals(
             rt,
             hit,
@@ -1046,57 +1136,138 @@ def flush_tail(rt: _DefenseRuntime) -> None:
                 )
 
 
+def activate_item(rt: _DefenseRuntime, item_id: str, at: Fraction) -> tuple[list[Label], list[str]]:
+    """Activate a defensive item active (currently ``3157`` Zhonya's Hourglass)."""
+    if item_id != "3157" or item_id not in rt.sim.item_ids or rt.health <= ZERO:
+        return [], []
+    rt.clock = max(rt.clock, at)
+    if rt.sim.timeline and rt.clock < rt.zhonya_ready:
+        return [], []
+    rt.zhonya_used_once = True
+    notes_out: list[str] = []
+    if rt.active_channel_slot is not None:
+        notes_out.extend(interrupt_channel(rt, rt.clock, "3157 stasis"))
+    if rt.sim.timeline:
+        rt.zhonya_stasis_until = rt.clock + Fraction(5, 2)
+        rt.zhonya_ready = rt.clock + scale_item_cooldown(Fraction(120), rt.sim.item_haste)
+    rt._state_dirty = True
+    notes_out.append("3157 time-stop: 2.5 s stasis (invulnerable and untargetable)")
+    return [Label.OFFICIAL], notes_out
+
+
+def interrupt_channel(rt: _DefenseRuntime, at: Fraction, reason: str) -> list[str]:
+    """Truncate an active defensive channel (HoTs and DR) when Hard CC or silence lands."""
+    slot = rt.active_channel_slot
+    if slot is None:
+        return []
+    if rt.active_channel_end is not None and at >= rt.active_channel_end:
+        rt.active_channel_slot = None
+        rt.active_channel_end = None
+        rt.active_channel_source = ""
+        rt._state_dirty = True
+        return []
+    rt.active_hots = [h for h in rt.active_hots if h[5] != slot]
+    rt.active_percent_dr = [d for d in rt.active_percent_dr if d[5] != slot]
+    rt.active_flat_dr = [d for d in rt.active_flat_dr if d[6] != slot]
+    note = f"{rt.active_channel_source}: channel interrupted at {format_number(at)} s by {reason}"
+    rt.active_channel_slot = None
+    rt.active_channel_end = None
+    rt.active_channel_source = ""
+    rt._state_dirty = True
+    return [note]
+
+
+def _combined_stasis_until(rt: _DefenseRuntime) -> Fraction | None:
+    ga = rt.ga_stasis_until
+    zh = rt.zhonya_stasis_until
+    if ga is None:
+        return zh
+    if zh is None:
+        return ga
+    return ga if ga >= zh else zh
+
+
 def snapshot_state(rt: _DefenseRuntime) -> DefenseState:
-    atk_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLOCKS_ATTACKS and c.end > rt.clock]
-    ab_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLOCKS_ABILITIES and c.end > rt.clock]
-    sup_locks = [c.end for c in rt.cc_locks if c.kind == "suppression" and c.end > rt.clock]
-    bld_locks = [c.end for c in rt.cc_locks if c.kind in CC_BLINDS_ATTACKS and c.end > rt.clock]
-    return DefenseState(
+    cached = rt._cached_state
+    if (
+        cached is not None
+        and not rt._state_dirty
+        and cached.clock is rt.clock
+        and cached.health is rt.health
+        and cached.max_health is rt.current_max_health
+        and cached.step_count == len(rt.steps)
+    ):
+        return cached
+    atk_lock: Fraction | None = None
+    ab_lock: Fraction | None = None
+    sup_lock: Fraction | None = None
+    bld_lock: Fraction | None = None
+    if rt.cc_locks:
+        clk = rt.clock
+        for c in rt.cc_locks:
+            c_end = c.end
+            if c_end <= clk:
+                continue
+            kind = c.kind
+            if kind in CC_BLOCKS_ATTACKS and (atk_lock is None or c_end > atk_lock):
+                atk_lock = c_end
+            if kind in CC_BLOCKS_ABILITIES and (ab_lock is None or c_end > ab_lock):
+                ab_lock = c_end
+            if kind == "suppression" and (sup_lock is None or c_end > sup_lock):
+                sup_lock = c_end
+            if kind in CC_BLINDS_ATTACKS and (bld_lock is None or c_end > bld_lock):
+                bld_lock = c_end
+    ch_until = (
+        rt.active_channel_end
+        if (rt.active_channel_end is not None and rt.active_channel_end > rt.clock)
+        else None
+    )
+    st = DefenseState(
         health=rt.health,
         max_health=rt.current_max_health,
         shield=rt.sim._shield_total(rt.shields),
         clock=rt.clock,
-        stasis_until=rt.ga_stasis_until,
+        stasis_until=_combined_stasis_until(rt),
         grievous_active=bool(
-            rt.base_grievous > 0
+            rt.base_grievous > ZERO
             or (rt.dynamic_grievous_until is not None and rt.clock < rt.dynamic_grievous_until)
         ),
         step_count=len(rt.steps),
-        attacks_locked_until=max(atk_locks) if atk_locks else None,
-        abilities_locked_until=max(ab_locks) if ab_locks else None,
-        suppressed_until=max(sup_locks) if sup_locks else None,
-        blinded_until=max(bld_locks) if bld_locks else None,
+        attacks_locked_until=atk_lock,
+        abilities_locked_until=ab_lock,
+        suppressed_until=sup_lock,
+        blinded_until=bld_lock,
+        channeling_until=ch_until,
     )
+    rt._cached_state = st
+    rt._state_dirty = False
+    return st
 
 
 def target_snapshot(rt: _DefenseRuntime, at: Fraction) -> Target:
     cur_ar, cur_mr, r_lbls, _ = effective_resists(rt, at)
-    bonus_hp = max(Fraction(0), rt.current_max_health - rt.sim.base_health)
+    sim = rt.sim
+    diff_hp = rt.current_max_health - sim.base_health
+    bonus_hp = diff_hp if diff_hp > ZERO else ZERO
     t_stats = {
         "max_health": rt.current_max_health,
         "current_health": rt.health,
         "bonus_health": bonus_hp,
     }
-    t_lbl = weakest(
-        [
-            rt.sim.sheet["armor"].label,
-            rt.sim.sheet["magic_resist"].label,
-            rt.sim.sheet["health"].label,
-            *r_lbls,
-        ]
-    )
+    t_lbl = weakest((sim._base_target_label, *r_lbls)) if r_lbls else sim._base_target_label
     return Target(
         armor=cur_ar,
         magic_resist=cur_mr,
         stats=t_stats,
         label=t_lbl,
-        description=f"{rt.sim.sheet.champion.name} (live duel state)",
+        description=sim._live_desc,
         kind="champion",
-        items=rt.sim.sheet.items,
-        shield=rt.sim._shield_total(rt.shields),
+        items=sim.sheet.items,
+        shield=sim._shield_total(rt.shields),
         shield_type="normal",
         runes=(),
-        level=rt.sim.sheet.level,
+        level=sim.sheet.level,
+        base_armor=sim.base_armor,
     )
 
 
@@ -1106,8 +1277,14 @@ def accrue_to(
 ) -> tuple[list[HealEvent], Fraction, list[Label], list[str], Fraction | None]:
     rt.sync_dynamic_debuffs(until)
     heals_out, bleed_dmg, b_lbls, b_notes, died_at = accrue_continuous(rt, until)
-    rt.clock = died_at if died_at is not None else max(rt.clock, until)
-    rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
+    new_clock = died_at if died_at is not None else (until if until > rt.clock else rt.clock)
+    if new_clock != rt.clock:
+        rt.clock = new_clock
+    if rt.shields:
+        prev_len = len(rt.shields)
+        rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
+        if len(rt.shields) != prev_len:
+            rt._state_dirty = True
     return heals_out, bleed_dmg, b_lbls, b_notes, died_at
 
 
@@ -1117,34 +1294,37 @@ def apply_self_survival(
     in_shields: Sequence[ShieldEvent],
     at: Fraction,
 ) -> tuple[Fraction, Fraction, list[HealEvent], list[ShieldEvent]]:
-    if rt.health <= 0:
-        return Fraction(0), Fraction(0), [], []
-    rt.clock = max(rt.clock, at)
+    if rt.health <= ZERO or (not in_heals and not in_shields):
+        return ZERO, ZERO, [], []
+    if at > rt.clock:
+        rt.clock = at
     rt.sync_dynamic_debuffs(rt.clock)
-    rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
-    healed_total = Fraction(0)
-    shielded_total = Fraction(0)
+    if rt.shields:
+        rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
+    healed_total = ZERO
+    shielded_total = ZERO
     out_heals: list[HealEvent] = []
     out_shields: list[ShieldEvent] = []
     for h_ev in in_heals:
-        if h_ev.raw <= 0:
+        if h_ev.raw <= ZERO:
             continue
         rev_amp = rt.sim._revitalize_amp(rt.health)
         h_amt = (
             scale_healing(
                 h_ev.raw,
-                hsp=rt.sim.hsp if h_ev.uses_hsp else Fraction(0),
-                revitalize_amp=rev_amp if h_ev.uses_hsp else Fraction(0),
+                hsp=rt.sim.hsp if h_ev.uses_hsp else ZERO,
+                revitalize_amp=rev_amp if h_ev.uses_hsp else ZERO,
                 grievous=rt.sim.grievous,
                 uses_hsp=h_ev.uses_hsp,
             )
             * rt.sim.self_heal_amp
         )
-        gained = min(h_amt, max(Fraction(0), rt.current_max_health - rt.health))
+        missing = rt.current_max_health - rt.health
+        gained = ZERO if missing.numerator <= 0 else (h_amt if h_amt < missing else missing)
         rt.health += gained
         healed_total += gained
         h_notes = list(h_ev.notes)
-        if rt.sim.grievous > 0 and not any("Grievous" in n for n in h_notes):
+        if rt.sim.grievous > ZERO and not any("Grievous" in n for n in h_notes):
             h_notes.append("Grievous Wounds (-40%)")
         out_heals.append(
             HealEvent(
@@ -1152,21 +1332,21 @@ def apply_self_survival(
                 h_ev.raw,
                 gained,
                 h_ev.uses_hsp,
-                rt.sim.grievous > 0,
+                rt.sim.grievous > ZERO,
                 weakest([h_ev.label, *rt.sim.self_amp_labels]),
                 tuple(h_notes),
             )
         )
     for s_ev in in_shields:
-        if s_ev.raw <= 0:
+        if s_ev.raw <= ZERO:
             continue
         rev_amp = rt.sim._revitalize_amp(rt.health)
         sh_amt = (
             scale_shield(s_ev.raw, hsp=rt.sim.hsp, revitalize_amp=rev_amp) * rt.sim.self_shield_amp
         )
         s_notes = list(s_ev.notes)
-        if rt.sim.shield_reaver_rate > 0:
-            sh_amt *= 1 - rt.sim.shield_reaver_rate
+        if rt.sim.shield_reaver_rate > ZERO:
+            sh_amt *= ONE - rt.sim.shield_reaver_rate
             s_notes.append(f"Shield Reaver (-{format_number(rt.sim.shield_reaver_rate * 100)}%)")
         end_t = (
             rt.clock + s_ev.duration if (rt.sim.timeline and s_ev.duration is not None) else None
@@ -1184,13 +1364,16 @@ def apply_self_survival(
                 tuple(s_notes),
             )
         )
+    if out_shields:
+        rt._state_dirty = True
     return healed_total, shielded_total, out_heals, out_shields
 
 
 def apply_health_cost(rt: _DefenseRuntime, amount: Fraction) -> Fraction:
-    if amount <= 0 or rt.health <= 1:
-        return Fraction(0)
-    paid = min(amount, rt.health - 1)
+    if amount <= ZERO or rt.health <= ONE:
+        return ZERO
+    avail = rt.health - ONE
+    paid = amount if amount < avail else avail
     rt.health -= paid
     return paid
 
@@ -1198,47 +1381,78 @@ def apply_health_cost(rt: _DefenseRuntime, amount: Fraction) -> Fraction:
 def set_grievous_until(rt: _DefenseRuntime, until: Fraction) -> None:
     if rt.dynamic_grievous_until is None or until > rt.dynamic_grievous_until:
         rt.dynamic_grievous_until = until
+        rt._state_dirty = True
 
 
 def set_shield_reaver(rt: _DefenseRuntime, rate: Fraction, until: Fraction) -> None:
-    if rate > 0:
+    if rate > ZERO:
         for sh in rt.shields:
-            if sh.remaining > 0:
-                sh.remaining *= 1 - rate
-        rt.dynamic_sr_rate = max(rt.dynamic_sr_rate, rate)
+            if sh.remaining > ZERO:
+                sh.remaining *= ONE - rate
+                rt._state_dirty = True
+        if rate > rt.dynamic_sr_rate:
+            rt.dynamic_sr_rate = rate
         if rt.dynamic_sr_until is None or until > rt.dynamic_sr_until:
             rt.dynamic_sr_until = until
 
 
 def next_event_time(rt: _DefenseRuntime, after: Fraction, limit: Fraction) -> Fraction | None:
-    candidates: list[Fraction] = []
+    best: Fraction | None = None
     if rt.ga_stasis_until is not None and after < rt.ga_stasis_until <= limit:
-        candidates.append(rt.ga_stasis_until)
-    for lock in rt.cc_locks:
-        if after < lock.end <= limit:
-            candidates.append(lock.end)
-    for end_t, _ in rt.active_hp_buffs:
-        if after < end_t <= limit:
-            candidates.append(end_t)
-    for end_t, *_ in rt.active_hots:
-        if after < end_t <= limit:
-            candidates.append(end_t)
-    for b in rt.stagger_bleeds:
-        if after < b.end <= limit:
-            candidates.append(b.end)
-    for sh in rt.shields:
-        if sh.expires_at is not None and after < sh.expires_at <= limit:
-            candidates.append(sh.expires_at)
-    for end_t, *_ in rt.active_undying:
-        if end_t is not None and after < end_t <= limit:
-            candidates.append(end_t)
-    for end_t, *_ in rt.active_invuln_ends:
-        if end_t is not None and after < end_t <= limit:
-            candidates.append(end_t)
-    for end_t, *_ in rt.active_dodge_ends:
-        if end_t is not None and after < end_t <= limit:
-            candidates.append(end_t)
-    return min(candidates) if candidates else None
+        best = rt.ga_stasis_until
+    if (
+        rt.zhonya_stasis_until is not None
+        and after < rt.zhonya_stasis_until <= limit
+        and (best is None or rt.zhonya_stasis_until < best)
+    ):
+        best = rt.zhonya_stasis_until
+    if (
+        rt.active_channel_end is not None
+        and after < rt.active_channel_end <= limit
+        and (best is None or rt.active_channel_end < best)
+    ):
+        best = rt.active_channel_end
+    if rt.cc_locks:
+        for lock in rt.cc_locks:
+            if after < lock.end <= limit and (best is None or lock.end < best):
+                best = lock.end
+    if rt.active_hp_buffs:
+        for end_t, _ in rt.active_hp_buffs:
+            if after < end_t <= limit and (best is None or end_t < best):
+                best = end_t
+    if rt.active_hots:
+        for end_t, *_ in rt.active_hots:
+            if after < end_t <= limit and (best is None or end_t < best):
+                best = end_t
+    if rt.stagger_bleeds:
+        for b in rt.stagger_bleeds:
+            if after < b.end <= limit and (best is None or b.end < best):
+                best = b.end
+    if rt.shields:
+        for sh in rt.shields:
+            if (
+                sh.expires_at is not None
+                and after < sh.expires_at <= limit
+                and (best is None or sh.expires_at < best)
+            ):
+                best = sh.expires_at
+            if sh.decay_rate > ZERO and sh.remaining > ZERO:
+                zero_t = rt.clock + sh.remaining / sh.decay_rate
+                if after < zero_t <= limit and (best is None or zero_t < best):
+                    best = zero_t
+    if rt.active_undying:
+        for end_t, *_ in rt.active_undying:
+            if end_t is not None and after < end_t <= limit and (best is None or end_t < best):
+                best = end_t
+    if rt.active_invuln_ends:
+        for end_t, *_ in rt.active_invuln_ends:
+            if end_t is not None and after < end_t <= limit and (best is None or end_t < best):
+                best = end_t
+    if rt.active_dodge_ends:
+        for end_t, *_ in rt.active_dodge_ends:
+            if end_t is not None and after < end_t <= limit and (best is None or end_t < best):
+                best = end_t
+    return best
 
 
 def outcome(rt: _DefenseRuntime, enemy_description: str) -> DefenseOutcome:

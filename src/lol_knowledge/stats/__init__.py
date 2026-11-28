@@ -25,7 +25,7 @@ from .metrics import (
     champion_resource,
     effective_health,
 )
-from .registry import STATS, Stacking, StatDef, Unit, stat
+from .registry import ATTACK_SPEED_FLOOR, STATS, Stacking, StatDef, Unit, stat
 from .report import format_text, to_dict
 from .sheet import (
     ADAPTIVE_AD_PER_AP,
@@ -44,12 +44,14 @@ from .sheet import (
     effect_amount,
     sheet_effect_reason,
     with_amplifier,
+    with_attack_speed_slow,
     with_bonus,
     with_percent_bonus,
 )
 
 __all__ = [
     "ADAPTIVE_AD_PER_AP",
+    "ATTACK_SPEED_FLOOR",
     "AbilityCosts",
     "AttackSpeedRatio",
     "ENERGY_RESOURCE",
@@ -99,6 +101,7 @@ __all__ = [
     "to_dict",
     "weakest",
     "with_amplifier",
+    "with_attack_speed_slow",
     "with_bonus",
     "with_percent_bonus",
 ]

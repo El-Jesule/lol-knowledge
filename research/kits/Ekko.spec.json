@@ -150,6 +150,8 @@
         {
           "id": "blink_hit",
           "name": "Daño mágico adicional",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamage"

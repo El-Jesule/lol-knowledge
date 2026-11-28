@@ -1,7 +1,7 @@
 # Fase `v1.3` — Fidelidad de Combate y Optimización de Duelos (`PERF-05..06`, Crítico Esperado, `On-Hit` y Táctica)
 
 - **Versión objetivo:** `1.3.0`
-- **Estado:** Planificada — pendiente de implementación
+- **Estado:** Completada (2026-11-28)
 - **Prerrequisitos:** `v1.2.0` completada e integrada en `dev`
 - **Rama sugerida:** `feat/v1-3-combat-fidelity`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`MEC-10`, `MEC-11`, `MEC-18`, `MEC-22`, `MEC-24`, `MEC-25`, `MEC-29`, `OBJ-02`, `OBJ-03`, `OBJ-04`, `OBJ-07`, `OBJ-09`, `PERF-05`, `PERF-06`)
@@ -96,8 +96,26 @@ Aprovechando que esta fase modifica [`duel.py`](../../src/lol_knowledge/duel.py)
 .\.venv\Scripts\python.exe research\tools\mutation_check.py --ci-sample
 ```
 
-- [ ] Test unitario exacto de `crit_mode="expected"` verificando linealidad con `crit_chance` (`0 %`, `25 %`, `50 %`, `75 %`, `100 %`), interacción con *Filo infinito* (`3031`) y reducción de *Randuin* (`3143`) solo sobre la porción crítica.
-- [ ] Test de `Zeri Q` y `Ezreal Q` aplicando *Hoja encantada*, efectos `on-hit` y crítico esperado (en Zeri), eliminando la nota correspondiente de `not_modelled`.
-- [ ] Test de `duel` donde un `stun` o `silence` corta `MasterYi W` / `Katarina R` a mitad de canalización, y test donde `item:3157` (*Zhonya*) esquiva una definitiva diferida o quemadura durante `2,5 s`.
-- [ ] **Meta de rendimiento de duelos (`PERF-05..06` en `benchmark_engine.py`):** `duel_1v1` warm baja de `~28 ms` (`v1.2.0`) a **`<= 14 ms`** y `optimize_duel` (`126` estados) baja de `~4,8 s` (`~38 ms/state`) a **`<= 2,2 s` (`<= 18 ms/state`, `>= 2×` de mejora adicional)** con `0` regresiones de equivalencia en modo `explicit`.
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`).
+- [x] Test unitario exacto de `crit_mode="expected"` verificando linealidad con `crit_chance` (`0 %`, `25 %`, `50 %`, `75 %`, `100 %`), interacción con *Filo infinito* (`3031`) y reducción de *Randuin* (`3143`) solo sobre la porción crítica ([`tests/test_v1_3_combat_fidelity.py`](../../tests/test_v1_3_combat_fidelity.py)).
+- [x] Test de `Zeri Q` y `Ezreal Q` aplicando *Hoja encantada*, efectos `on-hit` y crítico esperado (en Zeri), eliminando la nota correspondiente de `not_modelled` (22 campeones curados y recompilados desde `.bin` del cliente `16.23`, `Derivado`).
+- [x] Test de `duel` donde un `stun` (`Pantheon W`) o `silence` (`Garen Q`) corta `MasterYi W` / `Katarina R` a mitad de canalización, y test donde `item:3157` (*Zhonya*) esquiva daño y CC durante `2,5 s` en `survive` y `duel`.
+- [x] **Meta de rendimiento de duelos (`PERF-05..06` en `benchmark_engine.py`):** `duel_1v1` warm bajó de `22,273 ms` (`dev` `adc7218` local; `~28 ms` en referencia `v1.2.0`) a **`9,848 ms`** (`<= 14 ms`, **`2,26×`** sobre línea base local) y `optimize_duel` (`126` estados) bajó de `3633,231 ms` (`28,8352 ms/state` en `dev` local; `~4,83 s` en referencia `v1.2.0`) a **`2037,337 ms` warm (`16,1693 ms/state`) / `2080,119 ms` cold (`16,5089 ms/state`)** (`<= 2,2 s` y `<= 18 ms/state`, **`2,37×`** sobre la referencia `4,83 s`) con `0` regresiones de equivalencia en [`tests/test_performance_equivalence.py`](../../tests/test_performance_equivalence.py).
+- [x] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`).
+
+---
+
+## 5. Resultados medidos (`Calculado`, 2026-11-28)
+
+Medición real de [`research/tools/benchmark_engine.py`](../../research/tools/benchmark_engine.py) en el mismo equipo Windows (Python 3.14) comparando la línea base `v1.2.0` (`dev` `adc7218`) frente al cierre de `v1.3.0`:
+
+| Escenario | Modo | `v1.2.0` (`adc7218`) | `v1.3.0` | `ms/state` (`v1.3.0`) | Mejora |
+|---|---|---:|---:|---:|---:|
+| `stats_vladimir` | warm | `0,883 ms` | `0,691 ms` | `0,6910` | `1,28×` |
+| `rotation_timeline_window` | warm | `5,762 ms` | `4,290 ms` | `4,2900` | `1,34×` |
+| `survive_timeline` | warm | `2,496 ms` | `1,709 ms` | `1,7090` | `1,46×` |
+| `duel_1v1` | cold | `28,171 ms` | `13,225 ms` | `13,2250` | `2,13×` |
+| `duel_1v1` | warm | `22,273 ms` | `9,848 ms` | `9,8480` | `2,26×` |
+| `optimize_rotation_damage` (`200` estados) | warm | `461,446 ms` | `424,653 ms` | `2,1233` | `1,09×` |
+| `optimize_effective_health` (`221` estados) | warm | `90,990 ms` | `90,540 ms` | `0,4097` | `1,00×` |
+| `optimize_duel` (`126` estados) | cold | `3617,092 ms` | `2080,119 ms` | `16,5089` | `1,74×` (`2,32×` vs `4,83 s`) |
+| `optimize_duel` (`126` estados) | warm | `3633,231 ms` | `2037,337 ms` | `16,1693` | `1,78×` (`2,37×` vs `4,83 s`) |

@@ -169,7 +169,9 @@
               "source": "Characters/MissFortune/Spells/MissFortuneRicochetShotAbility/MissFortuneRicochetShot.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortuneq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         },
         {
           "id": "crit_bounce",
@@ -279,7 +281,9 @@
               "source": "Characters/MissFortune/Spells/MissFortuneRicochetShotAbility/MissFortuneRicochetShot.mSpellCalculations.TotalDamageCrit (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortuneq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
@@ -494,7 +498,9 @@
               "source": "Characters/MissFortune/Spells/MissFortuneBulletTimeAbility/MissFortuneBulletTime.mSpellCalculations.PhysicalDamagePerWave (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortuner_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "can_crit": true,
+          "crit_bonus_multiplier": 0.45
         },
         {
           "id": "crit_per_wave",
@@ -668,13 +674,14 @@
               "source": "Characters/MissFortune/Spells/MissFortuneBulletTimeAbility/MissFortuneBulletTime.mSpellCalculations.TotalPhysicalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortuner_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "can_crit": true,
+          "crit_bonus_multiplier": 0.45,
+          "channel_duration": 3
         }
       ],
       "passive_stats": [],
-      "not_modelled": [
-        "Posibilidad de golpe crítico por oleada (CritDamagePerWave)"
-      ]
+      "not_modelled": []
     }
   }
 }

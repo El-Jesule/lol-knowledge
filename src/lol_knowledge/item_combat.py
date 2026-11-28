@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from .damage import DamageType, format_number
+from .damage.mitigation import ZERO as _ZERO
 from .errors import RotationError, StatsError
 from .runes import int_input, scale_item_cooldown
 from .stats.data import ItemData
@@ -145,6 +146,9 @@ class AttackOverride:
     labels: tuple[Label, ...] = ()
     heals: tuple[ItemHeal, ...] = ()
     extra_procs: tuple[ItemProc, ...] = ()
+
+
+_EMPTY_ATTACK_OVERRIDE = AttackOverride()
 
 
 def _nonneg_input(inputs: Mapping[str, Fraction], key: str) -> Fraction | None:
@@ -265,8 +269,13 @@ class ItemCombat:
             raise RotationError("input momentum_stacks must be 0..100")
         self.momentum_stacks = Fraction(100) if mom is None else mom
 
-        # 3087 Statikk Shiv (Energized stacks: starts ready at 100, +15 per attack)
-        self.statikk_stacks = 100 if "3087" in self.item_ids else 0
+        # 3087 Statikk Shiv (Energized stacks: starts ready at 100, +15 per attack,
+        # optional movement recharge via --input energized_move_units_per_sec, 1 stack/24 units)
+        self.energized_move_rate = _nonneg_input(
+            inputs, "energized_move_units_per_sec"
+        ) or Fraction(0)
+        self.statikk_stacks: Fraction = Fraction(100) if "3087" in self.item_ids else Fraction(0)
+        self._last_energized_clock = Fraction(0)
 
         # 2512 Fiendhunter Bolts (Opening Barrage: 3 attacks in 8 s after R, 45 s CD)
         self.barrage_charges = 0
@@ -346,6 +355,17 @@ class ItemCombat:
         # 2524 Bandlepipes (Fanfare: 8 s melee / 4 s ranged)
         self.fanfare_until: Fraction | None = None
         self.fanfare_active = False
+
+        # O(1) fast-path flags for hot combat loops (PERF-06)
+        self._has_dynamic_stats = bool({"2512", "3504", "2524", "6616"} & self.item_ids)
+        self._has_dealt_modifiers = bool({"3168", "2523", "4628", "4005"} & self.item_ids)
+        self._has_dynamic_omnivamp = "2517" in self.item_ids
+        self._has_on_attack = bool(
+            {"6610", "2512", "3084", "3742", "3087", "3504", "2520"} & self.item_ids
+        )
+        self._has_on_damage_dealt = bool(
+            {"2139", "2140", "6695", "6620", "3870", "3121", "3876", "2524", "2502"} & self.item_ids
+        )
 
     def _is_ranged(self) -> bool:
         return self.holder_range == "ranged"
@@ -629,6 +649,22 @@ class ItemCombat:
             )
         return heals
 
+    def _advance_energized_movement(self, clock: Fraction) -> None:
+        """Accrue Energized stacks from movement (1 stack per 24 units moved) in --timeline."""
+        if (
+            not self.timeline
+            or "3087" not in self.item_ids
+            or self.energized_move_rate <= 0
+            or clock <= self._last_energized_clock
+        ):
+            self._last_energized_clock = max(self._last_energized_clock, clock)
+            return
+        dt = clock - self._last_energized_clock
+        self._last_energized_clock = clock
+        self.statikk_stacks = min(
+            Fraction(100), self.statikk_stacks + dt * self.energized_move_rate / Fraction(24)
+        )
+
     # --- Basic attack hook (6610, 2512, 3084, 3742, 3087, 3504, 2520) ---
 
     def on_attack(
@@ -639,14 +675,18 @@ class ItemCombat:
         clock: Fraction,
         attacker_hp: Fraction | None,
         attacker_max_hp: Fraction | None,
+        crit_prob: Fraction | None = None,
     ) -> AttackOverride:
         """Evaluate specialized attack-time passives (Sundered Sky, Fiendhunter, Heartsteel...)."""
+        if not self._has_on_attack:
+            return _EMPTY_ATTACK_OVERRIDE
         crit_override: Fraction | None = None
-        bonus_true_ratio = Fraction(0)
+        bonus_true_ratio = _ZERO
         notes: list[str] = []
         labels: list[Label] = []
         heals: list[ItemHeal] = []
         procs: list[ItemProc] = []
+        expected_p = crit_prob if (crit_prob is not None and not step_crit) else None
 
         # 1. 6610 Sundered Sky (Lightshield Strike: 10 s CD per target vs champion)
         if "6610" in self.item_ids and self.target_kind == "champion":
@@ -656,12 +696,24 @@ class ItemCombat:
                 if self.timeline:
                     self.sundered_ready = clock + scale_item_cooldown(Fraction(10), self.item_haste)
                 if not step_crit and normal_crit_multiplier is not None:
-                    crit_override = normal_crit_multiplier * Fraction(80, 100)
-                    labels.append(Label.DERIVED)
-                    notes.append(
-                        f"6610 lightshield-strike: forced crit at 80% crit damage "
-                        f"({format_number(crit_override)}x)"
-                    )
+                    if expected_p is not None:
+                        forced_m = normal_crit_multiplier * Fraction(80, 100)
+                        crit_override = (
+                            1 - expected_p
+                        ) * forced_m + expected_p * normal_crit_multiplier
+                        labels.append(Label.DERIVED)
+                        notes.append(
+                            f"6610 lightshield-strike: expected forced crit "
+                            f"({format_number(crit_override)}x at "
+                            f"{format_number(expected_p * 100)}% crit)"
+                        )
+                    else:
+                        crit_override = normal_crit_multiplier * Fraction(80, 100)
+                        labels.append(Label.DERIVED)
+                        notes.append(
+                            f"6610 lightshield-strike: forced crit at 80% crit damage "
+                            f"({format_number(crit_override)}x)"
+                        )
                 base_ad = self.sheet["attack_damage"].scoped("base")
                 ranged_mod = Fraction(1, 2) if self._is_ranged() else Fraction(1)
                 missing_hp = Fraction(0)
@@ -698,6 +750,20 @@ class ItemCombat:
                     bonus_true_ratio = Fraction(15, 100)
                     labels.append(Label.OFFICIAL)
                     notes.append("2512 opening-barrage: +15% bonus true damage on natural crit")
+                elif expected_p is not None and normal_crit_multiplier is not None:
+                    forced_m = normal_crit_multiplier * Fraction(80, 100)
+                    cand = (1 - expected_p) * forced_m + expected_p * normal_crit_multiplier
+                    if crit_override is None or cand > crit_override:
+                        crit_override = cand
+                    if expected_p > 0 and crit_override > 0:
+                        bonus_true_ratio = (
+                            Fraction(15, 100) * expected_p * normal_crit_multiplier / crit_override
+                        )
+                    labels.append(Label.OFFICIAL)
+                    notes.append(
+                        f"2512 opening-barrage: expected forced crit ({format_number(cand)}x) "
+                        f"+ {format_number(expected_p * 15)}% bonus true damage"
+                    )
                 elif normal_crit_multiplier is not None:
                     cand = normal_crit_multiplier * Fraction(80, 100)
                     if crit_override is None or cand > crit_override:
@@ -768,8 +834,9 @@ class ItemCombat:
 
         # 5. 3087 Statikk Shiv (Electrospark + Electroshock: Energized chain lightning)
         if "3087" in self.item_ids:
+            self._advance_energized_movement(clock)
             if self.statikk_stacks >= 100:
-                self.statikk_stacks = 0
+                self.statikk_stacks = Fraction(0)
                 is_non_champ = self.target_kind in {"minion", "monster"}
                 raw = Fraction(90) if is_non_champ else Fraction(60)
                 max_bounces = _statikk_bounces(self.sheet.level)
@@ -792,7 +859,7 @@ class ItemCombat:
                 )
             else:
                 # 6 base Energized per attack + 9 from Electroshock = 15 per attack
-                self.statikk_stacks = min(100, self.statikk_stacks + 15)
+                self.statikk_stacks = min(Fraction(100), self.statikk_stacks + 15)
 
         # 6. 3504 Ardent Censer (Sanctify: +20 magic on-hit when active)
         if "3504" in self.item_ids and self._is_sanctify_active(clock):
@@ -843,6 +910,58 @@ class ItemCombat:
             extra_procs=tuple(procs),
         )
 
+    # --- On-hit ability hook (3087 Statikk Shiv, 3504 Ardent Censer) ---
+
+    def on_ability_on_hit(
+        self, clock: Fraction, *, effectiveness: Fraction = Fraction(1)
+    ) -> list[ItemProc]:
+        """Evaluate specialized on-hit item procs triggered by ``applies_on_hit`` abilities."""
+        procs: list[ItemProc] = []
+        if "3087" in self.item_ids:
+            self._advance_energized_movement(clock)
+            if self.statikk_stacks >= 100:
+                self.statikk_stacks = Fraction(0)
+                is_non_champ = self.target_kind in {"minion", "monster"}
+                raw = (Fraction(90) if is_non_champ else Fraction(60)) * effectiveness
+                max_bounces = _statikk_bounces(self.sheet.level)
+                hits = min(self.target_count, max_bounces)
+                eff_note = (
+                    f"; on-hit effectiveness {format_number(effectiveness * 100)}%"
+                    if effectiveness != 1
+                    else ""
+                )
+                procs.append(
+                    ItemProc(
+                        kind="on_hit",
+                        source="3087 electrospark (Electrochispa)",
+                        damage_type=DamageType.MAGIC,
+                        raw=raw,
+                        label=Label.DERIVED,
+                        notes=(
+                            f"Energized lightning bounces to {hits}/{max_bounces} targets "
+                            f"({'non-champion 90' if is_non_champ else 'champion 60'}{eff_note})",
+                        ),
+                        targets_hit=hits,
+                        aoe=hits > 1,
+                        item_id="3087",
+                    )
+                )
+            else:
+                self.statikk_stacks = min(Fraction(100), self.statikk_stacks + 15)
+        if "3504" in self.item_ids and self._is_sanctify_active(clock):
+            procs.append(
+                ItemProc(
+                    kind="on_hit",
+                    source="3504 sanctify (Santificar)",
+                    damage_type=DamageType.MAGIC,
+                    raw=Fraction(20) * effectiveness,
+                    label=Label.OFFICIAL,
+                    notes=("+20 magic damage on-hit while Sanctify is active",),
+                    item_id="3504",
+                )
+            )
+        return procs
+
     # --- Cast hook (2512 R trigger, 6657/3803 Eternity) ---
 
     def on_cast(self, slot: str, mana_spent: Fraction, clock: Fraction) -> list[ItemHeal]:
@@ -892,10 +1011,12 @@ class ItemCombat:
         ``shield_shred_ratio`` is ``0`` or ``0.5``/``0.35`` on the first application of
         6695 Serpent's Fang.
         """
+        if not self._has_on_damage_dealt:
+            return [], [], [], _ZERO
         procs: list[ItemProc] = []
         heals: list[ItemHeal] = []
         shields: list[ItemShield] = []
-        shred_ratio = Fraction(0)
+        shred_ratio = _ZERO
 
         # 2139 Elixir of Sorcery (+25 true damage vs champion [5 s CD] or structure [no CD])
         if (

@@ -41,6 +41,9 @@
         {
           "id": "shot",
           "name": "Disparo",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": false,
           "parts": [
             {
               "calculation": "Damage"
@@ -49,7 +52,7 @@
         }
       ],
       "not_modelled": [
-        "Aplicación de efectos al impactar y reducción de 1,5 s de enfriamientos al acertar"
+        "Reducción de 1,5 s de enfriamientos al acertar"
       ]
     },
     "W": {

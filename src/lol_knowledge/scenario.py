@@ -5,8 +5,8 @@ Pure functions over already-loaded values; the CLI does the loading.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Any
 
@@ -45,6 +45,7 @@ class Target:
     shield_type: str = "normal"
     runes: tuple[int, ...] = ()
     level: int | None = None
+    base_armor: Fraction | None = None
 
     def resistance(self, damage_type: DamageType) -> Fraction | None:
         if damage_type is DamageType.PHYSICAL:
@@ -100,6 +101,7 @@ def target_from_values(
     kind: str | None = None,
     shield: Fraction | None = None,
     shield_type: str = "normal",
+    base_armor: Fraction | None = None,
 ) -> Target:
     """A target given by hand.
 
@@ -120,6 +122,7 @@ def target_from_values(
         kind,
         shield=shield_amount,
         shield_type=shield_kind,
+        base_armor=base_armor,
     )
 
 
@@ -147,6 +150,7 @@ def target_from_sheet(
         shield_type=shield_kind,
         runes=tuple(runes),
         level=sheet.level,
+        base_armor=armor.scoped("base"),
     )
 
 
@@ -219,10 +223,14 @@ def evaluate_ability(
     case: str | None = None,
     inputs: Mapping[str, Any] | None = None,
     target_count: int = 1,
+    flat_reduction: Sequence[Fraction] = (),
+    percent_reduction: Sequence[Fraction] = (),
 ) -> AbilityOutcome:
     """Raw damage of each part from the kit, mitigated by the target's matching resistance."""
     if isinstance(target_count, bool) or not isinstance(target_count, int) or target_count < 1:
         raise StatsError("target count must be an integer >= 1")
+    flat_reds = tuple(flat_reduction)
+    pct_reds = tuple(percent_reduction)
     ability = kit.ability(slot)
     target_stats = dict(target.stats)
     if "max_health" in target_stats and "current_health" in target_stats:
@@ -236,8 +244,19 @@ def evaluate_ability(
     by_case: dict[str, list[PartOutcome]] = {}
     for part in parts:
         resistance = target.resistance(part.damage_type)
+        mods = penetration_modifiers(sheet, part.damage_type)
+        if part.damage_type in PENETRATION and (flat_reds or pct_reds):
+            mods = replace(
+                mods,
+                flat_reduction=(*mods.flat_reduction, *flat_reds),
+                percent_reduction=(*mods.percent_reduction, *pct_reds),
+            )
         mitigation = mitigate(
-            part.raw, part.damage_type, resistance, penetration_modifiers(sheet, part.damage_type)
+            part.raw,
+            part.damage_type,
+            resistance,
+            mods,
+            base_resistance=target.base_armor if part.damage_type is DamageType.PHYSICAL else None,
         )
         labels.append(part.label)
         if part.damage_type in PENETRATION:

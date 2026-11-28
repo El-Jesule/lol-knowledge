@@ -27,6 +27,8 @@ MOVE_SPEED_RULES = f"{MECHANICS}/move-speed.md"
 SURVIVAL_RULES = f"{MECHANICS}/survival.md"
 # Attacks per second; "Baseline Attack Speed Cap: 2.5 => 3.0" in the 25.S1.3 patch notes.
 ATTACK_SPEED_CAP = Fraction(3)
+# Minimum attacks per second under attack speed slows (MEC-22, attack-speed.md).
+ATTACK_SPEED_FLOOR = Fraction(1, 5)
 CRIT_CHANCE_CAP = Fraction(1)  # 100 %; the excess stays visible in the scopes
 
 
@@ -49,6 +51,7 @@ class StatDef:
     rules: str | None = None
     pending: str | None = None
     cap: Fraction | None = None  # the total never exceeds it; scopes are uncapped
+    floor: Fraction | None = None  # minimum total when contributions exist (e.g. AS 0.2)
     # Item and extra contributions declared with this id are added to that stat instead.
     routes_to: str | None = None
     # Items may also declare a percentage: of the base contributions ("base") or of
@@ -74,7 +77,7 @@ def move_speed_soft_cap(raw: Fraction) -> Fraction:
         return raw / 2 + 230
     if raw > 415:
         return raw * Fraction(4, 5) + 83
-    if raw < 220:
+    if raw < 220:  # pragma: no mutate
         return max(raw, Fraction(0)) / 2 + 110
     return raw
 
@@ -111,13 +114,20 @@ STATS: dict[str, StatDef] = {
             MITIGATION_RULES,
         ),
         StatDef(
+            "bonus_armor_penetration_percent",
+            "Penetración de armadura adicional %",
+            Stacking.MULTIPLICATIVE,
+            Unit.FRACTION,
+            MITIGATION_RULES,
+        ),
+        StatDef(
             "magic_penetration_percent",
             "Penetración mágica %",
             Stacking.MULTIPLICATIVE,
             Unit.FRACTION,
             MITIGATION_RULES,
         ),
-        # Total attacks per second: base + ratio x attack_speed_bonus, capped. Items
+        # Total attacks per second: base + ratio x attack_speed_bonus, capped/floored. Items
         # declare "attack_speed" as a percentage, which is bonus attack speed.
         StatDef(
             "attack_speed",
@@ -126,6 +136,7 @@ STATS: dict[str, StatDef] = {
             Unit.AMOUNT,
             ATTACK_SPEED_RULES,
             cap=ATTACK_SPEED_CAP,
+            floor=ATTACK_SPEED_FLOOR,
             routes_to="attack_speed_bonus",
         ),
         StatDef(

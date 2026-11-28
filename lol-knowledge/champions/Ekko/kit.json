@@ -461,7 +461,9 @@
               "source": "Characters/Ekko/Spells/EkkoEAbility/EkkoE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ekkoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],

@@ -1,8 +1,8 @@
 # Velocidad de ataque
 
 - **Ámbito:** regla general para la velocidad de ataque total de un campeón: base, ratio, crecimiento por nivel, aportes adicionales y tope. La usa la hoja de estadísticas (`python -m lol_knowledge stats`).
-- **Parche de referencia:** Data Dragon 16.22.1 y cliente 16.22 (2026-11-15). El tope es 3,0 desde el parche 25.S1.3.
-- **Fecha de consulta:** 2026-11-15
+- **Parche de referencia:** Data Dragon 16.23.1 y cliente 16.23 (actualizado 2026-11-28). El tope es 3,0 desde el parche 25.S1.3 y el suelo es 0,2 (`MEC-22`).
+- **Fecha de consulta:** 2026-11-15 (reducciones multiplicativas y aura de Corazón de hielo `MEC-22`: 2026-11-28)
 
 ## Fuentes
 
@@ -49,8 +49,12 @@ Comprobación con el ejemplo de V3: Twisted Fate (base 0,625 y ratio 0,651 en el
 - `src/lol_knowledge/stats/sheet.py` añade a `attack_speed` la base de Data Dragon y un aporte `ratio × attack_speed_bonus`. El total respeta el tope; `base` y `bonus` no. El informe JSON trae `cap` y `capped`, y el texto añade `(capped at 3)`.
 - Pruebas: `tests/test_stats_attack_speed.py` y `tests/test_cli_stats.py`.
 
+## Reducciones de velocidad de ataque y suelo mínimo (`MEC-22`, `Derivado` V3 + cliente `16.23` + `Calculado`)
+
+- **Suelo mínimo:** tras aplicar cualquier reducción multiplicativa de velocidad de ataque (`Π(1 − slow_i)`), la velocidad de ataque final nunca baja de `0,2` ataques por segundo (`Fraction(1, 5)`, `floor = Fraction(1, 5)` en `src/lol_knowledge/stats/registry.py` y `sheet.py`).
+- **Entrada manual y aura enemiga:** el motor acepta `--input attack_speed_slow=<0..1>` en la hoja y aplica automáticamente el aura de *Corazón de hielo* (`data:item:3110`, `-20 %` de velocidad de ataque total) cuando el objetivo o rival equipa `3110` en `rotation --timeline`, `survive --enemy-champion` y `duel`.
+
 ## Fuera de alcance
 
-- **Reducciones de velocidad de ataque** (V3: se multiplican y se aplican sobre el total) y el **suelo de 0,2** (V3, sin confirmar después de 2024). El motor no aplica efectos al atacante.
 - Modos con otro tope (por ejemplo, ARURF: 10,0 en V1).
-- Tiempos de lanzamiento del ataque y ritmo de ataques: la rotación no modela el tiempo.
+- Tiempos de animación (*windup*) y cancelaciones de ataque.

@@ -45,6 +45,8 @@
         {
           "id": "shot",
           "name": "Primer impacto (o rebote sin crítico)",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamageTooltip"
@@ -54,6 +56,8 @@
         {
           "id": "crit_bounce",
           "name": "Rebote crítico",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamageCrit"
@@ -131,6 +135,10 @@
         {
           "id": "per_wave",
           "name": "Una oleada (normal)",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritDamageMultiplier"
+          },
           "parts": [
             {
               "calculation": "PhysicalDamagePerWave"
@@ -149,6 +157,13 @@
         {
           "id": "total",
           "name": "Canalización completa (14/16/18 oleadas sin crítico)",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritDamageMultiplier"
+          },
+          "channel_duration": {
+            "data_value": "BaseChannelDuration"
+          },
           "parts": [
             {
               "calculation": "TotalPhysicalDamage"
@@ -156,9 +171,7 @@
           ]
         }
       ],
-      "not_modelled": [
-        "Posibilidad de golpe crítico por oleada (CritDamagePerWave)"
-      ]
+      "not_modelled": []
     }
   }
 }

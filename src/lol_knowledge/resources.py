@@ -14,6 +14,7 @@ from fractions import Fraction
 from typing import Any
 
 from .damage import format_number
+from .damage.mitigation import ZERO as _ZERO
 from .errors import RotationError, StatsError
 from .formula import ABILITY_OPS, FormulaError, evaluate_formula
 from .kit import CostSpec, Kit
@@ -258,23 +259,31 @@ class ResourceTracker:
         return self.pool.uses_casting_pool
 
     def _add_passive_regen(self, dt: Fraction) -> Fraction:
-        if dt <= 0 or self.regen_per_second <= 0 or not self.uses_casting_pool:
-            return Fraction(0)
-        missing = max(Fraction(0), self.maximum - self.current)
-        if missing <= 0:
-            return Fraction(0)
-        gained = min(self.regen_per_second * dt, missing)
+        if dt.numerator <= 0 or self.regen_per_second.numerator <= 0 or not self.uses_casting_pool:
+            return _ZERO
+        missing = self.maximum - self.current
+        if missing.numerator <= 0:
+            return _ZERO
+        regen = self.regen_per_second * dt
+        gained = regen if regen < missing else missing
         self.current += gained
         self.regenerated += gained
         return gained
 
-    def accrue_regen(self, until: Fraction) -> list[ResourceEvent]:
+    def accrue_regen(self, until: Fraction, *, emit_events: bool = True) -> list[ResourceEvent]:
         """Accrue passive resource regen (and Manaflow Band 5 s ticks) up to ``until``."""
         if not self.timeline or not self.uses_casting_pool or until <= self._clock:
             return []
+        if self.current >= self.maximum:
+            self._clock = until
+            if self.manaflow_regen is not None and self._next_manaflow is not None:
+                interval = self.manaflow_regen[1]
+                while self._next_manaflow <= until:
+                    self._next_manaflow += interval
+            return []
         events: list[ResourceEvent] = []
         cursor = self._clock
-        passive_total = Fraction(0)
+        passive_total = _ZERO
         while (
             self.manaflow_regen is not None
             and self._next_manaflow is not None
@@ -284,26 +293,29 @@ class ResourceTracker:
             passive_total += self._add_passive_regen(tick - cursor)
             cursor = tick
             pct, interval, mf_label, mf_source = self.manaflow_regen
-            missing = max(Fraction(0), self.maximum - self.current)
-            if missing > 0:
-                gain = min(missing * pct, missing)
+            missing = self.maximum - self.current
+            if missing.numerator > 0:
+                gain = missing * pct
+                if gain > missing:
+                    gain = missing
                 self.current += gain
                 self.regenerated += gain
                 self.labels.append(mf_label)
-                events.append(
-                    ResourceEvent(
-                        f"{mf_source} at {format_number(tick)} s",
-                        "mana",
-                        "regen",
-                        gain,
-                        gain,
-                        mf_label,
-                        (f"{format_number(pct * 100)}% of missing mana every {interval} s",),
+                if emit_events:
+                    events.append(
+                        ResourceEvent(
+                            f"{mf_source} at {format_number(tick)} s",
+                            "mana",
+                            "regen",
+                            gain,
+                            gain,
+                            mf_label,
+                            (f"{format_number(pct * 100)}% of missing mana every {interval} s",),
+                        )
                     )
-                )
             self._next_manaflow = tick + interval
         passive_total += self._add_passive_regen(until - cursor)
-        if passive_total > 0:
+        if emit_events and passive_total.numerator > 0:
             events.insert(
                 0,
                 ResourceEvent(

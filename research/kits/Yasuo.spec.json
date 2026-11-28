@@ -33,9 +33,39 @@
         {
           "id": "thrust",
           "name": "Estocada normal",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
           "parts": [
             {
-              "calculation": "TotalDamage"
+              "tooltip_reference": "TotalDamage",
+              "damage_type": "physical",
+              "can_crit": false,
+              "source_note": "TotalDamage (daño base DataValues.BaseDamage; no asesta golpe crítico según TotalDamageCrit)",
+              "formula": {
+                "op": "data_value",
+                "name": "BaseDamage"
+              }
+            },
+            {
+              "tooltip_reference": "TotalDamage",
+              "damage_type": "physical",
+              "can_crit": true,
+              "source_note": "TotalDamage (escalado DataValues.ADRatio × DA total; asesta golpe crítico según TotalDamageCrit)",
+              "formula": {
+                "op": "mul",
+                "operands": [
+                  {
+                    "op": "data_value",
+                    "name": "ADRatio"
+                  },
+                  {
+                    "op": "stat",
+                    "stat": "attack_damage",
+                    "scope": "total"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -43,6 +73,8 @@
           "id": "crit",
           "name": "Estocada crítica",
           "tooltip": "spell_yasuoq1wrapper_tooltipextendedbelowline",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamageCrit"
@@ -51,7 +83,7 @@
         }
       ],
       "not_modelled": [
-        "Golpe crítico de Q (TotalDamageCrit), reducción de enfriamiento/lanzamiento por velocidad de ataque y levantamiento en Q3"
+        "Reducción de enfriamiento/lanzamiento por velocidad de ataque y levantamiento en Q3"
       ]
     },
     "W": {
@@ -103,7 +135,22 @@
         }
       ],
       "not_modelled": [
-        "Extensión de suspensión aérea, recarga completa de Flujo y 60 % de penetración de armadura adicional en críticos durante 15 s (RPercentArmorPen)"
+        "Extensión de suspensión aérea y recarga completa de Flujo"
+      ],
+      "active_effects": [
+        {
+          "id": "r_bonus_armor_pen",
+          "name": "Último aliento (penetración de armadura adicional en críticos)",
+          "kind": "stat_bonus",
+          "stat": "bonus_armor_penetration_percent",
+          "mode": "flat",
+          "data_value": "RPercentArmorPen",
+          "scale": 0.01,
+          "duration_seconds": {
+            "data_value": "RBuffDuration"
+          },
+          "condition": "critical_strike"
+        }
       ],
       "cc_effects": [
         {

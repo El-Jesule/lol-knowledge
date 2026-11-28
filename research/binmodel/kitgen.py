@@ -628,6 +628,10 @@ def _compile_active_effect(
         compiled["window_seconds"] = _setting(
             ability, effect_spec["window_seconds"], f"{effect_ctx}.window_seconds"
         )
+    if "channel_duration" in effect_spec:
+        compiled["channel_duration"] = _setting(
+            ability, effect_spec["channel_duration"], f"{effect_ctx}.channel_duration"
+        )
     for bound_key in ("min_formula", "max_formula"):
         if bound_key in effect_spec:
             raw_b = effect_spec[bound_key]
@@ -733,15 +737,18 @@ def compile_kit(
                         f"{context}.{case['id']}: declared {declared!r}, "
                         f"tooltip says {damage_type!r}"
                     )
-                parts.append(
-                    {
-                        "damage_type": damage_type,
-                        "formula": formula,
-                        "label": "Derivado",
-                        "source": f"{source} ({content_version})",
-                        "damage_type_source": f"{part_tooltip_key} <{_tag(damage_type)}>",
-                    }
-                )
+                compiled_part: dict[str, Any] = {
+                    "damage_type": damage_type,
+                    "formula": formula,
+                    "label": "Derivado",
+                    "source": f"{source} ({content_version})",
+                    "damage_type_source": f"{part_tooltip_key} <{_tag(damage_type)}>",
+                }
+                if "can_crit" in part:
+                    if not isinstance(part["can_crit"], bool):
+                        raise KitGenError(f"{context}.{case['id']}: part.can_crit must be bool")
+                    compiled_part["can_crit"] = part["can_crit"]
+                parts.append(compiled_part)
             generated: dict[str, Any] = {"id": case["id"], "name": case["name"], "parts": parts}
             if case.get("recast"):
                 generated["recast"] = True
@@ -774,6 +781,52 @@ def compile_kit(
                         f"{case_ctx}.secondary_damage_ratio: must be a number in (0, 1]"
                     )
                 generated["secondary_damage_ratio"] = round(float(resolved_sec), 6)
+            for bool_key in (
+                "applies_on_hit",
+                "triggers_spellblade",
+                "can_crit",
+                "casts_at_attack_speed",
+            ):
+                val = case.get(bool_key, entry.get(bool_key))
+                if val is not None:
+                    if not isinstance(val, bool):
+                        raise KitGenError(f"{case_ctx}.{bool_key}: must be true or false")
+                    if val:
+                        generated[bool_key] = True
+            raw_oh_eff = case.get("on_hit_effectiveness", entry.get("on_hit_effectiveness"))
+            if raw_oh_eff is not None:
+                resolved_oh = _setting(ability, raw_oh_eff, f"{case_ctx}.on_hit_effectiveness")
+                if (
+                    isinstance(resolved_oh, bool)
+                    or not isinstance(resolved_oh, (int, float))
+                    or not (0 < float(resolved_oh) <= 1)
+                ):
+                    raise KitGenError(
+                        f"{case_ctx}.on_hit_effectiveness: must be a number in (0, 1]"
+                    )
+                generated["on_hit_effectiveness"] = _clean(float(resolved_oh))
+            raw_cbm = case.get("crit_bonus_multiplier", entry.get("crit_bonus_multiplier"))
+            if raw_cbm is not None:
+                resolved_cbm = _setting(ability, raw_cbm, f"{case_ctx}.crit_bonus_multiplier")
+                if (
+                    isinstance(resolved_cbm, bool)
+                    or not isinstance(resolved_cbm, (int, float))
+                    or float(resolved_cbm) <= 0
+                ):
+                    raise KitGenError(
+                        f"{case_ctx}.crit_bonus_multiplier: must be a positive number"
+                    )
+                generated["crit_bonus_multiplier"] = _clean(float(resolved_cbm))
+            raw_chan = case.get("channel_duration", entry.get("channel_duration"))
+            if raw_chan is not None:
+                resolved_chan = _setting(ability, raw_chan, f"{case_ctx}.channel_duration")
+                if (
+                    isinstance(resolved_chan, bool)
+                    or not isinstance(resolved_chan, (int, float))
+                    or float(resolved_chan) <= 0
+                ):
+                    raise KitGenError(f"{case_ctx}.channel_duration: must be a positive number")
+                generated["channel_duration"] = _clean(float(resolved_chan))
             if "cost" in case:
                 generated["cost"] = _compile_cost(ability, case["cost"], content_version, case_ctx)
             cases.append(generated)

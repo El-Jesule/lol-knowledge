@@ -61,6 +61,9 @@
         {
           "id": "dash",
           "name": "Contra campeones",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": false,
           "parts": [
             {
               "calculation": "ChampionDamage"
@@ -69,7 +72,7 @@
         }
       ],
       "not_modelled": [
-        "Curación (HealAmount), daño extra a súbditos (MinionDamage), efectos al impactar y reinicio de CD"
+        "Curación (HealAmount), daño extra a súbditos (MinionDamage) y reinicio de CD"
       ],
       "active_effects": [
         {

@@ -1,8 +1,8 @@
 # Ataques básicos, daño al impactar y vida del objetivo en una rotación
 
 - **Ámbito:** cómo convierte el motor un paso `attack` o `attack:crit` en partes de daño y cómo lleva la vida del objetivo de un paso a otro. Lo usa `python -m lol_knowledge rotation`.
-- **Parche de referencia:** cliente 16.22 (2026-11-15).
-- **Fecha de consulta:** 2026-11-15
+- **Parche de referencia:** cliente 16.23 y Data Dragon 16.23.1 (actualizado 2026-11-28).
+- **Fecha de consulta:** 2026-11-15 (banderas declarativas de habilidades `MEC-24`/`MEC-25`: 2026-11-28)
 
 ## Fuentes
 
@@ -35,8 +35,18 @@
 - **Vida adicional del objetivo:** Verdugo de gigantes la necesita. Con un objetivo manual se da con `--target-bonus-health`.
 - **Objetos repetidos:** los efectos únicos de dos copias no están modelados; el motor rechaza la lista.
 
+## Habilidades que aplican efectos al impactar, *Hoja encantada* y crítico (`MEC-24`, `MEC-25`, `Derivado` cliente `16.23` + `Calculado`)
+
+Desde `v1.3.0`, el esquema `lol-champion-kit/1` (`CaseSpec` en `src/lol_knowledge/kit/model.py` y `research/binmodel/kitgen.py`) soporta banderas declarativas verificadas contra los `.bin` y tooltips extendidos del cliente `16.23`:
+
+- `applies_on_hit: bool` y `on_hit_effectiveness: Fraction` (ej. `0,75` / `0,1875` en `MasterYi Q`, `0,25` en `Katarina R`, `0,12`/`0,24` en `Belveth E`): aplica las partes `on_hit` y contadores (*Kraken*, *Guinsoo*, *El final*) en el propio paso de habilidad sin requerir un paso artificial `attack`.
+- `triggers_spellblade: bool`: carga y consume *Hoja encantada* (`data:item:3057`, `data:item:3078`, etc.) en el impacto de la habilidad (ej. `Zeri Q`, `Ezreal Q`, `Gangplank Q`, `Yasuo Q`, `Yone Q`, `Irelia Q`, `MissFortune Q`, `Fiora Q`, `Warwick Q`, `Smolder Q`, `Fizz Q/W`, `Ekko E`, `Senna Q`, `Belveth Q`, `Katarina E`).
+- `can_crit: bool` y `crit_bonus_multiplier: Fraction | None` (también por parte individual en `Yasuo Q` y `Yone Q`): integra la habilidad en `--crit-mode expected` y `:crit`.
+- `casts_at_attack_speed: bool`: gobierna el intervalo entre lanzamientos consecutivos en `--timeline` por `1 / attack_speed` (`Zeri Q.burst`).
+
+Cobertura curada en `v1.3.0` (`Derivado`, cliente `16.23`): **22 campeones** (`Zeri`, `Ezreal`, `Gangplank`, `Yasuo`, `Yone`, `Irelia`, `Garen`, `Samira`, `MissFortune`, `Fiora`, `Warwick`, `Smolder`, `Fizz`, `Ekko`, `Senna`, `Viego`, `Belveth`, `Katarina`, `MasterYi`, `Malzahar`, `Janna`, `Fiddlesticks`).
+
 ## Fuera de alcance
 
-- **Ataques potenciados por habilidades** (por ejemplo, la Q de Zaahen): el kit modela el daño adicional de la habilidad y el informe recuerda que el ataque se suma aparte. Para incluirlo se escribe un paso `attack` junto a la habilidad. No consta si el ataque potenciado aplica los efectos al impactar como un ataque normal.
-- **Tiempo:** el motor no simula enfriamientos, velocidad de ataque ni duraciones.
-- **Efectos de objetos no evaluables o de otro tipo** (control de masas, curación, escudos, estadísticas porcentuales como la del Sombrero mortal de Rabadon): se listan en el informe como no aplicados. Si pueden cambiar el daño, el resultado queda `Pendiente de verificación`.
+- **Ataques potenciados aún no migrados** en campeones fuera del lote de `v1.3.0`: el kit sigue modelando el daño adicional de la habilidad y anotando el ataque aparte en `not_modelled`.
+- **Efectos de objetos no evaluables o de otro tipo:** se listan en el informe como no aplicados. Si pueden cambiar el daño, el resultado queda `Pendiente de verificación`.

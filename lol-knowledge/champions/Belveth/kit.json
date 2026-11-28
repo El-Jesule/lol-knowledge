@@ -100,12 +100,14 @@
               "source": "Characters/Belveth/Spells/BelvethQAbility/BelvethQ.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "4 enfriamientos direccionales independientes escalados con VA y aplicación de efectos al impactar al 75 %"
+        "4 enfriamientos direccionales independientes escalados con VA"
       ]
     },
     "W": {
@@ -221,7 +223,10 @@
               "source": "Characters/Belveth/Spells/BelvethEAbility/BelvethE.mSpellCalculations.DamagePerStrike (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethe_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.12,
+          "channel_duration": 1.5
         },
         {
           "id": "per_slash_max",
@@ -271,7 +276,10 @@
               "source": "Characters/Belveth/Spells/BelvethEAbility/BelvethE.mSpellCalculations.MaxDamagePerStrikeTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethe_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.24,
+          "channel_duration": 1.5
         }
       ],
       "passive_stats": [],
@@ -296,6 +304,7 @@
           "label": "Derivado",
           "source": "Characters/Belveth/Spells/BelvethEAbility/BelvethE.DataValues.DRPercent (16.23.8418428+branch.releases-16-23.content.release)",
           "mode": "percent",
+          "channel_duration": 1.5,
           "duration_seconds": 1.5
         },
         {
@@ -316,6 +325,7 @@
           "source": "Characters/Belveth/Spells/BelvethEAbility/BelvethE.DataValues.BonusLifeSteal (16.23.8418428+branch.releases-16-23.content.release)",
           "stat": "life_steal",
           "mode": "flat",
+          "channel_duration": 1.5,
           "duration_seconds": 1.5
         }
       ]

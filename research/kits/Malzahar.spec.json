@@ -84,6 +84,9 @@
         {
           "id": "beam",
           "name": "Rayo canalizado (2,5 s)",
+          "channel_duration": {
+            "data_value": "SuppressDuration"
+          },
           "parts": [
             {
               "calculation": "TotalDamageTooltip"

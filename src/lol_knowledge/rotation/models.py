@@ -8,6 +8,9 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..damage import DamageResult, DamageType
+from ..damage.mitigation import HUNDRED as _HUNDRED
+from ..damage.mitigation import ONE as _ONE
+from ..damage.mitigation import ZERO as _ZERO
 from ..errors import RotationError
 from ..resources import ResourceEvent, ResourceSummary, StepResourceCost
 from ..stats import Label, weakest
@@ -26,6 +29,8 @@ RULES = (
     "lol-knowledge/mechanics/passives.md",
 )
 HOLDER_RANGES = frozenset({"melee", "ranged"})
+CRIT_MODES = frozenset({"explicit", "expected"})
+DEFAULT_CRIT_MODE = "explicit"
 ATTACK_MODIFIERS = frozenset({"crit", "nospellblade"})
 # Triggers whose ``stacks.required`` counts basic attacks (attack-counters.md).
 COUNTED_TRIGGERS = frozenset({"on_hit", "on_attack"})
@@ -67,7 +72,9 @@ ATTACK_SPEED_STATS = frozenset({"attack_speed", "attack_speed_bonus"})
 REDUCED_OMNIVAMP_KINDS = frozenset({"minion", "monster"})
 
 WAIT_SECONDS = re.compile(r"\d+(?:\.\d+)?")
-_ABILITY_STEP = re.compile(r"(?P<slot>[QWER])(?:\.(?P<case>[a-z0-9_]+))?(?:@(?P<targets>\d+))?")
+_ABILITY_STEP = re.compile(
+    r"(?P<slot>[QWER])(?:\.(?P<case>[a-z0-9_]+))?(?P<crit>:crit)?(?:@(?P<targets>\d+))?"
+)
 _ITEM_STEP = re.compile(r"item:(?P<id>\d+)(?:@(?P<targets>\d+))?", re.IGNORECASE)
 _SUMMONER_STEP = re.compile(r"summoner:(?P<name>[a-z0-9_\u00c0-\u017f]+)", re.IGNORECASE)
 # Active component kinds executable via ``item:<id>`` steps.
@@ -144,7 +151,15 @@ def parse_steps(text: str) -> tuple[Step, ...]:
             step_targets = int(raw_targets)
             if step_targets < 1:
                 raise RotationError(f"step {token!r}: target count must be at least 1")
-        steps.append(Step(token, match.group("slot"), match.group("case"), targets=step_targets))
+        steps.append(
+            Step(
+                token,
+                match.group("slot"),
+                match.group("case"),
+                crit=match.group("crit") is not None,
+                targets=step_targets,
+            )
+        )
     return tuple(steps)
 
 
@@ -205,26 +220,38 @@ class Part:
 
     def __post_init__(self) -> None:
         if not self.dealt:
-            dealt_factor = Fraction(1)
+            dealt_factor = _ONE
+        elif len(self.dealt) == 1:
+            dealt_factor = _ONE + self.dealt[0][1] / _HUNDRED
         else:
-            dealt_factor = 1 + sum((percent for _, percent in self.dealt), start=Fraction(0)) / 100
+            total_pct = _ZERO
+            for _, percent in self.dealt:
+                total_pct += percent
+            dealt_factor = _ONE + total_pct / _HUNDRED
         if not self.taken:
-            taken_factor = Fraction(1)
+            taken_factor = _ONE
+        elif len(self.taken) == 1:
+            taken_factor = _ONE + self.taken[0][1] / _HUNDRED
         else:
-            taken_factor = Fraction(1)
+            taken_factor = _ONE
             for _, percent in self.taken:
-                taken_factor *= 1 + percent / 100
+                taken_factor *= _ONE + percent / _HUNDRED
         unit = self.mitigation.damage * dealt_factor * taken_factor
-        primary_damage = (
-            max(Fraction(0), unit - self.flat_reduction) if self.hits_primary else Fraction(0)
-        )
+        if self.hits_primary:
+            if self.flat_reduction:
+                diff = unit - self.flat_reduction
+                primary_damage = diff if diff > _ZERO else _ZERO
+            else:
+                primary_damage = unit if unit > _ZERO else _ZERO
+        else:
+            primary_damage = _ZERO
         if self.targets_hit == 1 and self.hits_primary:
-            secondary_damage = Fraction(0)
+            secondary_damage = _ZERO
         elif not self.hits_primary:
             secondary_damage = unit * self.targets_hit * self.secondary_damage_ratio
         else:
             secondary_damage = unit * (self.targets_hit - 1) * self.secondary_damage_ratio
-        damage = primary_damage + secondary_damage
+        damage = primary_damage + secondary_damage if secondary_damage else primary_damage
         object.__setattr__(self, "_dealt_factor", dealt_factor)
         object.__setattr__(self, "_taken_factor", taken_factor)
         object.__setattr__(self, "_primary_damage", primary_damage)
@@ -381,6 +408,7 @@ class RotationOutcome:
     grievous_wounds_applied: bool = False
     resource: ResourceSummary | None = None
     target_count: int = 1
+    crit_mode: str = DEFAULT_CRIT_MODE
 
     @property
     def primary_total(self) -> Fraction:
@@ -523,6 +551,7 @@ class RotationSession:
     ability_ready_time: Callable[[str], Fraction]
     can_cast_slot: Callable[[str, str | None, Fraction], bool]
     peek_step_time: Callable[..., Fraction]
+    has_pending_accruals: Callable[[Fraction], bool]
     accrue_to: Callable[[Fraction], tuple[list[Part], list[HealEvent], list[ResourceEvent]]]
     step_one: Callable[..., DuelStepResult]
     next_pending_time: Callable[[Fraction, Fraction], Fraction | None]

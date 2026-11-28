@@ -55,6 +55,10 @@
         {
           "id": "shot",
           "name": "Disparo o tajo normal",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritDamageMod"
+          },
           "parts": [
             {
               "calculation": "DamageCalc"
@@ -73,7 +77,7 @@
         }
       ],
       "not_modelled": [
-        "Golpes críticos de Q (CriticalDamageCalc) y aplicación parcial de robo de vida (LifestealMod)"
+        "Aplicación de robo de vida (LifestealMod)"
       ]
     },
     "W": {
@@ -145,6 +149,7 @@
         {
           "id": "per_shot",
           "name": "Un disparo (sin crítico)",
+          "can_crit": true,
           "parts": [
             {
               "calculation": "DamageCalc"
@@ -154,6 +159,8 @@
         {
           "id": "full_10_shots",
           "name": "Los 10 disparos (sin crítico)",
+          "can_crit": true,
+          "channel_duration": 2.0,
           "parts": [
             {
               "calculation": "DamageCalc"
@@ -189,7 +196,7 @@
         }
       ],
       "not_modelled": [
-        "Requisito de grado S, golpes críticos de R (CriticalDamageCalc) y robo de vida parcial (LifestealMod)"
+        "Requisito de grado S y aplicación de robo de vida (LifestealMod)"
       ]
     }
   }

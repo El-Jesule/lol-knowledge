@@ -1,8 +1,8 @@
 # Mitigación de daño: armadura, resistencia mágica, reducción y penetración
 
 - **Ámbito:** regla general del juego, común a todos los campeones y objetos. Es la entrada del futuro motor de daño.
-- **Parche de referencia:** vigente en el cliente 16.22 (2026-11-15). La conversión de la letalidad es así desde la V14.1.
-- **Fecha de consulta:** 2026-11-15
+- **Parche de referencia:** vigente en el cliente 16.23 y Data Dragon 16.23.1 (actualizado 2026-11-28). La conversión de la letalidad es así desde la V14.1.
+- **Fecha de consulta:** 2026-11-15 (`MEC-10` y `MEC-11` en `v1.3.0`: 2026-11-28)
 
 ## Fuentes
 
@@ -48,7 +48,8 @@ R4 = max(0, R3 − Σ pen_plana)  si R3 > 0, si no R3
 ## Sobre qué se aplica (`Derivado`)
 
 - **Penetración porcentual y letalidad:** sobre la **armadura total**, base más adicional. Corroborado por S1 y S2.
-- **Penetración porcentual de armadura *adicional*:** es una estadística distinta que solo afecta a la armadura adicional. Según S2, la armadura base y la adicional se calculan por separado. Si el motor la necesita, tendrá que repartir la reducción plana entre base y adicional. `Pendiente de verificación`: el reparto exacto no está documentado aquí.
+- **Penetración porcentual de armadura *adicional* (`MEC-11`, `Derivado` S2 + cliente `16.23`):** estadística separada (`bonus_armor_penetration_percent`) que multiplica únicamente la porción de armadura adicional (`max(0, R_actual − R_base)`), manteniendo intacta la armadura base. En `v1.3.0` está implementada en `src/lol_knowledge/damage/mitigation.py` (`Modifiers.bonus_percent_penetration` + `base_resistance`) y compilada en `Yasuo R` (`RPercentArmorPen = 60 %` durante `15 s`, condicionada a impactos críticos, `Derivado` cliente `16.23`). Si un objetivo manual no aporta `base_armor`, `rotation` marca el resultado como `Pendiente de verificación` y `mitigate` exige `base_resistance`.
+- **Reducciones explícitas en `ability` (`MEC-10`, `Calculado`):** `python -m lol_knowledge ability`, el contrato JSON y MCP aceptan `--target-flat-reduction` y `--target-percent-reduction` (repetibles), aplicándolas antes de la penetración en el orden oficial.
 - **Letalidad:** equivale 1:1 a penetración plana, sin escalado por nivel desde la V14.1 (S2). Antes de la V14.1 escalaba con el nivel; esa fórmula no se aplica al parche actual.
 
 ## Resistencia mágica (`Derivado`, solo S1)

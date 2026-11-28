@@ -253,12 +253,14 @@
             }
           ],
           "aoe": false,
-          "max_targets": 1
+          "max_targets": 1,
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Aplicación de efectos al impactar y devolución porcentual del enfriamiento al recoger dagas (TooltipDaggerReduction)"
+        "Devolución porcentual del enfriamiento al recoger dagas (TooltipDaggerReduction)"
       ]
     },
     "R": {
@@ -304,7 +306,9 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25
         },
         {
           "id": "per_dagger_physical",
@@ -360,7 +364,9 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25
         },
         {
           "id": "per_dagger_total",
@@ -449,7 +455,9 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25
         },
         {
           "id": "total_magic",
@@ -508,7 +516,10 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25,
+          "channel_duration": 2.5
         },
         {
           "id": "total_physical",
@@ -582,7 +593,10 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25,
+          "channel_duration": 2.5
         },
         {
           "id": "total_15_daggers",
@@ -707,12 +721,15 @@
             }
           ],
           "aoe": true,
-          "max_targets": 3
+          "max_targets": 3,
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.25,
+          "channel_duration": 2.5
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Parte física escalada con DA adicional y velocidad de ataque, efectos al impactar reducidos y Heridas graves"
+        "Parte física escalada con DA adicional y velocidad de ataque, escalado por rango de efectos al impactar (25/30/35 % en bin 16.23; modelado al 25 % base y 1 disparo por paso en casos totales) y Heridas graves"
       ]
     }
   }

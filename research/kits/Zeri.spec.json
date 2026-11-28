@@ -108,7 +108,11 @@
       "cases": [
         {
           "id": "burst",
-          "name": "Ráfaga de 7 proyectiles (sin crítico)",
+          "name": "Ráfaga de 7 proyectiles",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
+          "casts_at_attack_speed": true,
           "parts": [
             {
               "calculation": "ActiveDamageThatCanCrit"
@@ -116,9 +120,7 @@
           ]
         }
       ],
-      "not_modelled": [
-        "Cuenta como ataque básico (efectos al impactar y críticos); el tope de 1,5 VA y la conversión del 60 % del exceso en DA adicional están modelados en la hoja"
-      ]
+      "not_modelled": []
     },
     "W": {
       "name": "Ultradescarga láser",

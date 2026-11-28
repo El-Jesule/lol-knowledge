@@ -6,6 +6,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 from ..damage import DamageType, format_number
+from ..damage.mitigation import ONE, ZERO
 from ..formula import ABILITY_OPS, evaluate_formula
 from ..kit import ActiveEffectSpec
 from ..passives import _effect_cooldown
@@ -32,11 +33,27 @@ def apply_pre_damage_shields_and_heals(
     is_last: bool,
 ) -> None:
     """Evaluate Lifeline shields/vitality, Barrier, proactive heals, and Guardian."""
-    preview_shields = [
-        _ActiveShield(s.source, s.remaining, s.shield_type, s.expires_at) for s in rt.shields
-    ]
-    _, preview_hp_dmg = rt.sim._absorb_active(dmg_after_flat, hit.damage_type, preview_shields)
-    projected_hp = max(Fraction(0), rt.health - preview_hp_dmg)
+    sim = rt.sim
+    if (
+        not sim.lifeline_effects
+        and not sim.lifeline_vitality_effects
+        and not sim.passive_shield_specs
+        and sim.summoner_barrier is None
+        and sim.summoner_heal is None
+        and not rt.active_instant_heals
+        and not rt.pending_recent_shields
+        and sim.guardian_rune is None
+    ):
+        return
+    if rt.shields:
+        preview_shields = [
+            _ActiveShield(s.source, s.remaining, s.shield_type, s.expires_at) for s in rt.shields
+        ]
+        _, preview_hp_dmg = sim._absorb_active(dmg_after_flat, hit.damage_type, preview_shields)
+    else:
+        preview_hp_dmg = dmg_after_flat
+    rem_proj = rt.health - preview_hp_dmg
+    projected_hp = rem_proj if rem_proj.numerator > 0 else ZERO
 
     # 1a. Lifeline shield items (Sterak, Shieldbow, Maw, Hexdrinker, Kaenic, boots)
     defender_range = rt.sim.defender_range
@@ -96,9 +113,13 @@ def apply_pre_damage_shields_and_heals(
                 sh_notes.extend(n for n in rt.sim.self_amp_notes if "shielding" in n)
             if dur is not None:
                 sh_notes.append(
-                    f"lasts {format_number(dur)} s (decay curve not modelled)"
-                    if title.startswith("3053 ")
-                    else f"lasts {format_number(dur)} s"
+                    f"decays linearly over {format_number(dur)} s"
+                    if (title.startswith("3053 ") and rt.sim.timeline)
+                    else (
+                        f"lasts {format_number(dur)} s (linear decay requires --timeline)"
+                        if title.startswith("3053 ")
+                        else f"lasts {format_number(dur)} s"
+                    )
                 )
             dep_labels = [
                 rt.sim.stat_origin[k][1]
@@ -122,12 +143,18 @@ def apply_pre_damage_shields_and_heals(
                 tuple(sh_notes),
             )
             granted.append(ev)
+            sh_decay = (
+                sh_amt / dur
+                if (title.startswith("3053 ") and rt.sim.timeline and dur is not None and dur > 0)
+                else Fraction(0)
+            )
             rt.shields.append(
                 _ActiveShield(
                     ev.source,
                     sh_amt,
                     shield_kind,
                     None if (not rt.sim.timeline or dur is None) else rt.clock + dur,
+                    decay_rate=sh_decay,
                 )
             )
             step_labels.append(ev.label)
@@ -155,7 +182,10 @@ def apply_pre_damage_shields_and_heals(
                 threshold = Fraction(str(lim["value"])) / 100
         if projected_hp < threshold * rt.current_max_health:
             dur = Fraction(str(eff.get("duration_seconds", 5)))
-            cd = Fraction(str(eff.get("cooldown_seconds", 90)))
+            cd = scale_item_cooldown(
+                Fraction(str(eff.get("cooldown_seconds", 90))),
+                rt.sim.item_haste,
+            )
             rt.lifeline_used.add(title)
             if rt.sim.timeline:
                 rt.lifeline_ready[title] = rt.clock + cd
@@ -567,11 +597,15 @@ def apply_post_damage_reactions(
 ) -> tuple[Fraction, Fraction]:
     """Absorb damage against active shields and trigger post-hit survival reactions."""
     # Absorb damage against active shields, then apply remainder to health
-    absorbed, hp_dmg = rt.sim._absorb_active(
-        dmg_after_flat, hit.damage_type, rt.shields, bypass=bypass
-    )
-    rt.health = max(Fraction(0), rt.health - hp_dmg)
-    if rt.active_undying and h_before > 0:
+    if rt.shields:
+        absorbed, hp_dmg = rt.sim._absorb_active(
+            dmg_after_flat, hit.damage_type, rt.shields, bypass=bypass
+        )
+    else:
+        absorbed, hp_dmg = ZERO, dmg_after_flat
+    rem_hp = rt.health - hp_dmg
+    rt.health = rem_hp if rem_hp.numerator > 0 else ZERO
+    if rt.active_undying and h_before.numerator > 0:
         floors = [
             (flr, u_src, u_lbl)
             for end_t, flr, u_src, u_lbl in rt.active_undying
@@ -583,9 +617,12 @@ def apply_post_damage_reactions(
                 rt.health = min(h_before, min_floor)
                 step_labels.append(u_lbl)
                 step_notes.append(f"{u_src} undying (HP floor {format_number(min_floor)})")
-    if hp_dmg > 0:
+    if hp_dmg.numerator > 0 and (
+        rt.pending_recent_shields or rt.pending_recent_heals or rt.sim.kit is not None
+    ):
         rt.recent_damage_history.append((rt.clock, hp_dmg))
-    rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
+    if rt.shields:
+        rt.shields = rt.sim._expire_shields(rt.shields, rt.clock)
 
     # 3026 Guardian Angel (Rebirth): on lethal hit, 4 s stasis + revive with 50% base HP
     if rt.sim.has_guardian_angel and rt.health == 0 and h_before > 0:
@@ -1042,47 +1079,70 @@ def apply_post_damage_reactions(
     return absorbed, hp_dmg
 
 
+def _has_active_continuous(rt: _DefenseRuntime, t: Fraction) -> bool:
+    """O(1) fast guard: True only if any continuous HoT, regen, bleed, or shield decay is active."""
+    if (
+        rt.stagger_bleeds
+        or rt.active_hots
+        or rt.active_hp_buffs
+        or (rt.sw_end is not None and rt.sw_end > t)
+        or (rt.proto_heal_end is not None and rt.proto_heal_end > t)
+        or (rt.proto_hp_end is not None and rt.proto_hp_end > t)
+        or (rt.dshield_end is not None and rt.dshield_end > t)
+        or (rt.potion_end is not None and rt.potion_end > t)
+        or (rt.sim.has_warmogs and rt.last_champ_hit is not None)
+    ):
+        return True
+    return bool(rt.shields) and any(
+        sh.decay_rate.numerator > 0 and sh.remaining.numerator > 0 for sh in rt.shields
+    )
+
+
 def accrue_continuous(
     rt: _DefenseRuntime,
     until: Fraction,
 ) -> tuple[list[HealEvent], Fraction, list[Label], list[str], Fraction | None]:
     """Accrue Second Wind, Protoplasm, Doran's, Warmog's, potions and bleeds."""
     if not rt.sim.timeline or until <= rt.last_accrued:
-        rt.last_accrued = max(rt.last_accrued, until)
-        return [], Fraction(0), [], [], None
-    if rt.health <= 0:
+        if until > rt.last_accrued:
+            rt.last_accrued = until
+        return [], ZERO, [], [], None
+    if rt.health <= ZERO:
         rt.last_accrued = until
-        return [], Fraction(0), [], [], None
+        return [], ZERO, [], [], None
+    if not _has_active_continuous(rt, rt.last_accrued):
+        rt.last_accrued = until
+        return [], ZERO, [], [], None
 
     heals_out: list[HealEvent] = []
-    sw_raw_total = Fraction(0)
-    sw_gained_total = Fraction(0)
+    sw_raw_total = ZERO
+    sw_gained_total = ZERO
     sw_start_t: Fraction | None = None
     sw_end_t: Fraction | None = None
 
-    proto_raw_total = Fraction(0)
-    proto_gained_total = Fraction(0)
+    proto_raw_total = ZERO
+    proto_gained_total = ZERO
     proto_start_t: Fraction | None = None
     proto_end_t: Fraction | None = None
 
-    ds_raw_total = Fraction(0)
-    ds_gained_total = Fraction(0)
+    ds_raw_total = ZERO
+    ds_gained_total = ZERO
     ds_start_t: Fraction | None = None
     ds_end_t: Fraction | None = None
 
-    wm_raw_total = Fraction(0)
-    wm_gained_total = Fraction(0)
+    wm_raw_total = ZERO
+    wm_gained_total = ZERO
     wm_start_t: Fraction | None = None
     wm_end_t: Fraction | None = None
 
-    pot_raw_total = Fraction(0)
-    pot_gained_total = Fraction(0)
+    pot_raw_total = ZERO
+    pot_gained_total = ZERO
     pot_start_t: Fraction | None = None
     pot_end_t: Fraction | None = None
 
     ahot_totals: dict[str, list[Any]] = {}
 
-    bleed_total = Fraction(0)
+    bleed_total = ZERO
     bleed_labels: list[Label] = []
     bleed_notes: list[str] = []
     died_at: Fraction | None = None
@@ -1090,103 +1150,119 @@ def accrue_continuous(
     warmog_start = (
         (rt.last_champ_hit + 8) if (rt.sim.has_warmogs and rt.last_champ_hit is not None) else None
     )
+    regen_factor = (ONE - rt.sim.grievous) * rt.sim.self_heal_amp
 
     t = rt.last_accrued
-    while t < until and rt.health > 0:
-        boundaries = [until]
-        if rt.sw_end is not None and t < rt.sw_end < until:
-            boundaries.append(rt.sw_end)
-        if rt.proto_heal_end is not None and t < rt.proto_heal_end < until:
-            boundaries.append(rt.proto_heal_end)
-        if rt.proto_hp_end is not None and t < rt.proto_hp_end < until:
-            boundaries.append(rt.proto_hp_end)
-        if rt.dshield_end is not None and t < rt.dshield_end < until:
-            boundaries.append(rt.dshield_end)
-        if warmog_start is not None and t < warmog_start < until:
-            boundaries.append(warmog_start)
-        if rt.potion_end is not None and t < rt.potion_end < until:
-            boundaries.append(rt.potion_end)
+    while t < until and rt.health > ZERO:
+        t_next = until
+        if rt.sw_end is not None and t < rt.sw_end < t_next:
+            t_next = rt.sw_end
+        if rt.proto_heal_end is not None and t < rt.proto_heal_end < t_next:
+            t_next = rt.proto_heal_end
+        if rt.proto_hp_end is not None and t < rt.proto_hp_end < t_next:
+            t_next = rt.proto_hp_end
+        if rt.dshield_end is not None and t < rt.dshield_end < t_next:
+            t_next = rt.dshield_end
+        if warmog_start is not None and t < warmog_start < t_next:
+            t_next = warmog_start
+        if rt.potion_end is not None and t < rt.potion_end < t_next:
+            t_next = rt.potion_end
         for b in rt.stagger_bleeds:
-            if t < b.end < until:
-                boundaries.append(b.end)
-        for h_end, _, _, _, _ in rt.active_hots:
-            if t < h_end < until:
-                boundaries.append(h_end)
+            if t < b.end < t_next:
+                t_next = b.end
+        for h_end, _, _, _, _, _ in rt.active_hots:
+            if t < h_end < t_next:
+                t_next = h_end
         for hp_end, _ in rt.active_hp_buffs:
-            if t < hp_end < until:
-                boundaries.append(hp_end)
-        t_next = min(boundaries)
+            if t < hp_end < t_next:
+                t_next = hp_end
+        for sh in rt.shields:
+            if sh.decay_rate > ZERO and sh.remaining > ZERO:
+                zero_t = t + sh.remaining / sh.decay_rate
+                if t < zero_t < t_next:
+                    t_next = zero_t
+                if sh.expires_at is not None and t < sh.expires_at < t_next:
+                    t_next = sh.expires_at
         span = t_next - t
 
-        active_bleeds = [b for b in rt.stagger_bleeds if b.end > t]
-        bleed_rate = sum((b.rate for b in active_bleeds), start=Fraction(0))
-
-        def _regen_eff(raw_rate: Fraction) -> Fraction:
-            return (
-                scale_healing(
-                    raw_rate,
-                    hsp=Fraction(0),
-                    revitalize_amp=Fraction(0),
-                    grievous=rt.sim.grievous,
-                    uses_hsp=False,
-                )
-                * rt.sim.self_heal_amp
-            )
+        if rt.stagger_bleeds:
+            active_bleeds = [b for b in rt.stagger_bleeds if b.end > t]
+            if not active_bleeds:
+                bleed_rate = ZERO
+            elif len(active_bleeds) == 1:
+                bleed_rate = active_bleeds[0].rate
+            else:
+                bleed_rate = ZERO
+                for b in active_bleeds:
+                    bleed_rate += b.rate
+        else:
+            active_bleeds = []
+            bleed_rate = ZERO
 
         sw_active = rt.sim.second_wind_rune is not None and rt.sw_end is not None and rt.sw_end > t
-        sw_eff_rate = _regen_eff(rt.sw_rate) if (sw_active and rt.sw_rate > 0) else Fraction(0)
+        sw_eff_rate = rt.sw_rate * regen_factor if (sw_active and rt.sw_rate > ZERO) else ZERO
 
         proto_active = (
-            rt.proto_heal_end is not None and rt.proto_heal_end > t and rt.proto_heal_rate > 0
+            rt.proto_heal_end is not None and rt.proto_heal_end > t and rt.proto_heal_rate > ZERO
         )
-        proto_eff_rate = _regen_eff(rt.proto_heal_rate) if proto_active else Fraction(0)
+        proto_eff_rate = rt.proto_heal_rate * regen_factor if proto_active else ZERO
 
         ds_active = (
             rt.sim.has_dorans_shield
             and rt.dshield_end is not None
             and rt.dshield_end > t
-            and rt.dshield_rate > 0
+            and rt.dshield_rate > ZERO
         )
-        ds_eff_rate = _regen_eff(rt.dshield_rate) if ds_active else Fraction(0)
+        ds_eff_rate = rt.dshield_rate * regen_factor if ds_active else ZERO
 
         wm_active = (
             warmog_start is not None and t >= warmog_start and rt.health < rt.current_max_health
         )
-        wm_raw_rate = rt.current_max_health * Fraction(3, 100) if wm_active else Fraction(0)
-        wm_eff_rate = _regen_eff(wm_raw_rate) if wm_active else Fraction(0)
+        wm_raw_rate = rt.current_max_health * Fraction(3, 100) if wm_active else ZERO
+        wm_eff_rate = wm_raw_rate * regen_factor if wm_active else ZERO
 
-        pot_active = rt.potion_end is not None and rt.potion_end > t and rt.potion_rate > 0
-        pot_eff_rate = _regen_eff(rt.potion_rate) if pot_active else Fraction(0)
+        pot_active = rt.potion_end is not None and rt.potion_end > t and rt.potion_rate > ZERO
+        pot_eff_rate = rt.potion_rate * regen_factor if pot_active else ZERO
 
-        rev_now = rt.sim._revitalize_amp(rt.health)
-        cur_hots = [
-            (
-                h_raw,
-                scale_healing(
+        if rt.active_hots:
+            rev_now = rt.sim._revitalize_amp(rt.health)
+            cur_hots = [
+                (
                     h_raw,
-                    hsp=rt.sim.hsp if h_hsp else Fraction(0),
-                    revitalize_amp=rev_now if h_hsp else Fraction(0),
-                    grievous=rt.sim.grievous,
-                    uses_hsp=h_hsp,
+                    scale_healing(
+                        h_raw,
+                        hsp=rt.sim.hsp if h_hsp else ZERO,
+                        revitalize_amp=rev_now if h_hsp else ZERO,
+                        grievous=rt.sim.grievous,
+                        uses_hsp=h_hsp,
+                    )
+                    * rt.sim.self_heal_amp,
+                    h_src,
+                    h_lbl,
+                    h_hsp,
                 )
-                * rt.sim.self_heal_amp,
-                h_src,
-                h_lbl,
-                h_hsp,
-            )
-            for h_end, h_raw, h_src, h_lbl, h_hsp in rt.active_hots
-            if h_end > t and h_raw > 0
-        ]
-        ahot_eff_rate = sum((x[1] for x in cur_hots), start=Fraction(0))
+                for h_end, h_raw, h_src, h_lbl, h_hsp, _ in rt.active_hots
+                if h_end > t and h_raw > ZERO
+            ]
+            ahot_eff_rate = ZERO
+            for x in cur_hots:
+                ahot_eff_rate += x[1]
+        else:
+            cur_hots = []
+            ahot_eff_rate = ZERO
 
         total_eff_heal_rate = (
             sw_eff_rate + proto_eff_rate + ds_eff_rate + wm_eff_rate + pot_eff_rate + ahot_eff_rate
         )
         net_rate = total_eff_heal_rate - bleed_rate
-        if net_rate < 0 and rt.health + net_rate * span <= 0:
+        if net_rate < ZERO and rt.health + net_rate * span <= ZERO:
             lethal_span = rt.health / (-net_rate)
             t_die = t + lethal_span
-            if sw_active and rt.sw_rate > 0:
+            for sh in rt.shields:
+                if sh.decay_rate > ZERO and sh.remaining > ZERO:
+                    rem_sh = sh.remaining - sh.decay_rate * lethal_span
+                    sh.remaining = rem_sh if rem_sh > ZERO else ZERO
+            if sw_active and rt.sw_rate > ZERO:
                 sw_start_t = t if sw_start_t is None else sw_start_t
                 sw_end_t = t_die
                 sw_raw_total += rt.sw_rate * lethal_span
@@ -1206,13 +1282,19 @@ def accrue_continuous(
                 pot_end_t = t_die
                 pot_raw_total += rt.potion_rate * lethal_span
                 pot_gained_total += pot_eff_rate * lethal_span
-            if bleed_rate > 0:
+            if bleed_rate > ZERO:
                 bleed_total += bleed_rate * lethal_span
                 bleed_labels.extend(b.label for b in active_bleeds)
-            rt.health = Fraction(0)
+            rt.health = ZERO
             died_at = t_die
             t = t_die
             break
+
+        for sh in rt.shields:
+            if sh.decay_rate > ZERO and sh.remaining > ZERO:
+                rem_sh = sh.remaining - sh.decay_rate * span
+                sh.remaining = rem_sh if rem_sh > ZERO else ZERO
+                rt._state_dirty = True
 
         if bleed_rate > 0:
             bleed_total += bleed_rate * span

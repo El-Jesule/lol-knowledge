@@ -137,7 +137,11 @@
               "source": "Characters/Gangplank/Spells/GangplankQWrapperAbility/GangplankQWrapper.mSpellCalculations.ShotDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gangplankqwrapper_tooltip_1 <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
+          "crit_bonus_multiplier": 1
         },
         {
           "id": "crit",
@@ -233,12 +237,14 @@
               "source": "Characters/Gangplank/Spells/GangplankQWrapperAbility/GangplankQWrapper.mSpellCalculations.ShotCrit (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gangplankqwrapper_tooltipextendedbelowline <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Aplicación de efectos al impactar, golpe crítico (ShotCrit), oro adicional y Serpientes de plata al rematar"
+        "Oro adicional y Serpientes de plata al rematar"
       ]
     },
     "W": {

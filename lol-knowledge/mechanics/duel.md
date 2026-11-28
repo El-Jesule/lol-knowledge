@@ -3,8 +3,8 @@
 - **Parche:** `16.23.1` (`data/current/manifest.json`)
 - **Etiqueta del motor:** `Calculado` sobre entradas `Oficial` / `Derivado` (propaga la etiqueta más débil; las partes no modeladas se declaran explícitamente)
 - **Código:** [`src/lol_knowledge/duel.py`](../../src/lol_knowledge/duel.py), [`src/lol_knowledge/duel_report.py`](../../src/lol_knowledge/duel_report.py), [`src/lol_knowledge/rotation/`](../../src/lol_knowledge/rotation/) y [`src/lol_knowledge/defense/`](../../src/lol_knowledge/defense/)
-- **Fecha de consulta / actualización:** 2026-11-25
-- **Limitación:** el simulador modela combate 1v1 cuerpo a cuerpo o a distancia sobre una línea de tiempo determinista de eventos discretos (`Fraction` exacto), incluyendo bloqueos por control de masas (`cc_effects`), tenacidad, purgas e inmunidades. **No** modela posicionamiento espacial, kiting, colisiones/fallo de *skillshots*, interrupción de canalizaciones ni tiempos de animación de lanzamiento.
+- **Fecha de consulta / actualización:** 2026-11-28 (`v1.3.0`)
+- **Limitación:** el simulador modela combate 1v1 cuerpo a cuerpo o a distancia sobre una línea de tiempo determinista de eventos discretos (`Fraction` exacto), incluyendo bloqueos por control de masas (`cc_effects`), tenacidad, purgas, inmunidades, interrupción de canalizaciones (`MEC-18`), estasis de *Zhonya* (`data:item:3157`) y valor esperado de crítico (`--crit-mode expected`). **No** modela posicionamiento espacial, kiting, colisiones/fallo de *skillshots* ni tiempos de animación de lanzamiento.
 
 ## 1. Arquitectura acoplada sin doble conteo (`Calculado`)
 
@@ -20,7 +20,10 @@ Reglas de acoplamiento exacto:
 - Todo escudo otorgado a un combatiente notifica a su `RotationSession` para armar *Golpe de escudo* (`8401`).
 - *Extenuación* (`SummonerExhaust`) reduce en 35 % el daño no verdadero del rival durante 3 s; *Limpiar* (`SummonerBoost`) elimina la *Extenuación* activa.
 - *Malla de espinas* (`3075`) devuelve daño mágico real a la `DefenseSession` del atacante y le aplica 3 s de *Heridas graves* antes de resolver su robo de vida.
-- Durante los 4 s de estasis de *Ángel de la guarda* (`3026`), el campeón no puede ejecutar acciones y los impactos entrantes infligen `0` de daño hasta su resurrección.
+- Durante los 4 s de estasis de *Ángel de la guarda* (`data:item:3026`) y los `2,5 s` de estasis activa de *Reloj de arena de Zhonya* (`data:item:3157`, `OBJ-07`, con enfriamiento escalado por `item_haste`), el campeón no puede ejecutar acciones e ignora impactos y controles de masas entrantes hasta que termina la estasis.
+- **Interrupción de canalizaciones (`MEC-18`, `Calculado` + `Derivado` cliente `16.23`):** las habilidades canalizadas declaran `channel_duration` en su `CaseSpec` o `ActiveEffectSpec` (`MasterYi W` `4 s`, `Katarina R` `2,5 s`, `MissFortune R` `3 s`, `Samira R` `2 s`, `Belveth E` `1,5 s`, `Warwick R` `1,5 s`, `Malzahar R` `2,5 s`, `Janna R` `3 s`, `Fiddlesticks W` `2 s`). Las canalizaciones ofensivas entregan su daño de forma continua en `[t, t + channel_duration]`; si el lanzador recibe un CC no bloqueado de `CC_BLOCKS_ABILITIES` (*stun*, *airborne*, *silence*, *suppression*, *fear*, *charm*, *polymorph*, *sleep*), la canalización ofensiva o defensiva (*HoT* / reducción de daño) se trunca en ese instante exacto y se registra `channel interrupted` en `DuelEvent.notes`.
+- **Aceleración de invocadores y objetos (`MEC-29`, `OBJ-09`, `Calculado`):** `summoner_spell_haste` (*Perspicacia cósmica* `data:rune:8347`, *Botas jonias* `data:item:3158`) e `item_haste` escalan los enfriamientos de hechizos de invocador y activas/pasivas de objeto (*Zhonya* `3157`, *Randuin* `3143`, *Fajín* `3140`/`6035`, *Redención* `3107`, *Solari* `3190`, *Arnés de protoplasma* `2525`).
+- **Crítico esperado (`--crit-mode explicit|expected`):** `duel` conserva `explicit` por defecto y soporta `--crit-mode expected` en CLI, contrato JSON y MCP (`optimize --objective duel` usa `expected` por defecto).
 
 ## 1b. Control de masas (`cc_effects`), tenacidad y purgas (`Derivado` + `Calculado`)
 

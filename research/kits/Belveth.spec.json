@@ -35,6 +35,8 @@
         {
           "id": "dash",
           "name": "Deslizamiento direccional",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "BaseDamage"
@@ -43,7 +45,7 @@
         }
       ],
       "not_modelled": [
-        "4 enfriamientos direccionales independientes escalados con VA y aplicación de efectos al impactar al 75 %"
+        "4 enfriamientos direccionales independientes escalados con VA"
       ]
     },
     "W": {
@@ -79,6 +81,13 @@
         {
           "id": "per_slash_min",
           "name": "Un corte (objetivo a vida completa)",
+          "applies_on_hit": true,
+          "on_hit_effectiveness": {
+            "data_value": "OnHitRatio"
+          },
+          "channel_duration": {
+            "data_value": "TotalDuration"
+          },
           "parts": [
             {
               "calculation": "DamagePerStrike"
@@ -88,6 +97,11 @@
         {
           "id": "per_slash_max",
           "name": "Un corte (daño máximo por vida faltante)",
+          "applies_on_hit": true,
+          "on_hit_effectiveness": 0.24,
+          "channel_duration": {
+            "data_value": "TotalDuration"
+          },
           "parts": [
             {
               "calculation": "MaxDamagePerStrikeTooltip"
@@ -108,6 +122,9 @@
           "scale": 100,
           "duration_seconds": {
             "data_value": "TotalDuration"
+          },
+          "channel_duration": {
+            "data_value": "TotalDuration"
           }
         },
         {
@@ -119,6 +136,9 @@
           "data_value": "BonusLifeSteal",
           "scale": 100,
           "duration_seconds": {
+            "data_value": "TotalDuration"
+          },
+          "channel_duration": {
             "data_value": "TotalDuration"
           }
         }

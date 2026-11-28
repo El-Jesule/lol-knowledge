@@ -76,6 +76,9 @@
         {
           "id": "beam",
           "name": "Proyectil de sombra",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": false,
           "parts": [
             {
               "calculation": "TotalDamage"
@@ -84,7 +87,7 @@
         }
       ],
       "not_modelled": [
-        "Curación a aliados (TotalHeal), ralentización (TotalSlow), efectos al impactar y reducción de 1 s de CD por ataque"
+        "Curación a aliados (TotalHeal), ralentización (TotalSlow) y reducción de 1 s de CD por ataque"
       ],
       "active_effects": [
         {

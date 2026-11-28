@@ -47,10 +47,16 @@ def format_text(outcome: AbilityOutcome, sheet: StatSheet, target: Target) -> st
                 lines.append(f"    true damage -> {format_number(result.damage)}")
                 continue
             modifiers = result.modifiers
+            red_bits: list[str] = []
+            if modifiers.flat_reduction:
+                red_bits.append(f"flat red {_flat(modifiers.flat_reduction)}")
+            if modifiers.percent_reduction:
+                red_bits.append(f"percent red {_pct(modifiers.percent_reduction)}")
+            red_prefix = f"{', '.join(red_bits)}, " if red_bits else ""
             lines.append(
                 f"    resistance {format_number(trace.initial)} -> "
                 f"{format_number(trace.effective)} "
-                f"(percent pen {_pct(modifiers.percent_penetration)}, "
+                f"({red_prefix}percent pen {_pct(modifiers.percent_penetration)}, "
                 f"flat pen {_flat(modifiers.flat_penetration)}); "
                 f"multiplier {format_number(result.multiplier)} -> {format_number(result.damage)}"
             )
@@ -124,6 +130,12 @@ def to_dict(outcome: AbilityOutcome, sheet: StatSheet, target: Target) -> dict[s
                             "initial": float(item.mitigation.resistance.initial),
                             "effective": float(item.mitigation.resistance.effective),
                         },
+                        "flat_reduction": [
+                            float(value) for value in item.mitigation.modifiers.flat_reduction
+                        ],
+                        "percent_reduction": [
+                            float(value) for value in item.mitigation.modifiers.percent_reduction
+                        ],
                         "percent_penetration": [
                             float(value) for value in item.mitigation.modifiers.percent_penetration
                         ],
