@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Any
 
-from ..damage import DamageResult, DamageType, format_number, mitigate
+from ..damage import DamageType, format_number, mitigate
 from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import RotationError
 from ..formula import OBJECT_OPS, CompiledFormula, FormulaError, compile_formula, evaluate_formula
@@ -1167,11 +1167,11 @@ class _EffectsMixin:
         )
         exp_mit_dmg = w0 * p0.mitigation.damage + w1 * p1.mitigation.damage
         if p0.mitigation.resistance == p1.mitigation.resistance:
-            exp_mit = replace(p0.mitigation, raw=exp_raw, damage=exp_mit_dmg)
+            exp_mit = replace(p0.mitigation, raw_damage=exp_raw, damage=exp_mit_dmg)
         else:
             eff_mult = exp_mit_dmg / exp_raw if exp_raw > 0 else p0.mitigation.multiplier
-            exp_mit = DamageResult(
-                exp_raw, damage_type, p0.mitigation.resistance, eff_mult, exp_mit_dmg
+            exp_mit = replace(
+                p0.mitigation, raw_damage=exp_raw, multiplier=eff_mult, damage=exp_mit_dmg
             )
         unit0 = p0.mitigation.damage * p0.dealt_factor * p0.taken_factor
         unit1 = p1.mitigation.damage * p1.dealt_factor * p1.taken_factor
