@@ -206,7 +206,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksWAbility/FiddleSticksW.mSpellCalculations.DrainDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlesticksw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "channel_duration": 2
         },
         {
           "id": "final_tick",
@@ -249,7 +250,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksWAbility/FiddleSticksW · DataValues.PercentForTooltip % × vida que falta del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlesticksw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "channel_duration": 2
         }
       ],
       "passive_stats": [],
@@ -272,7 +274,8 @@
             ]
           },
           "label": "Derivado",
-          "source": "Characters/Fiddlesticks/Spells/FiddleSticksWAbility/FiddleSticksW.DataValues.VampPercentage (16.23.8418428+branch.releases-16-23.content.release)"
+          "source": "Characters/Fiddlesticks/Spells/FiddleSticksWAbility/FiddleSticksW.DataValues.VampPercentage (16.23.8418428+branch.releases-16-23.content.release)",
+          "channel_duration": 2
         }
       ]
     },

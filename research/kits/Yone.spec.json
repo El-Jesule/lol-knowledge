@@ -23,9 +23,39 @@
         {
           "id": "thrust",
           "name": "Estocada normal",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
           "parts": [
             {
-              "calculation": "QDamage"
+              "tooltip_reference": "QDamage",
+              "damage_type": "physical",
+              "can_crit": false,
+              "source_note": "QDamage (daño base DataValues.BaseDamage; no asesta golpe crítico según TotalDamageCrit)",
+              "formula": {
+                "op": "data_value",
+                "name": "BaseDamage"
+              }
+            },
+            {
+              "tooltip_reference": "QDamage",
+              "damage_type": "physical",
+              "can_crit": true,
+              "source_note": "QDamage (escalado DataValues.ADRatio × DA total; asesta golpe crítico según TotalDamageCrit)",
+              "formula": {
+                "op": "mul",
+                "operands": [
+                  {
+                    "op": "data_value",
+                    "name": "ADRatio"
+                  },
+                  {
+                    "op": "stat",
+                    "stat": "attack_damage",
+                    "scope": "total"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -33,6 +63,8 @@
           "id": "crit",
           "name": "Estocada crítica",
           "tooltip": "spell_yoneq_tooltipextendedbelowline",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamageCrit"
@@ -41,7 +73,7 @@
         }
       ],
       "not_modelled": [
-        "Golpe crítico de Q (TotalDamageCrit), reducción de CD/lanzamiento por VA y levantamiento en Q3"
+        "Reducción de CD/lanzamiento por VA y levantamiento en Q3"
       ]
     },
     "W": {

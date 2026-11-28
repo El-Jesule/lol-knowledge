@@ -34,6 +34,8 @@
         {
           "id": "dash",
           "name": "Embestida completa (100 % DA físico + daño mágico)",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamage"
@@ -53,9 +55,7 @@
           ]
         }
       ],
-      "not_modelled": [
-        "Aplica efectos de impacto"
-      ]
+      "not_modelled": []
     },
     "W": {
       "name": "Tridente piedramar",
@@ -73,6 +73,8 @@
         {
           "id": "active",
           "name": "Activa: siguiente ataque",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "ActiveDamage"

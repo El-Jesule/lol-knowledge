@@ -91,6 +91,9 @@
         {
           "id": "drain_per_second",
           "name": "Drenaje por segundo",
+          "channel_duration": {
+            "data_value": "DrainDuration"
+          },
           "parts": [
             {
               "calculation": "DrainDamageCalc"
@@ -100,6 +103,9 @@
         {
           "id": "final_tick",
           "name": "Pulso final (% vida que falta)",
+          "channel_duration": {
+            "data_value": "DrainDuration"
+          },
           "parts": [
             {
               "tooltip_reference": "PercentForTooltip",
@@ -142,7 +148,10 @@
           "id": "bountiful_harvest_heal",
           "name": "Cosecha abundante (curación % daño infligido)",
           "kind": "damage_dealt_heal",
-          "data_value": "VampPercentage"
+          "data_value": "VampPercentage",
+          "channel_duration": {
+            "data_value": "DrainDuration"
+          }
         }
       ]
     },

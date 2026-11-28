@@ -60,6 +60,8 @@
         {
           "id": "double_strike",
           "name": "Segundo golpe de marca",
+          "applies_on_hit": true,
+          "can_crit": true,
           "parts": [
             {
               "calculation": "SecondAttackDamage"
@@ -69,6 +71,10 @@
         {
           "id": "on_hit",
           "name": "Pasiva al impactar (% vida actual)",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "HealthCritMod"
+          },
           "parts": [
             {
               "tooltip_reference": "TotalPercentHealthOnHit",
@@ -98,7 +104,7 @@
         }
       ],
       "not_modelled": [
-        "Escalado con probabilidad de crítico (HealthCritDamage) y curación del segundo golpe"
+        "Escalado de la activa con probabilidad de crítico (ActiveCritMod) y curación del segundo golpe"
       ],
       "active_effects": [
         {
@@ -178,6 +184,7 @@
         {
           "id": "strike",
           "name": "Impacto principal (DA + % vida faltante)",
+          "applies_on_hit": true,
           "parts": [
             {
               "calculation": "TotalDamage"

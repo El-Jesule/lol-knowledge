@@ -140,7 +140,7 @@
       "cases": [
         {
           "id": "burst",
-          "name": "Ráfaga de 7 proyectiles (sin crítico)",
+          "name": "Ráfaga de 7 proyectiles",
           "parts": [
             {
               "damage_type": "physical",
@@ -183,13 +183,15 @@
               "source": "Characters/Zeri/Spells/ZeriQAbility/ZeriQ.mSpellCalculations.ActiveDamageThatCanCrit (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zeriq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
+          "can_crit": true,
+          "casts_at_attack_speed": true
         }
       ],
       "passive_stats": [],
-      "not_modelled": [
-        "Cuenta como ataque básico (efectos al impactar y críticos); el tope de 1,5 VA y la conversión del 60 % del exceso en DA adicional están modelados en la hoja"
-      ]
+      "not_modelled": []
     },
     "W": {
       "name": "Ultradescarga láser",

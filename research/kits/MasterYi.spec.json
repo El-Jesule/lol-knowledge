@@ -43,6 +43,14 @@
     "Q": {
       "name": "Golpe fulgurante",
       "tooltip": "spell_alphastrike_tooltip",
+      "applies_on_hit": true,
+      "on_hit_effectiveness": {
+        "data_value": "BaseOnHitMultiplier"
+      },
+      "can_crit": true,
+      "crit_bonus_multiplier": {
+        "data_value": "BonusCritDamageRatio"
+      },
       "cases": [
         {
           "id": "first_hit",
@@ -56,6 +64,7 @@
         {
           "id": "subsequent",
           "name": "Cada impacto adicional al mismo objetivo",
+          "on_hit_effectiveness": 0.1875,
           "parts": [
             {
               "calculation": "SubesquentDamage"
@@ -83,7 +92,7 @@
         }
       ],
       "not_modelled": [
-        "Inalcanzabilidad, daño crítico adicional (CritBonus, SingleCritTotalDamage) y efectos de impacto"
+        "Inalcanzabilidad y suma de 4 disparos al impactar en objetivo único (0,75 + 3 × 0,1875 = 1,3125; modelado como 1 disparo al 75 %)"
       ]
     },
     "W": {
@@ -102,6 +111,9 @@
           "scale": 100,
           "duration_seconds": {
             "data_value": "HealDuration"
+          },
+          "channel_duration": {
+            "data_value": "HealDuration"
           }
         },
         {
@@ -110,6 +122,9 @@
           "kind": "heal",
           "calculation": "TotalHeal",
           "duration_seconds": {
+            "data_value": "HealDuration"
+          },
+          "channel_duration": {
             "data_value": "HealDuration"
           },
           "over_duration": true

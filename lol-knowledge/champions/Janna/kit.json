@@ -398,6 +398,7 @@
           "label": "Derivado",
           "source": "Characters/Janna/Spells/ReapTheWhirlwindAbility/ReapTheWhirlwind.mSpellCalculations.TotalHeal (16.23.8418428+branch.releases-16-23.content.release)",
           "over_duration": true,
+          "channel_duration": 3,
           "duration_seconds": 3
         }
       ]

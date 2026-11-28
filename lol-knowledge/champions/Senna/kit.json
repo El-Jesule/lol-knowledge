@@ -158,12 +158,14 @@
               "source": "Characters/Senna/Spells/SennaQAbility/SennaQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennaq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Curación a aliados (TotalHeal), ralentización (TotalSlow), efectos al impactar y reducción de 1 s de CD por ataque"
+        "Curación a aliados (TotalHeal), ralentización (TotalSlow) y reducción de 1 s de CD por ataque"
       ],
       "active_effects": [
         {

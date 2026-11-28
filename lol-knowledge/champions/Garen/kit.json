@@ -261,7 +261,9 @@
               "source": "Characters/Garen/Spells/GarenEAbility/GarenE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_garene_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "can_crit": true,
+          "crit_bonus_multiplier": 0.3
         },
         {
           "id": "tick_nearest",
@@ -326,13 +328,15 @@
               "source": "Characters/Garen/Spells/GarenEAbility/GarenE · TotalDamage × (1 + DataValues.NearestEnemyBonus) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_garene_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "can_crit": true,
+          "crit_bonus_multiplier": 0.3
         }
       ],
       "passive_stats": [],
       "not_modelled": [
         "Número total de giros escalado con velocidad de ataque adicional (base 7)",
-        "Golpes críticos de Juicio y reducción del 25 % de armadura tras 6 giros"
+        "Reducción del 25 % de armadura tras 6 giros"
       ]
     },
     "R": {

@@ -78,6 +78,8 @@
         {
           "id": "shunpo",
           "name": "Impacto de destello",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "TotalDamage"
@@ -86,7 +88,7 @@
         }
       ],
       "not_modelled": [
-        "Aplicación de efectos al impactar y devolución porcentual del enfriamiento al recoger dagas (TooltipDaggerReduction)"
+        "Devolución porcentual del enfriamiento al recoger dagas (TooltipDaggerReduction)"
       ]
     },
     "R": {
@@ -94,6 +96,8 @@
       "tooltip": "spell_katarinar_tooltip",
       "aoe": true,
       "max_targets": 3,
+      "applies_on_hit": true,
+      "on_hit_effectiveness": 0.25,
       "cases": [
         {
           "id": "per_dagger_magic",
@@ -128,6 +132,9 @@
         {
           "id": "total_magic",
           "name": "Canalización completa 15 dagas (mágico)",
+          "channel_duration": {
+            "data_value": "Duration"
+          },
           "parts": [
             {
               "calculation": "TotalDamageCalc"
@@ -137,6 +144,9 @@
         {
           "id": "total_physical",
           "name": "Canalización completa 15 dagas (físico)",
+          "channel_duration": {
+            "data_value": "Duration"
+          },
           "parts": [
             {
               "calculation": "TotalADDamageCalc"
@@ -146,6 +156,9 @@
         {
           "id": "total_15_daggers",
           "name": "Canalización completa 15 dagas (mágico + físico)",
+          "channel_duration": {
+            "data_value": "Duration"
+          },
           "parts": [
             {
               "calculation": "TotalDamageCalc"
@@ -157,7 +170,7 @@
         }
       ],
       "not_modelled": [
-        "Parte física escalada con DA adicional y velocidad de ataque, efectos al impactar reducidos y Heridas graves"
+        "Parte física escalada con DA adicional y velocidad de ataque, escalado por rango de efectos al impactar (25/30/35 % en bin 16.23; modelado al 25 % base y 1 disparo por paso en casos totales) y Heridas graves"
       ]
     }
   }

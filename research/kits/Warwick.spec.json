@@ -44,6 +44,8 @@
         {
           "id": "bite",
           "name": "Mordisco (DA/PH + % vida máxima)",
+          "applies_on_hit": true,
+          "triggers_spellblade": true,
           "parts": [
             {
               "calculation": "BaseBiteDamage"
@@ -76,7 +78,7 @@
         }
       ],
       "not_modelled": [
-        "Curación porcentual del daño (25..75 %), aplicación de efectos al impactar, seguimiento al mantener pulsado y tope a monstruos"
+        "Curación porcentual del daño (25..75 %), seguimiento al mantener pulsado y tope a monstruos"
       ],
       "active_effects": [
         {
@@ -155,6 +157,10 @@
         {
           "id": "total",
           "name": "Supresión completa (3 golpes)",
+          "applies_on_hit": true,
+          "channel_duration": {
+            "data_value": "RDuration"
+          },
           "parts": [
             {
               "calculation": "DamageCumulative"
@@ -163,7 +169,7 @@
         }
       ],
       "not_modelled": [
-        "Supresión de 1,5 s, aplicación de 3 efectos al impactar y curación del 100 % del daño infligido"
+        "Supresión de 1,5 s, 2.ª y 3.ª aplicación de efectos al impactar (3 totales en 1,5 s; el caso aplica 1× al lanzar) y curación del 100 % del daño infligido"
       ],
       "cc_effects": [
         {

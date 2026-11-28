@@ -117,6 +117,10 @@
         {
           "id": "tick",
           "name": "Un giro (objetivo secundario)",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritMod"
+          },
           "parts": [
             {
               "calculation": "TotalDamage"
@@ -126,6 +130,10 @@
         {
           "id": "tick_nearest",
           "name": "Un giro (enemigo más cercano, +25 %)",
+          "can_crit": true,
+          "crit_bonus_multiplier": {
+            "data_value": "CritMod"
+          },
           "parts": [
             {
               "tooltip_reference": "NearestEnemyBonus",
@@ -159,7 +167,7 @@
       ],
       "not_modelled": [
         "Número total de giros escalado con velocidad de ataque adicional (base 7)",
-        "Golpes críticos de Juicio y reducción del 25 % de armadura tras 6 giros"
+        "Reducción del 25 % de armadura tras 6 giros"
       ]
     },
     "R": {

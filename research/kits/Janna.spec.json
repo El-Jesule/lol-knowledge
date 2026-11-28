@@ -149,6 +149,9 @@
           "duration_seconds": {
             "data_value": "Duration"
           },
+          "channel_duration": {
+            "data_value": "Duration"
+          },
           "over_duration": true
         }
       ]

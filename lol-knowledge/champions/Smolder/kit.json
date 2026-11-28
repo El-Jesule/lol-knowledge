@@ -64,7 +64,9 @@
               "source": "Characters/Smolder/Spells/SmolderQAbility/SmolderQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderq_tooltip2 <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         },
         {
           "id": "tier3_burn",

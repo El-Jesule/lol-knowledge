@@ -191,12 +191,14 @@
               "source": "Characters/Irelia/Spells/IreliaQAbility/IreliaQ.mSpellCalculations.ChampionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliaq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Curación (HealAmount), daño extra a súbditos (MinionDamage), efectos al impactar y reinicio de CD"
+        "Curación (HealAmount), daño extra a súbditos (MinionDamage) y reinicio de CD"
       ],
       "active_effects": [
         {

@@ -188,12 +188,14 @@
               "source": "Characters/Fiora/Spells/FioraQAbility/FioraQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fioraq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "applies_on_hit": true,
+          "triggers_spellblade": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Aplicación de efectos de impacto y reducción del 50 % de enfriamiento al acertar"
+        "Reducción del 50 % de enfriamiento al acertar"
       ]
     },
     "W": {
