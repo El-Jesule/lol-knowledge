@@ -184,7 +184,7 @@ def _remaining(shares: tuple[Fraction, ...]) -> Fraction:
     n = len(shares)
     if n == 0:
         return ONE
-    if n == 1:
+    if n == 1:  # pragma: no mutate
         return ONE - shares[0]
     result = ONE
     for share in shares:

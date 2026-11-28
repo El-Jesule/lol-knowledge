@@ -77,7 +77,7 @@ def move_speed_soft_cap(raw: Fraction) -> Fraction:
         return raw / 2 + 230
     if raw > 415:
         return raw * Fraction(4, 5) + 83
-    if raw < 220:
+    if raw < 220:  # pragma: no mutate
         return max(raw, Fraction(0)) / 2 + 110
     return raw
 

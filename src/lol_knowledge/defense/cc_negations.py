@@ -407,7 +407,7 @@ def activate_ability_cast(
                 current_health=rt.health,
                 current_max_health=rt.current_max_health,
             )
-            if mn > 0:
+            if mn.numerator > 0:
                 dur = rt.sim._active_duration(eff, rank)
                 end_t = rt.clock + dur if (rt.sim.timeline and dur is not None) else None
                 rev_amp = rt.sim._revitalize_amp(rt.health)
@@ -901,7 +901,12 @@ def apply_damage_reductions(
             )
 
     # Defender active ability percent damage reduction (e.g. Alistar R, Garen W, Yi W)
-    if rt.active_percent_dr and incoming > 0 and rt.health > 0 and hit.damage_type is not None:
+    if (
+        rt.active_percent_dr
+        and incoming.numerator > 0
+        and rt.health.numerator > 0
+        and hit.damage_type is not None
+    ):
         for end_t, dt_filter, frac, src, lbl, _ in rt.active_percent_dr:
             if end_t is not None and rt.clock >= end_t:
                 continue
@@ -914,7 +919,12 @@ def apply_damage_reductions(
             step_notes.append(f"{src} (-{format_number(frac * 100)}% {hit.damage_type.value})")
 
     # Champion passive percent damage-taken modifiers (e.g. Kassadin -10%, Malzahar -90%)
-    if incoming > 0 and rt.health > 0 and hit.damage_type is not None:
+    if (
+        rt.sim.passive_dr_specs
+        and incoming.numerator > 0
+        and rt.health.numerator > 0
+        and hit.damage_type is not None
+    ):
         for p_dr in rt.sim.passive_dr_specs:
             if p_dr.mode != "percent":
                 continue
