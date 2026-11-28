@@ -2,7 +2,7 @@
 
 - **Versión objetivo:** `2.0.0`
 - **Estado:** Planificada — pendiente de implementación
-- **Prerrequisitos:** Serie `1.x` completada hasta `v1.6.0` (`RepositoryCache`, `crit_mode="expected"`, `identity.py`, `pareto.py` y cobertura `173/173` en `dev`)
+- **Prerrequisitos:** Serie `1.x` completada hasta `v1.7.0` (`RepositoryCache`, `crit_mode="expected"`, `identity.py`, `pareto.py`, inteligencia analítica `v1.5` con `thresholds.py`/`doctor.py` y cobertura `173/173` en `dev`)
 - **Rama sugerida:** `feat/v2-0-champ-select-assistant` *(o sub-ramas integradas en orden `2.0-A` → `2.0-D`)*
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`DEC-07`, `STD-01`, `DRAFT-01..03`, `LCU-01..02`)
 - **Modo de ejecución recomendado:** **Orchestrator en 4 sub-paquetes desacoplados** (`standard/`, `draft/threat_model.py`, `draft/optimizer.py` y `lcu/`), seguido de integración en CLI/Contrato/MCP y revisión dedicada de seguridad y cumplimiento Riot.
@@ -28,7 +28,7 @@ La **`v2.0.0`** transforma `LoL-Knowledge` de una calculadora de escenarios manu
    - Fuentes legítimas admitidas para generar `lol-knowledge/derived/standard-builds.json`:
      1. **Fuente primaria offline (`Derivado` del cliente):** extracción desde los archivos `.wad` del cliente instalado de Riot de las recomendaciones oficiales por campeón y posición (*Recommended Item Sets* y páginas de runas recomendadas por Riot, actualizadas cada parche con datos globales reales).
      2. **Fuente opcional oficial (`Riot Match-V5`):** script opcional bajo demanda en `research/tools/` que use una `RIOT_API_KEY` en variable de entorno (nunca versionada, `.env` ignorado) contra endpoints oficiales de Riot Developer Portal.
-     3. **Respaldo determinista (`Calculado`):** generación offline con `optimize` (`v1.6`) frente a un equipo de referencia equilibrado cuando un par `(campeón, posición)` carezca de datos recomendados.
+     3. **Respaldo determinista (`Calculado`):** generación offline con `optimize` (`v1.7`) frente a un equipo de referencia equilibrado cuando un par `(campeón, posición)` carezca de datos recomendados.
 3. **Cumplimiento estricto con Riot Games en la LCU API (`Anti-Abuse` por diseño):**
    - Conexión **exclusivamente local** a `https://127.0.0.1:<port>` leyendo el `lockfile` del cliente local en memoria (sin guardar nunca el token temporal de sesión en disco ni en logs; [`AGENTS.md`](../../AGENTS.md) §9–§10).
    - **Prohibición absoluta de *Lobby Revealer*:** el parser de `/lol-champ-select/v1/session` **descarta e ignora en origen** `summonerId`, `puuid`, `gameName` y cualquier identificador personal de aliados o enemigos; solo lee `championId`, `assignedPosition`, `spell1Id`, `spell2Id` y el estado del temporizador (`phase`, `timeLeftInPhase`).
@@ -70,7 +70,8 @@ Dado `my_champion`, `my_role`, `allies: Sequence[DraftPick]` (`0..4`) y `enemies
    - `enemy_healing_index`: cuantifica curaciones de kit + objetos de los 5 rivales → determina si *Heridas graves* supera el coste de oportunidad y en qué slot (`componente temprano` vs `3.º–4.º objeto` vs `innecesario`).
    - `enemy_shield_index`: cuantifica escudos enemigos → evalúa rentabilidad de *Colmillo de serpiente* (`6695`) en campeones de AD/letalidad.
    - `frontline_profile`: distingue acumuladores de vida (`DrMundo`, `Sion`, `Cho'Gath`, `TahmKench`) frente a acumuladores de armadura/RM (`Rammus`, `Malphite`, `Ornn`, `K'Sante`).
-   - `ally_synergies`: activa automáticamente `ornn_upgrade=True` si `Ornn` está en `allies`, y pondera reparto de daño de tu propio equipo (ej. si tu equipo es `4 AD`, los rivales apilarán armadura → mayor valor marginal de penetración `%` o daño mágico/híbrido).
+   - `ally_synergies`: activa automáticamente `ornn_upgrade=True` si `Ornn` está en `allies`, cuantifica triturado de armadura/RM y CC aliado activador de `target_impaired`, y pondera reparto de daño de tu propio equipo (ej. si tu equipo es `4 AD`, los rivales apilarán armadura → mayor valor marginal de penetración `%` o daño mágico/híbrido).
+   - **Conexión con Modo Umbral (`v1.5`) y Minimax `5v5`:** alimenta directamente `thresholds.py` con el `HP_objetivo` real del carry prioritario rival, el combo de ráfaga de la peor amenaza enemiga (criterio *minimax* de supervivencia) y la carga real de `tenacity_reducible_seconds` del draft.
 
 ### Subfase `2.0-C` — Optimizador Rápido de Draft (`< 500 ms`) (`src/lol_knowledge/draft/optimizer.py`)
 1. **Paso A — Selección de Runas, Fragmentos y Hechizos de Invocador (`< 80 ms`):**

@@ -1,9 +1,9 @@
-# Fase `v1.5` — Cobertura Completa de Plantel (`AoE`, Senna, Mascotas) y Contexto de Mapa
+# Fase `v1.6` — Cobertura Completa de Plantel (`AoE`, Senna, Mascotas) y Contexto de Mapa
 
-- **Versión objetivo:** `1.5.0`
+- **Versión objetivo:** `1.6.0`
 - **Estado:** Planificada — pendiente de implementación
-- **Prerrequisitos:** `v1.4.0` completada e integrada en `dev`
-- **Rama sugerida:** `feat/v1-5-roster-and-map-context`
+- **Prerrequisitos:** `v1.5.0` completada e integrada en `dev`
+- **Rama sugerida:** `feat/v1-6-roster-and-map-context`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`DAT-03`, `DAT-04`, `MEC-17`, `MEC-32`, `CH-Z-02..04`, `CH-A-02`)
 - **Modo de ejecución recomendado:** Ideal para **Orchestrator paralelo por lotes**: Lote 1 (`DAT-03`, `DAT-04` Senna y `MEC-32` buffs de mapa en código); Lotes 2–5 (división alfabética `A–D`, `E–K`, `L–R`, `S–Z` de `research/kits/*.spec.json` para `MEC-17` y mascotas, sin colisión de archivos); paso final único de compilación `kitgen` y validación.
 
@@ -45,7 +45,7 @@ Antes de que `v2.0` pueda evaluar cualquier sala real de Selección de Campeones
 ### Paso 4 — Buffs Neutrales de la Grieta (`MEC-32`, `src/lol_knowledge/map_buffs.py`)
 1. Crear `src/lol_knowledge/map_buffs.py` con definiciones trazables (`Derivado` del cliente `16.23` + corroboración wiki en `lol-knowledge/mechanics/map-buffs.md`):
    - Acumulaciones de Dragones Elementales (`infernal`, `mountain`, `ocean`, `cloud`, `hextech`, `chemtech`: `0..4`), Almas de Dragón, Aspecto del Dragón (*Anciano*), Mano del Barón (*Barón Nashor*), Emblema de Perspicacia (*Mejora Azul*) y Emblema de Ceniza (*Mejora Roja*).
-2. Exponer `--buff <id>[=<stacks>]` en `stats`, `ability`, `rotation`, `survive`, `duel` y `optimize`, más `buffs` en Contrato JSON y MCP. Elevar `__version__` a `"1.5.0"`.
+2. Exponer `--buff <id>[=<stacks>]` en `stats`, `ability`, `rotation`, `survive`, `duel` y `optimize`, más `buffs` en Contrato JSON y MCP. Elevar `__version__` a `"1.6.0"`.
 
 ---
 
