@@ -2,7 +2,19 @@
 
 Base de conocimiento verificable de League of Legends: datos oficiales de Riot (Data Dragon), análisis con fuente declarada y una CLI en Python que ingesta, valida y calcula de forma reproducible.
 
-Estado actual: **Motor v1.4 (`1.4.0`, parche `16.23.1`)**. Existen la ingesta, el validador de integridad, **los 173 campeones del plantel con kit calculable** (`lol-knowledge/champions/<Id>/kit.json`, 100 % de `CH-01`, incluidos **22 campeones prioritarios** con banderas declarativas de impacto/crítico/canalización verificadas en cliente `16.23`), **134/173 pasivas automatizadas**, **135/173 campeones con habilidades defensivas, curaciones, purgas/inmunidades y esteroides activos (`309` efectos)**, **112/173 campeones con bloqueos por control de masas (`154` `cc_effects`)**, **218/218 objetos comprables de la Grieta** con revisión completa (`effect_review: complete`), **62/62 runas y 9/9 fragmentos**, **9/9 hechizos de invocador**, los **3 elixires de la Grieta** y la **mejora de obra maestra de Ornn** (`OrnnP.DataValues` `16.23`). El motor expone `stats`, `ability` (con reducciones planas/porcentuales del objetivo), `rotation` (con `--timeline`, `--window` y `--crit-mode explicit|expected`), `survive`, `duel` (simulador 1v1 acoplado determinista con CC, tenacidad, purgas, interrupción de canalizaciones y estasis de *Zhonya*/*GA*), `optimize` (con `crit_mode="expected"` por defecto, `--purchase-curve`, `--gold-checkpoints`, rotación automática, `--ornn-upgrade`, `--profile`, `--min-stat`/`--max-stat`, `--secondary-objective`/`--pareto-with-identity` y `--jobs`), caché en memoria segura (`cache.py`), contrato JSON `lol-knowledge-contract/1` (`contract`) y servidor MCP local sobre `stdio` (`mcp`).
+Estado actual: **Motor v1.5 (`1.5.0`, parche `16.23.1`)**. Existen la ingesta, el validador de integridad, **los 173 campeones del plantel con kit calculable** (`lol-knowledge/champions/<Id>/kit.json`, 100 % de `CH-01`, incluidos **22 campeones prioritarios** con banderas declarativas de impacto/crítico/canalización verificadas en cliente `16.23`), **134/173 pasivas automatizadas**, **135/173 campeones con habilidades defensivas, curaciones, purgas/inmunidades y esteroides activos (`309` efectos)**, **112/173 campeones con bloqueos por control de masas (`154` `cc_effects`)**, **218/218 objetos comprables de la Grieta** con revisión completa (`effect_review: complete`), **62/62 runas y 9/9 fragmentos**, **9/9 hechizos de invocador**, los **3 elixires de la Grieta** y la **mejora de obra maestra de Ornn** (`OrnnP.DataValues` `16.23`). El motor expone `stats`, `ability` (con reducciones planas/porcentuales del objetivo), `rotation` (con `--timeline`, `--window` y `--crit-mode explicit|expected`), `survive`, `duel` (simulador 1v1 acoplado determinista con CC, tenacidad, purgas, interrupción de canalizaciones y estasis de *Zhonya*/*GA*), `optimize` (con `crit_mode="expected"` por defecto, `--purchase-curve`, `--gold-checkpoints`, rotación automática, `--ornn-upgrade`, `--profile`, `--min-stat`/`--max-stat`, `--secondary-objective`/`--pareto-with-identity`, `--jobs` y, desde `1.5.0`, `--threshold`, `--optimize-curve`, `--min-cycles`, `--scenario`, `--miss-slots`/`--skillshot-reliability`), `doctor` (auditor de una build existente con *1-swap* exacto), caché en memoria segura (`cache.py`), contrato JSON `lol-knowledge-contract/1` (`contract`) y servidor MCP local sobre `stdio` (`mcp`).
+
+## Novedades de la v1.5 respecto a la v1.4
+
+La versión **v1.5 (`1.5.0`)** cierra la fase de inteligencia analítica del motor ([`odd/tasks/v1-5-analytical-intelligence.md`](odd/tasks/v1-5-analytical-intelligence.md)), manteniendo **aritmética exacta `Fraction`**, `crit_mode="expected"` por defecto en `optimize` y **cero dependencias externas en runtime**:
+
+- **Optimización por umbral (`INT-01`):** [`src/lol_knowledge/optimizer/thresholds.py`](src/lol_knowledge/optimizer/thresholds.py) implementa `oneshot`, `reset_kill`, `survive_burst` y `frontline_hold`. El umbral es un requisito, no un objetivo: una vez cruzado, los huecos restantes se ordenan por el objetivo secundario. El retraso por CC enemigo es exacto y respeta la tenacidad (`airborne`/`suppression` no se reducen). Se expone con `--threshold <arquetipo>` y `threshold` en el contrato/MCP.
+- **Curva de poder `1→2→3` y suavidad de *back* (`INT-02`):** [`optimizer/curve.py`](src/lol_knowledge/optimizer/curve.py) puntúa los prefijos ordenados con una media ponderada exacta (`--optimize-curve`, `--curve-weights`) y mide `max_recipe_gap`/`average_component_step` desde las recetas oficiales de `data/current/items.json`.
+- **Autonomía de maná (`INT-03`):** [`optimizer/resources.py`](src/lol_knowledge/optimizer/resources.py) calcula ciclos sostenidos y `combat_seconds_until_oom` exactos; `--min-cycles <N>` exige esa autonomía y **nunca penaliza** a campeones sin maná (los reporta con `applicable: false`).
+- **Escenarios y fiabilidad (`INT-04`):** [`optimizer/scenarios.py`](src/lol_knowledge/optimizer/scenarios.py) evalúa las ramas `ahead`/`even`/`behind` (delta de nivel y oro declarados) y compara la rotación ideal con el fallo explícito de `--miss-slots` a una `--skillshot-reliability` exacta.
+- **Doctor de builds (`INT-05`):** [`optimizer/doctor.py`](src/lol_knowledge/optimizer/doctor.py) audita una build existente: *overkill*/déficit exacto, cruce penetración porcentual vs plana, cuello de botella de maná/supervivencia y los 3 mejores cambios de **un solo objeto**, con `delta_score` exacto y los swaps pendientes separados de los verificados.
+- **Paridad IA (`Microtarea F`):** CLI (`doctor` y las nuevas banderas de `optimize`), contrato `lol-knowledge-contract/1` (operación `"doctor"` y los 7 parámetros nuevos de `"optimize"`) y MCP (`lol_doctor` + `lol_optimize` ampliado) exponen las mismas capacidades, con serialización exacta `Fraction` (`*_exact`).
+
 
 ## Novedades de la v1.4 respecto a la v1.3
 
@@ -97,7 +109,8 @@ El flujo de GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.ym
 | `python -m lol_knowledge rotation` | Disponible (secuencia de ataques, habilidades y hechizos con tiempo, ventanas `--window`, recursos, supervivencia y efectos de objeto) |
 | `python -m lol_knowledge survive` | Disponible (simulación defensiva inversa: daño recibido, escudos reactivos, reducción plana y tiempo hasta morir) |
 | `python -m lol_knowledge duel` | Disponible (simulador determinista de duelo 1v1 acoplado con CC, tenacidad, purgas, defensivos, hechizos y estasis) |
-| `python -m lol_knowledge optimize` | Disponible (optimizador determinista de builds legales con curva de compra `--purchase-curve`, `--gold-checkpoints`, rotación automática y `--ornn-upgrade`) |
+| `python -m lol_knowledge optimize` | Disponible (optimizador determinista de builds legales con curva de compra `--purchase-curve`, `--gold-checkpoints`, rotación automática, `--ornn-upgrade`, umbral `--threshold`, curva `--optimize-curve`, maná `--min-cycles`, escenarios `--scenario` y fiabilidad `--miss-slots`) |
+| `python -m lol_knowledge doctor` | Disponible (auditor de una build existente: *overkill*/déficit, penetración, maná/supervivencia y *1-swaps* exactos) |
 | `python -m lol_knowledge contract` | Disponible (contrato JSON único `lol-knowledge-contract/1` para capa de IA) |
 | `python -m lol_knowledge mcp` | Disponible (servidor MCP local JSON-RPC 2.0 sobre `stdio`) |
 
@@ -281,7 +294,15 @@ Códigos de salida: `0` cálculo hecho, `2` petición inválida, dato ausente o 
 
 ## Optimizador de builds (`optimize`)
 
-`optimize` busca builds legales deterministas (relevancia marginal + *beam search* + refinamiento *1-swap*) separando estrictamente `verified_builds` (`Oficial`/`Derivado`) de `pending_builds` (`Pendiente de verificación`). Admite 8 objetivos (`rotation_damage`, `dps`, `effective_health_physical`, `effective_health_magic`, `effective_health_mixed`, `time_to_die`, `healing` y `duel`), rotación automática si se omite `--steps` (`OPT-05`), curva de compra paso a paso (`--purchase-curve`), puntos de control de oro (`--gold-checkpoints`), elixires (`--elixir`) y selección automática del mejor objeto para la mejora de obra maestra de Ornn (`--ornn-upgrade`, `DEC-03`) ([`engine-v1.md`](odd/tasks/engine-v1.md)).
+`optimize` busca builds legales deterministas (relevancia marginal + *beam search* + refinamiento *1-swap*) separando estrictamente `verified_builds` (`Oficial`/`Derivado`) de `pending_builds` (`Pendiente de verificación`). Admite los objetivos medibles de `OBJECTIVES` (`rotation_damage`, `dps`, `effective_health_physical`, `effective_health_magic`, `effective_health_mixed`, `time_to_die`, `healing`, `duel`, `move_speed`, `ability_haste` y `shield_and_heal_output`), rotación automática si se omite `--steps` (`OPT-05`), curva de compra paso a paso (`--purchase-curve`), puntos de control de oro (`--gold-checkpoints`), elixires (`--elixir`) y selección automática del mejor objeto para la mejora de obra maestra de Ornn (`--ornn-upgrade`, `DEC-03`) ([`engine-v1.md`](odd/tasks/engine-v1.md)).
+
+Desde `1.5.0` añade los modos analíticos de `INT-01..05`:
+
+- `--threshold <oneshot|reset_kill|survive_burst|frontline_hold>` con `--threshold-target-hp`, `--threshold-margin`, `--threshold-max-duration`, `--threshold-min-hp`, `--threshold-min-survival`, `--threshold-secondary` y `--threshold-cc KIND:SECONDS`. El informe incluye `threshold_met` y el *overkill* o déficit exacto.
+- `--optimize-curve` (con `--curve-weights W1,W2,...`) ordena las builds devueltas por la curva de poder exacta y publica `curve_metrics` y `back_smoothness`.
+- `--min-cycles N` exige autonomía exacta de maná; los campeones sin maná se reportan con `mana_applicable: false` y no se penalizan.
+- `--scenario <ahead|even|behind>` (requiere `--budget`) publica `game_state` con las tres ramas y su diferencia de objetos.
+- `--miss-slots Q[,E]` y `--skillshot-reliability <probabilidad>` publican `reliability` con la caída porcentual exacta.
 
 ```powershell
 # Mejor build de 3 objetos para Ahri con curva de compra, checkpoints de oro y mejora de Ornn
@@ -290,11 +311,28 @@ Códigos de salida: `0` cálculo hecho, `2` petición inválida, dato ausente o 
   --learned Q=5 --learned W=3 --learned E=1 --learned R=2 `
   --target-armor 60 --target-mr 45 --target-max-health 1800 --target-kind champion `
   --ornn-upgrade --purchase-curve --gold-checkpoints 3500,7000
+
+# Patrón Darius: matar dentro de una ventana con CC enemigo y no comprar overkill
+.\.venv\Scripts\python.exe -m lol_knowledge optimize --champion Darius --level 16 `
+  --objective rotation_damage --slots 4 --timeline `
+  --learned Q=5 --learned W=5 --learned E=5 --learned R=3 `
+  --target-champion Ahri --target-level 14 `
+  --threshold reset_kill --threshold-target-hp 1800 --threshold-max-duration 8 `
+  --threshold-cc stun:1.5
+```
+
+## Doctor de builds (`doctor`)
+
+`doctor` audita una build que ya existe en vez de buscar otra: compara el daño de la rotación con la vida del objetivo o con el umbral declarado, decide si la penetración porcentual supera a la plana con las resistencias reales, invoca la autonomía de maná y la vida efectiva, y devuelve los **3 mejores cambios de un solo objeto** con `delta_score` exacto. Los swaps pendientes (`Pendiente de verificación`) nunca se ordenan por encima de los verificados y una build ilegal se reporta como tal, sin repararla.
+
+```powershell
+.\.venv\Scripts\python.exe -m lol_knowledge doctor --champion Jinx --level 16 `
+  --items 3031,3072,6670 --target-armor 100 --target-mr 100 --target-max-health 2500
 ```
 
 ## Contrato JSON y servidor MCP local (`contract` / `mcp`)
 
-Para conectar asistentes de IA sin cálculo mental, el proyecto expone un contrato JSON único versionado (`lol-knowledge-contract/1` vía `python -m lol_knowledge contract`) y un servidor **MCP local JSON-RPC 2.0 sobre `stdio`** sin dependencias externas (`python -m lol_knowledge mcp`) con 7 herramientas (`lol_lookup`, `lol_stats`, `lol_ability`, `lol_rotation`, `lol_survive`, `lol_duel`, `lol_optimize`), 2 prompts y 2 recursos ([`lol-knowledge/ai-layer.md`](lol-knowledge/ai-layer.md)).
+Para conectar asistentes de IA sin cálculo mental, el proyecto expone un contrato JSON único versionado (`lol-knowledge-contract/1` vía `python -m lol_knowledge contract`) y un servidor **MCP local JSON-RPC 2.0 sobre `stdio`** sin dependencias externas (`python -m lol_knowledge mcp`) con 8 herramientas (`lol_lookup`, `lol_stats`, `lol_ability`, `lol_rotation`, `lol_survive`, `lol_duel`, `lol_optimize`, `lol_doctor`), 2 prompts y 2 recursos ([`lol-knowledge/ai-layer.md`](lol-knowledge/ai-layer.md)).
 
 ```json
 {

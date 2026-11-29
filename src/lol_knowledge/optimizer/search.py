@@ -30,6 +30,7 @@ from ..rotation import (
     CRIT_MODES,
     DAMAGE_KINDS,
     CritBase,
+    RotationOutcome,
     Step,
     evaluate_rotation,
 )
@@ -72,6 +73,13 @@ from ..upgrades import (
     ornn_eligible_stats,
     ornn_upgrade_contributions,
 )
+from .curve import (
+    BackSmoothness,
+    PowerCurveScore,
+    curve_rank_key,
+    evaluate_back_smoothness,
+    evaluate_power_curve,
+)
 from .identity import VALID_PROFILES
 from .models import (
     DEFENSE_OBJECTIVES,
@@ -89,6 +97,7 @@ from .models import (
     SearchStats,
 )
 from .parallel import ParallelEvaluator, evaluate_many
+from .resources import ResourceAutonomy, check_min_cycles, evaluate_resource_autonomy
 
 # Minimum gold for a non-boots item to count as "completed" when it has no upgrades in catalog.
 COMPLETED_MIN_GOLD = 800
@@ -1548,6 +1557,300 @@ def _compute_purchase_curve(
     return tuple(steps_out)
 
 
+def _plain_evaluator(evaluator: Any) -> _BuildEvaluator:
+    """Underlying single-objective evaluator (``_MultiEvaluator`` wraps two)."""
+    inner = getattr(evaluator, "_primary_eval", evaluator)
+    if not isinstance(inner, _BuildEvaluator):
+        raise StatsError(f"this mode requires a _BuildEvaluator, got {type(evaluator)!r}")
+    return inner
+
+
+def _rotation_snapshot(
+    evaluator: _BuildEvaluator, items: tuple[str, ...]
+) -> tuple[StatSheet, RotationOutcome | None]:
+    """Exact stat sheet and rotation outcome of ``items`` under the scenario (INT-03)."""
+    candidates = [evaluator.pool[item_id] for item_id in sorted(items, key=int)]
+    sheet = evaluator._make_sheet(tuple(candidate.item for candidate in candidates))
+    if evaluator.kit is None or evaluator.target is None or not evaluator.steps:
+        return sheet, None
+    eval_steps = (
+        _steps_with_item_actives(evaluator.steps, sheet.items, timeline=evaluator.timeline)
+        if evaluator.constraints.use_item_actives
+        else evaluator.steps
+    )
+    try:
+        outcome = evaluate_rotation(
+            evaluator.kit,
+            sheet,
+            evaluator.ranks,
+            evaluator.target,
+            eval_steps,
+            evaluator.crit_base,
+            holder_range=evaluator.holder_range,
+            inputs=evaluator.inputs,
+            timeline=evaluator.timeline,
+            runes=evaluator.runes,
+            rune_data=evaluator.rune_data,
+            ap_weight=evaluator.ap_weight,
+            target_count=evaluator.target_count,
+            summoners=evaluator.summoners,
+            summoner_data=evaluator.summoner_data,
+            crit_mode=evaluator.constraints.crit_mode,
+        )
+    except RotationError, KitError, StatsError:
+        return sheet, None
+    return sheet, outcome
+
+
+def _build_autonomy(
+    evaluator: _BuildEvaluator, sheet: StatSheet, outcome: RotationOutcome | None
+) -> ResourceAutonomy | None:
+    """Repeated-rotation autonomy of one build, or ``None`` when it cannot be measured."""
+    if evaluator.kit is None:
+        return None
+    try:
+        return evaluate_resource_autonomy(
+            sheet, outcome, evaluator.champion, evaluator.kit, evaluator.ranks
+        )
+    except StatsError, RotationError, KitError:
+        return None
+
+
+def _mana_metrics(autonomy: ResourceAutonomy, met: bool) -> dict[str, Any]:
+    """JSON-safe mana metrics attached to a build by the ``--min-cycles`` filter."""
+    metrics: dict[str, Any] = {
+        "mana_applicable": autonomy.applicable,
+        "mana_sustainable": autonomy.sustainable,
+        "min_cycles_met": met,
+    }
+    for name, value in (
+        ("mana_cost_per_cycle", autonomy.cost_per_cycle),
+        ("mana_net_per_cycle", autonomy.net_mana_per_cycle),
+        ("mana_cycles_until_oom", autonomy.cycles_until_oom),
+        ("mana_combat_seconds_until_oom", autonomy.combat_seconds_until_oom),
+    ):
+        metrics[name] = None if value is None else float(value)
+        metrics[f"{name}_exact"] = None if value is None else str(value)
+    return metrics
+
+
+def _apply_min_cycles(
+    evaluator: Any, builds: Sequence[BuildResult], cfg: OptimizeConstraints
+) -> tuple[list[BuildResult], list[str]]:
+    """Keep only builds whose exact mana autonomy certifies ``cfg.min_cycles`` (INT-03).
+
+    A build whose autonomy cannot be certified fails closed instead of being
+    assumed sustainable, and a champion without mana is never penalized.
+    """
+    minimum = cfg.min_cycles
+    if minimum is None:
+        return list(builds), []
+    base = _plain_evaluator(evaluator)
+    kept: list[BuildResult] = []
+    uncertified = 0
+    excluded = 0
+    for build in builds:
+        sheet, outcome = _rotation_snapshot(base, build.items)
+        autonomy = _build_autonomy(base, sheet, outcome)
+        if autonomy is None:
+            uncertified += 1
+            continue
+        met = check_min_cycles(autonomy, minimum)
+        if not met:
+            excluded += 1
+            continue
+        kept.append(replace(build, metrics={**build.metrics, **_mana_metrics(autonomy, met)}))
+    notes = [
+        f"min_cycles={minimum} (INT-03): exact repeated-rotation mana autonomy evaluated on "
+        f"{len(builds)} builds; {excluded} dropped below the requirement and "
+        f"{uncertified} failed closed because the autonomy could not be certified; "
+        "champions without a mana pool are never penalized"
+    ]
+    if not kept:
+        notes.append(
+            "min_cycles removed every candidate build: no returned build certifies the "
+            "declared sustained-rotation requirement"
+        )
+    return kept, notes
+
+
+def _apply_curve(
+    evaluator: Any, builds: Sequence[BuildResult], cfg: OptimizeConstraints
+) -> tuple[list[BuildResult], dict[tuple[str, ...], PowerCurveScore]]:
+    """Reorder ``builds`` by the exact power-curve score (INT-02).
+
+    Builds whose ordered prefixes cannot all be scored keep their previous
+    position after the scored ones instead of being dropped.
+    """
+    weights = cfg.curve_weights or None
+    scored: list[tuple[PowerCurveScore, BuildResult]] = []
+    for build in builds:
+        curve = evaluate_power_curve(evaluator, build.items, weights=weights)
+        if curve is None:
+            continue
+        scored.append((curve, build))
+    scored.sort(key=lambda pair: curve_rank_key(pair[0]), reverse=True)
+    by_items = {curve.items: curve for curve, _ in scored}
+    unordered = [build for build in builds if tuple(build.items) not in by_items]
+    return [build for _, build in scored] + unordered, by_items
+
+
+def _back_smoothness(root: Path, build: BuildResult | None) -> BackSmoothness | None:
+    """Recipe-graph smoothness of the leading build, using the official catalog."""
+    if build is None:
+        return None
+    return evaluate_back_smoothness(build.items, root)
+
+
+def _threshold_outcome(
+    *,
+    root: Path,
+    champion: ChampionData,
+    level: int,
+    objective: str,
+    cfg: OptimizeConstraints,
+    evaluator: Any,
+    eligible: Sequence[CandidateItem],
+    verified_eligible: Sequence[CandidateItem],
+    elapsed_ms: float,
+    notes: list[str],
+) -> OptimizeOutcome:
+    """Run the satisficing threshold search and render it as an optimizer outcome (INT-01)."""
+    from .thresholds import search_threshold, to_build_result
+
+    spec = cfg.threshold_spec
+    assert spec is not None  # guarded by the caller
+    threshold_outcome = search_threshold(
+        evaluator,
+        spec,
+        beam_width=cfg.beam_width,
+        top=cfg.top,
+    )
+    builds = [to_build_result(evaluation) for evaluation in threshold_outcome.evaluations]
+    notes.extend(threshold_outcome.notes)
+    if cfg.min_cycles is not None:
+        builds, mana_notes = _apply_min_cycles(evaluator, builds, cfg)
+        notes.extend(mana_notes)
+    curve_scores: tuple[PowerCurveScore, ...] = ()
+    if cfg.optimize_curve:
+        builds, curve_by_items = _apply_curve(evaluator, builds, cfg)
+        notes.append(
+            "optimize_curve (INT-02): reported builds are ranked by the exact weighted "
+            "power-curve score of their ordered prefixes (canonical item order; use "
+            "--purchase-curve for the purchase sequence)"
+        )
+    else:
+        curve_by_items = {}
+    all_builds = tuple(builds[: cfg.top])
+    if cfg.optimize_curve:
+        curve_scores = tuple(
+            curve_by_items[build.items] for build in all_builds if build.items in curve_by_items
+        )
+    verified_builds = tuple(build for build in all_builds if build.verified)
+    pending_builds = tuple(build for build in all_builds if not build.verified)
+    return OptimizeOutcome(
+        objective=objective,
+        champion=champion.id,
+        level=level,
+        patch=champion.patch,
+        constraints=cfg,
+        verified_builds=verified_builds,
+        pending_builds=pending_builds,
+        all_builds=all_builds,
+        stats=SearchStats(
+            candidate_pool_size=len(eligible),
+            verified_pool_size=len(verified_eligible),
+            states_evaluated=threshold_outcome.states_evaluated,
+            pruned_illegal=0,
+            pruned_budget=0,
+            pruned_beam=0,
+            elapsed_ms=elapsed_ms,
+            strategy=f"threshold({spec.archetype},w={cfg.beam_width})",
+        ),
+        label=(
+            weakest(build.label for build in verified_builds) if verified_builds else Label.PENDING
+        ),
+        notes=tuple(notes),
+        curve_scores=curve_scores,
+        back_smoothness=_back_smoothness(root, all_builds[0] if all_builds else None),
+        threshold=threshold_outcome,
+    )
+
+
+def _scenario_outcome(
+    *,
+    root: Path,
+    champion: ChampionData,
+    level: int,
+    objective: str,
+    cfg: OptimizeConstraints,
+    eligible: Sequence[CandidateItem],
+    verified_eligible: Sequence[CandidateItem],
+    elapsed_ms: float,
+    notes: list[str],
+    search_kwargs: dict[str, Any],
+) -> OptimizeOutcome:
+    """Run the ahead/even/behind pivots and report the selected branch (INT-04)."""
+    from .scenarios import evaluate_game_state_branches
+
+    scenario = cfg.scenario
+    assert scenario is not None  # guarded by the caller
+    base_cfg = replace(cfg, scenario=None)
+    report = evaluate_game_state_branches(
+        root,
+        champion,
+        level,
+        objective,
+        constraints=base_cfg,
+        **search_kwargs,
+    )
+    branch = report.branch(scenario)
+    notes.extend(report.notes)
+    notes.extend(branch.notes)
+    notes.append(
+        f"scenario={scenario} (INT-04): each branch ran the same deterministic search with its "
+        "declared level and gold delta; min_cycles and optimize_curve, when requested, were "
+        "applied inside every branch"
+    )
+    selected = [build for build in (branch.best_build, branch.best_verified) if build is not None]
+    seen: set[tuple[str, ...]] = set()
+    builds: list[BuildResult] = []
+    for build in selected:
+        if build.items in seen:
+            continue
+        seen.add(build.items)
+        builds.append(build)
+    all_builds = tuple(builds[: cfg.top])
+    verified_builds = tuple(build for build in all_builds if build.verified)
+    pending_builds = tuple(build for build in all_builds if not build.verified)
+    return OptimizeOutcome(
+        objective=objective,
+        champion=champion.id,
+        level=level,
+        patch=champion.patch,
+        constraints=cfg,
+        verified_builds=verified_builds,
+        pending_builds=pending_builds,
+        all_builds=all_builds,
+        stats=SearchStats(
+            candidate_pool_size=len(eligible),
+            verified_pool_size=len(verified_eligible),
+            states_evaluated=sum(item.states_evaluated for item in report.branches),
+            pruned_illegal=0,
+            pruned_budget=0,
+            pruned_beam=0,
+            elapsed_ms=elapsed_ms,
+            strategy=f"scenario({scenario})",
+        ),
+        label=(
+            weakest(build.label for build in verified_builds) if verified_builds else Label.PENDING
+        ),
+        notes=tuple(notes),
+        back_smoothness=_back_smoothness(root, all_builds[0] if all_builds else None),
+        game_state=report,
+    )
+
+
 def optimize_build(
     root: Path,
     champion: ChampionData,
@@ -1616,6 +1919,11 @@ def optimize_build(
         raise StatsError(
             f"unknown crit_mode {cfg.crit_mode!r}; expected one of {sorted(CRIT_MODES)}"
         )
+    if cfg.miss_slots and objective not in ROTATION_OBJECTIVES:
+        raise StatsError(
+            f"miss_slots requires a rotation objective; got {objective!r}, expected one of "
+            f"{sorted(ROTATION_OBJECTIVES)}"
+        )
     elixir_gold = elixir_contributions(cfg.elixir, level=level).extra_gold
     if cfg.budget is not None and elixir_gold > cfg.budget:
         raise StatsError(f"elixir costs {elixir_gold} gold, exceeding budget {cfg.budget}")
@@ -1651,6 +1959,52 @@ def optimize_build(
         rune_data = load_runes(root)
     if summoner_data is None and (summoners or any(s.summoner_id is not None for s in steps)):
         summoner_data = load_summoner_spells(root)
+
+    if cfg.scenario is not None:
+        if cfg.budget is None:
+            raise StatsError(
+                "scenario optimization requires an explicit budget: a gold delta has no "
+                "reference without it"
+            )
+        return _scenario_outcome(
+            root=root,
+            champion=champion,
+            level=level,
+            objective=objective,
+            cfg=cfg,
+            eligible=eligible,
+            verified_eligible=verified_eligible,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            notes=[],
+            search_kwargs=dict(
+                issues=issues,
+                derived=derived,
+                assumptions=assumptions,
+                inputs=inputs,
+                kit=kit,
+                ranks=ranks,
+                target=target,
+                steps=steps,
+                crit_base=crit_base,
+                holder_range=holder_range,
+                timeline=timeline,
+                target_count=target_count,
+                incoming_hits=incoming_hits,
+                incoming_hits_for_sheet=incoming_hits_for_sheet,
+                runes=runes,
+                shards=shards,
+                rune_data=rune_data,
+                summoners=summoners,
+                summoner_data=summoner_data,
+                defender_casts=defender_casts,
+                duel_enemy=duel_enemy,
+                duel_mode=duel_mode,
+                duel_tie_break=duel_tie_break,
+                duel_max_duration=duel_max_duration,
+                duel_priority_slots=duel_priority_slots,
+                crit_mode=crit_mode,
+            ),
+        )
 
     secondary_obj = search_cfg.secondary_objective
     if secondary_obj is None and search_cfg.pareto_with_identity:
@@ -1735,10 +2089,41 @@ def optimize_build(
         evaluator = _BuildEvaluator(objective=objective, **_eval_kwargs)
     cfg = search_cfg
 
+    if cfg.threshold_spec is not None:
+        spec = cfg.threshold_spec
+        if spec.archetype in {"oneshot", "reset_kill"} and (
+            kit is None or target is None or not steps
+        ):
+            raise StatsError(
+                f"threshold archetype {spec.archetype!r} requires a champion kit, a declared "
+                "target and a rotation; use a rotation objective (rotation_damage, dps, healing) "
+                "so the lethal requirement can be measured exactly"
+            )
+        return _threshold_outcome(
+            root=root,
+            champion=champion,
+            level=level,
+            objective=objective,
+            cfg=cfg,
+            evaluator=evaluator,
+            eligible=eligible,
+            verified_eligible=verified_eligible,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            notes=[
+                f"threshold search (INT-01): archetype {cfg.threshold_spec.archetype!r} is a "
+                "requirement, not a maximization target; the secondary objective ranks the "
+                "builds that meet it",
+            ],
+        )
+
     total_pruned_illegal = 0
     total_pruned_budget = 0
     total_pruned_beam = 0
     collected: dict[tuple[str, ...], BuildResult] = {}
+    feature_notes: list[str] = []
+    curve_scores: tuple[PowerCurveScore, ...] = ()
+    back_smoothness: BackSmoothness | None = None
+    reliability: Any | None = None
     parallel_ctx = {
         "objective": objective,
         "slots": cfg.slots,
@@ -1872,9 +2257,27 @@ def optimize_build(
         stat_limits = bool(search_cfg.min_stats or search_cfg.max_stats)
         if stat_limits:
             ranked_all = [b for b in ranked_all if len(b.items) == search_cfg.slots]
+        if cfg.min_cycles is not None:
+            ranked_all, mana_notes = _apply_min_cycles(evaluator, ranked_all, cfg)
+            feature_notes.extend(mana_notes)
+        curve_by_items: dict[tuple[str, ...], PowerCurveScore] = {}
+        if cfg.optimize_curve:
+            window = ranked_all[: max(cfg.top, cfg.beam_width)]
+            reordered, curve_by_items = _apply_curve(evaluator, window, cfg)
+            ranked_all = reordered + ranked_all[len(window) :]
+            feature_notes.append(
+                "optimize_curve (INT-02): the reported builds are ranked by the exact weighted "
+                "power-curve score of their ordered prefixes (canonical item order; use "
+                "--purchase-curve for the purchase sequence) instead of the objective alone"
+            )
         verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
         pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
         all_builds = tuple(ranked_all[: cfg.top])
+        if cfg.optimize_curve:
+            curve_scores = tuple(
+                curve_by_items[build.items] for build in all_builds if build.items in curve_by_items
+            )
+            back_smoothness = _back_smoothness(root, all_builds[0] if all_builds else None)
 
         pareto_builds: tuple[BuildResult, ...] = ()
         verified_pareto: tuple[BuildResult, ...] = ()
@@ -1899,6 +2302,31 @@ def optimize_build(
                 raise StatsError(
                     f"internal optimizer legality error for {build.items}: "
                     + "; ".join(v.message for v in rep.violations)
+                )
+
+        if cfg.miss_slots:
+            from .scenarios import evaluate_reliability
+
+            candidates = tuple(
+                dict.fromkeys(tuple(build.items) for build in (*verified_builds, *pending_builds))
+            )
+            if candidates:
+                hit_probability = (
+                    cfg.skillshot_reliability
+                    if cfg.skillshot_reliability is not None
+                    else Fraction(0)
+                )
+                reliability = evaluate_reliability(
+                    _plain_evaluator(evaluator),
+                    candidates,
+                    miss_slots=cfg.miss_slots,
+                    hit_probability=hit_probability,
+                )
+                feature_notes.append(
+                    f"reliability (INT-04): declared miss slots "
+                    f"{list(reliability.miss_slots)} with exact hit probability "
+                    f"{reliability.hit_probability}; the relative drop of every reported build "
+                    "is listed in the reliability section"
                 )
 
         # OPT-04: step-by-step purchase curve for the top build
@@ -1996,6 +2424,7 @@ def optimize_build(
             "no verified (Oficial/Derivado) builds found under the given scenario and constraints; "
             "all returned builds depend on Pendiente de verificación inputs"
         )
+    notes.extend(feature_notes)
 
     outcome_label = weakest(b.label for b in verified_builds) if verified_builds else Label.PENDING
     return OptimizeOutcome(
@@ -2025,4 +2454,7 @@ def optimize_build(
         pareto_builds=pareto_builds,
         verified_pareto=verified_pareto,
         pending_pareto=pending_pareto,
+        curve_scores=curve_scores,
+        back_smoothness=back_smoothness,
+        reliability=reliability,
     )

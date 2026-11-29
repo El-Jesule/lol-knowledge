@@ -9,6 +9,7 @@ explicit ``inputs``, ``assumptions`` and ``not_modelled`` items.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,18 @@ from .duel_report import to_dict as duel_to_dict
 from .errors import DamageInputError, KitError, RotationError, StatsError
 from .kit import load_kit, passive_contributions
 from .loadout import LoadoutError, assemble_stat_sheet, resolve_crit_base
-from .optimizer import OBJECTIVES, VALID_PROFILES, OptimizeConstraints, optimize_build
+from .optimizer import (
+    OBJECTIVES,
+    SCENARIOS,
+    THRESHOLD_ARCHETYPES,
+    VALID_PROFILES,
+    EnemyCcLoad,
+    OptimizeConstraints,
+    ThresholdSpec,
+    diagnose_build,
+    optimize_build,
+)
+from .optimizer import diagnosis_to_dict as doctor_to_dict
 from .optimizer import to_dict as optimize_to_dict
 from .rotation import CritBase, evaluate_rotation, parse_steps
 from .rotation_report import to_dict as rotation_to_dict
@@ -49,7 +61,9 @@ from .stats.data import _manifest
 from .summoners import load_summoner_spells
 
 CONTRACT_SCHEMA = "lol-knowledge-contract/1"
-OPERATIONS = frozenset({"lookup", "stats", "ability", "rotation", "survive", "duel", "optimize"})
+OPERATIONS = frozenset(
+    {"lookup", "stats", "ability", "rotation", "survive", "duel", "optimize", "doctor"}
+)
 
 EXPLANATION_CONTRACT: dict[str, bool] = {
     "must_cite_labels": True,
@@ -1072,6 +1086,163 @@ def _handle_duel(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     }
 
 
+def _parse_cc_loads(raw: Any) -> tuple[EnemyCcLoad, ...]:
+    """Declared enemy control loads of a threshold requirement (INT-01)."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise ContractInputError("invalid_input", "parameter 'threshold.cc' must be a list")
+    loads: list[EnemyCcLoad] = []
+    for entry in raw:
+        if not isinstance(entry, Mapping):
+            raise ContractInputError(
+                "invalid_input", "each 'threshold.cc' entry must be a JSON object"
+            )
+        kind = _require_str(entry, "kind")
+        seconds = _optional_fraction(entry, "seconds")
+        if seconds is None:
+            raise ContractInputError(
+                "missing_input",
+                "each 'threshold.cc' entry requires 'seconds'",
+                missing_fields=("threshold.cc.seconds",),
+            )
+        source = entry.get("source", "enemy crowd control")
+        if not isinstance(source, str) or not source.strip():
+            raise ContractInputError(
+                "invalid_input", "parameter 'threshold.cc.source' must be a non-empty string"
+            )
+        try:
+            loads.append(EnemyCcLoad(kind=kind, seconds=seconds, source=source.strip()))
+        except ValueError as exc:
+            raise ContractInputError("invalid_input", f"threshold.cc: {exc}") from exc
+    return tuple(loads)
+
+
+def _build_threshold_spec(raw: Any, target) -> ThresholdSpec | None:
+    """Declared satisficing requirement, or ``None`` when no threshold was requested."""
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise ContractInputError("invalid_input", "parameter 'threshold' must be a JSON object")
+    archetype = _require_str(raw, "archetype")
+    if archetype not in THRESHOLD_ARCHETYPES:
+        raise ContractInputError(
+            "invalid_input",
+            f"threshold.archetype must be one of {sorted(THRESHOLD_ARCHETYPES)}, got {archetype!r}",
+        )
+    target_hp = _optional_fraction(raw, "target_hp")
+    if target_hp is None and target is not None:
+        target_hp = target.stats.get("max_health")
+    margin = _optional_fraction(raw, "margin")
+    secondary = raw.get("secondary_objective")
+    if secondary is not None and (not isinstance(secondary, str) or secondary not in OBJECTIVES):
+        raise ContractInputError(
+            "invalid_input",
+            f"threshold.secondary_objective must be one of {sorted(OBJECTIVES)}, got {secondary!r}",
+        )
+    incoming = raw.get("incoming")
+    hits = ()
+    if incoming is not None:
+        if not isinstance(incoming, str) or not incoming.strip():
+            raise ContractInputError(
+                "invalid_input", "parameter 'threshold.incoming' must be a non-empty string"
+            )
+        try:
+            hits = tuple(parse_incoming(incoming))
+        except RotationError as exc:
+            raise ContractInputError("invalid_input", f"threshold.incoming: {exc}") from exc
+    try:
+        return ThresholdSpec(
+            archetype=archetype,
+            target_hp=target_hp,
+            margin=Fraction(0) if margin is None else margin,
+            max_duration=_optional_fraction(raw, "max_duration"),
+            enemy_cc=_parse_cc_loads(raw.get("cc")),
+            incoming_hits=hits,
+            min_hp_margin=_optional_fraction(raw, "min_hp_margin"),
+            min_survival_seconds=_optional_fraction(raw, "min_survival_seconds"),
+            secondary_objective=None if secondary is None else str(secondary),
+        )
+    except ValueError as exc:
+        raise ContractInputError("invalid_input", f"threshold: {exc}") from exc
+
+
+def _handle_doctor(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
+    """Audit one declared build with the deterministic build doctor (INT-05)."""
+    champ = load_champion(root, _require_str(params, "champion"))
+    level = _require_int(params, "level", minimum=1)
+    items = _str_list(params, "items")
+    objective = str(params.get("objective", "rotation_damage"))
+    if objective not in OBJECTIVES:
+        raise ContractInputError(
+            "invalid_input", f"objective must be one of {sorted(OBJECTIVES)}, got {objective!r}"
+        )
+    issues = load_issues(root)
+    derived = load_records(root)
+    assumptions_map = _parse_assumptions_dict(params)
+    inputs = _parse_inputs_dict(params)
+    allow_illegal = bool(params.get("allow_illegal_build", False))
+    jobs: int | str = "auto" if params.get("jobs") is None else params["jobs"]
+    try:
+        constraints = OptimizeConstraints(
+            budget=_optional_int(params, "budget"),
+            slots=_optional_int(params, "slots", len(items) or 6) or 6,
+            required_items=tuple(_str_list(params, "required_items")),
+            forbidden_items=tuple(_str_list(params, "forbidden_items")),
+            require_boots=bool(params.get("require_boots", False)),
+            tier=str(params.get("tier", "completed")),
+            only_verified=bool(params.get("only_verified", False)),
+            jobs=jobs,
+        )
+    except ValueError as exc:
+        raise ContractInputError("invalid_input", f"constraints: {exc}") from exc
+    target = None
+    if params.get("target") is not None:
+        target = _resolve_target(
+            params,
+            root,
+            issues,
+            derived,
+            inputs=inputs,
+            allow_illegal=allow_illegal,
+        )
+    threshold_spec = _build_threshold_spec(params.get("threshold"), target)
+    if threshold_spec is not None:
+        constraints = replace(constraints, threshold_spec=threshold_spec)
+    steps = ()
+    steps_raw = params.get("steps")
+    if isinstance(steps_raw, str) and steps_raw.strip():
+        steps = parse_steps(steps_raw)
+    holder_range, inferred_assumptions = _infer_holder_range(champ, params.get("attacker_range"))
+    diagnosis = diagnose_build(
+        root,
+        champ.id,
+        level,
+        items,
+        objective,
+        target=target,
+        threshold=threshold_spec,
+        constraints=constraints,
+        assumptions=assumptions_map,
+        inputs=inputs,
+        issues=issues,
+        derived=derived,
+        ranks=_parse_ranks_dict(params) or None,
+        steps=steps,
+        crit_base=_crit_base(champ.id, champ.patch, derived),
+        holder_range=holder_range,
+        timeline=bool(params.get("timeline", True)),
+    )
+    return {
+        "patch": champ.patch,
+        "result_label": "Calculado",
+        "weakest_input_label": diagnosis.label.value,
+        "assumptions": [*inferred_assumptions, *(f"{k}={v}" for k, v in assumptions_map.items())],
+        "not_modelled": list(diagnosis.notes),
+        "result": doctor_to_dict(diagnosis),
+    }
+
+
 def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     champ = load_champion(root, _require_str(params, "champion"))
     level = _require_int(params, "level", minimum=1)
@@ -1106,31 +1277,46 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
             "invalid_input",
             f"parameter 'jobs' must be 'auto' or an integer >= 1, got {jobs!r}",
         )
-    constraints = OptimizeConstraints(
-        budget=_optional_int(params, "budget"),
-        slots=_optional_int(params, "slots", 6) or 6,
-        required_items=tuple(_str_list(params, "required_items")),
-        forbidden_items=tuple(_str_list(params, "forbidden_items")),
-        require_boots=bool(params.get("require_boots", False)),
-        tier=str(params.get("tier", "completed")),
-        only_verified=bool(params.get("only_verified", False)),
-        top=_optional_int(params, "top", 5) or 5,
-        beam_width=_optional_int(params, "beam_width", 12) or 12,
-        pool_limit=_optional_int(params, "pool_limit", 16) or 16,
-        damage_mix_physical=damage_mix,
-        use_item_actives=bool(params.get("use_item_actives", False)),
-        elixir=params.get("elixir") if isinstance(params.get("elixir"), str) else None,
-        ornn_upgrade=bool(params.get("ornn_upgrade", False)),
-        purchase_curve=bool(params.get("purchase_curve", False)),
-        gold_checkpoints=tuple(_int_list(params, "gold_checkpoints")),
-        crit_mode=str(params.get("crit_mode", "expected")),
-        profile=profile,
-        min_stats=_parse_inputs_dict(params, "min_stats"),
-        max_stats=_parse_inputs_dict(params, "max_stats"),
-        secondary_objective=None if secondary_objective is None else str(secondary_objective),
-        pareto_with_identity=bool(params.get("pareto_with_identity", False)),
-        jobs=jobs,
-    )
+    scenario = params.get("scenario")
+    if scenario is not None and scenario not in SCENARIOS:
+        raise ContractInputError(
+            "invalid_input",
+            f"parameter 'scenario' must be one of {sorted(SCENARIOS)}, got {scenario!r}",
+        )
+    try:
+        constraints = OptimizeConstraints(
+            budget=_optional_int(params, "budget"),
+            slots=_optional_int(params, "slots", 6) or 6,
+            required_items=tuple(_str_list(params, "required_items")),
+            forbidden_items=tuple(_str_list(params, "forbidden_items")),
+            require_boots=bool(params.get("require_boots", False)),
+            tier=str(params.get("tier", "completed")),
+            only_verified=bool(params.get("only_verified", False)),
+            top=_optional_int(params, "top", 5) or 5,
+            beam_width=_optional_int(params, "beam_width", 12) or 12,
+            pool_limit=_optional_int(params, "pool_limit", 16) or 16,
+            damage_mix_physical=damage_mix,
+            use_item_actives=bool(params.get("use_item_actives", False)),
+            elixir=params.get("elixir") if isinstance(params.get("elixir"), str) else None,
+            ornn_upgrade=bool(params.get("ornn_upgrade", False)),
+            purchase_curve=bool(params.get("purchase_curve", False)),
+            gold_checkpoints=tuple(_int_list(params, "gold_checkpoints")),
+            crit_mode=str(params.get("crit_mode", "expected")),
+            profile=profile,
+            min_stats=_parse_inputs_dict(params, "min_stats"),
+            max_stats=_parse_inputs_dict(params, "max_stats"),
+            secondary_objective=None if secondary_objective is None else str(secondary_objective),
+            pareto_with_identity=bool(params.get("pareto_with_identity", False)),
+            jobs=jobs,
+            optimize_curve=bool(params.get("optimize_curve", False)),
+            curve_weights=tuple(_fraction_list(params, "curve_weights")),
+            min_cycles=_optional_fraction(params, "min_cycles"),
+            scenario=None if scenario is None else str(scenario),
+            miss_slots=tuple(_str_list(params, "miss_slots")),
+            skillshot_reliability=_optional_fraction(params, "skillshot_reliability"),
+        )
+    except ValueError as exc:
+        raise ContractInputError("invalid_input", f"constraints: {exc}") from exc
     runes = _int_list(params, "runes")
     shards = _int_list(params, "shards")
     summoners = _str_list(params, "summoners")
@@ -1157,6 +1343,10 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         )
         if rune_data is None and target.runes:
             rune_data = load_runes(root)
+
+    threshold_spec = _build_threshold_spec(params.get("threshold"), target)
+    if threshold_spec is not None:
+        constraints = replace(constraints, threshold_spec=threshold_spec)
 
     incoming_hits = ()
     incoming_hits_for_sheet = None
@@ -1314,6 +1504,7 @@ def execute_request(request: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "survive": _handle_survive,
         "duel": _handle_duel,
         "optimize": _handle_optimize,
+        "doctor": _handle_doctor,
     }
     try:
         data = handlers[operation](params, root)

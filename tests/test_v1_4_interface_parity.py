@@ -58,8 +58,9 @@ def _tool(name: str) -> dict:
 
 
 # --- version -----------------------------------------------------------------
-def test_version_is_1_4_0() -> None:
-    assert __version__ == "1.4.0"
+def test_version_is_1_5_0() -> None:
+    """The installed build tracks the current phase release."""
+    assert __version__ == "1.5.0"
 
 
 # --- CLI ---------------------------------------------------------------------

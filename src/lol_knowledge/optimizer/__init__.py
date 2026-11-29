@@ -1,4 +1,4 @@
-"""Build optimizer: deterministic pruned search over legal builds (OPT-01..OPT-03)."""
+"""Build optimizer: deterministic pruned search over legal builds (OPT-01..OPT-03, INT-01..05)."""
 
 from .curve import (
     DEFAULT_CURVE_WEIGHTS,
@@ -12,6 +12,16 @@ from .curve import (
     evaluate_power_curve,
     rank_by_curve,
 )
+from .doctor import (
+    DEFAULT_RANKS,
+    TOP_SWAPS,
+    BuildDiagnosis,
+    OverkillDiagnosis,
+    PenetrationDiagnosis,
+    ResourceDiagnosis,
+    SwapRecommendation,
+    diagnose_build,
+)
 from .identity import (
     VALID_PROFILES,
     CombatProfile,
@@ -20,6 +30,7 @@ from .identity import (
 )
 from .models import (
     OBJECTIVES,
+    SCENARIOS,
     BuildResult,
     CandidateItem,
     GoldCheckpointResult,
@@ -28,14 +39,31 @@ from .models import (
     PurchaseStep,
     SearchStats,
 )
-from .report import format_text, to_dict
+from .report import diagnosis_to_dict, format_diagnosis, format_text, to_dict
 from .resources import (
     ResourceAutonomy,
     check_min_cycles,
     evaluate_resource_autonomy,
 )
+from .scenarios import (
+    BRANCH_NAMES,
+    DEFAULT_AHEAD_GOLD_DELTA,
+    DEFAULT_AHEAD_LEVEL_DELTA,
+    DEFAULT_BEHIND_GOLD_DELTA,
+    DEFAULT_BEHIND_LEVEL_DELTA,
+    EVEN_BRANCH,
+    BranchOutcome,
+    GameStateReport,
+    ReliabilityReport,
+    ReliabilityScenario,
+    evaluate_game_state_branches,
+    evaluate_reliability,
+)
 from .search import default_champion_rotation, load_candidate_pool, optimize_build
 from .thresholds import (
+    DEFAULT_SECONDARY_OBJECTIVE,
+    EXACT_SECONDARY_OBJECTIVES,
+    THRESHOLD_ARCHETYPES,
     EnemyCcLoad,
     ThresholdEvaluation,
     ThresholdOutcome,
@@ -49,24 +77,45 @@ from .thresholds import (
 )
 
 __all__ = [
+    "BRANCH_NAMES",
+    "DEFAULT_AHEAD_GOLD_DELTA",
+    "DEFAULT_AHEAD_LEVEL_DELTA",
+    "DEFAULT_BEHIND_GOLD_DELTA",
+    "DEFAULT_BEHIND_LEVEL_DELTA",
     "DEFAULT_CURVE_WEIGHTS",
+    "DEFAULT_RANKS",
+    "DEFAULT_SECONDARY_OBJECTIVE",
+    "EVEN_BRANCH",
+    "EXACT_SECONDARY_OBJECTIVES",
     "OBJECTIVES",
+    "SCENARIOS",
+    "THRESHOLD_ARCHETYPES",
+    "TOP_SWAPS",
     "BackSmoothness",
+    "BranchOutcome",
+    "BuildDiagnosis",
     "BuildResult",
     "CandidateItem",
     "CombatProfile",
     "EnemyCcLoad",
+    "GameStateReport",
     "GoldCheckpointResult",
     "InferredProfile",
     "ItemRecipeBreakdown",
     "OptimizeConstraints",
     "OptimizeOutcome",
+    "OverkillDiagnosis",
+    "PenetrationDiagnosis",
     "PowerCurveScore",
     "PowerCurveStep",
     "PurchaseStep",
     "RecipeComponent",
+    "ReliabilityReport",
+    "ReliabilityScenario",
     "ResourceAutonomy",
+    "ResourceDiagnosis",
     "SearchStats",
+    "SwapRecommendation",
     "ThresholdEvaluation",
     "ThresholdOutcome",
     "ThresholdSpec",
@@ -74,11 +123,16 @@ __all__ = [
     "check_min_cycles",
     "curve_rank_key",
     "default_champion_rotation",
+    "diagnose_build",
+    "diagnosis_to_dict",
     "effective_cc_seconds",
     "evaluate_back_smoothness",
+    "evaluate_game_state_branches",
     "evaluate_power_curve",
+    "evaluate_reliability",
     "evaluate_resource_autonomy",
     "evaluate_threshold",
+    "format_diagnosis",
     "format_text",
     "infer_combat_profile",
     "load_candidate_pool",

@@ -1,7 +1,7 @@
 # Fase `v1.5` — Inteligencia Analítica del Motor (`INT-01..05`: Umbrales, Curva de Poder, Recursos y Doctor de Builds)
 
 - **Versión objetivo:** `1.5.0`
-- **Estado:** Planificada — pendiente de implementación
+- **Estado:** Completada el 2026-11-29 en `feat/v1-5-analytical-intelligence` (integración pendiente de revisión; sin `push`)
 - **Prerrequisitos:** `v1.4.0` completada e integrada en `dev` (`identity.py`, `pareto.py`, `min_stats`/`max_stats` y `parallel.py` operativos)
 - **Rama sugerida:** `feat/v1-5-analytical-intelligence`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`DEC-08`, `INT-01..05`)
@@ -84,8 +84,33 @@ Tras `v1.4.0`, el optimizador deduce automáticamente el perfil del campeón y d
 .\.venv\Scripts\python.exe research\tools\benchmark_engine.py
 ```
 
-- [ ] **Test de aceptación «Patrón Darius / Umbral de Reset» (`INT-01`):** con `threshold="reset_kill"` frente a un objetivo prioritario y carga de CC reducible enemiga, el motor selecciona el mínimo de objetos ofensivos/cierre de brecha necesario para cruzar el umbral letal y rellena los huecos restantes con objetos defensivos/tenacidad, reportando el *overkill* evitado.
-- [ ] **Test de aceptación «Umbral Carry / Sobrevivir al Burst» (`INT-01`):** con `threshold="survive_burst"`, añade la mínima pieza defensiva que garantiza `remaining_hp >= margen` y maximiza DPS en el resto de huecos.
-- [ ] **Tests de `curve.py` y `resources.py` (`INT-02..03`):** verifican ordenación exacta `Fraction` de `PowerCurveScore`, cálculo de `max_recipe_gap` desde recetas reales de `data/current/`, y que `--min-cycles` fuerza inversión de maná en magos de alto coste mientras deja intactos a campeones sin maná.
-- [ ] **Tests de `scenarios.py` y `doctor.py` (`INT-04..05`):** verifican pivotes `ahead`/`even`/`behind`, sensibilidad a fallo de habilidad, y que `doctor` detecta una build subóptima y propone un *1-swap* estrictamente superior con delta exacto `Fraction`.
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`).
+- [x] **Test de aceptación «Patrón Darius / Umbral de Reset» (`INT-01`):** medido con `--threshold reset_kill --threshold-target-hp 1800 --threshold-max-duration 8 --threshold-cc stun:1.5` contra Ahri nv. 14: `threshold_met: true`, `overkill_damage` exacto `8240225/343556` (≈ `23,99`) y `effective_cc_delay_seconds` exacto `3/2`; la mejor build de 4 huecos (`2504`, `3031`, `3083`, `6665`) mezcla 2 objetos ofensivos con 2 defensivos en lugar de comprar daño puro.
+- [x] **Test de aceptación «Umbral Carry / Sobrevivir al Burst» (`INT-01`):** medido con Ashe nv. 16 y `--threshold survive_burst --threshold-min-hp 300 --incoming "attack:700, magic:600"`: `threshold_met: true` con `hp_margin` exacto `92291176563067/91776766920` (≈ `1005,61`) y la build `2512`, `3031`, `3095` (una pieza defensiva mínima y el resto a DPS).
+- [x] **Tests de `curve.py` y `resources.py` (`INT-02..03`):** `tests/test_optimizer_curve.py` y `tests/test_optimizer_resources.py` cubren la ordenación exacta `Fraction` de `PowerCurveScore`, `max_recipe_gap` desde recetas reales de `data/current/`, y que `--min-cycles` exige maná en magos mientras reporta `applicable: false` sin penalizar a campeones sin maná. Verificado además por CLI: Garen (`move_speed`, `--min-cycles 5`) conserva sus builds con `mana_applicable: false` y Ahri (`rotation_damage`, `--min-cycles 1`) reporta `mana_cycles_until_oom` exacto.
+- [x] **Tests de `scenarios.py` y `doctor.py` (`INT-04..05`):** `tests/test_optimizer_scenarios.py` y `tests/test_optimizer_doctor.py` cubren los pivotes `ahead`/`even`/`behind`, la sensibilidad a fallo de habilidad y el *1-swap* estrictamente superior. Medido por CLI: `doctor --champion Jinx --level 16 --items 3031,3072,6670` propone 3 swaps con `delta_score` exacto (el primero `88031375773/184960000`, ≈ `476,00`) sobre una puntuación de `1115518243/640000`.
+- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`). **Pendiente por instrucción explícita:** esta sesión cierra en la rama de tarea para revisión; no se hizo `merge` ni `push`.
+
+---
+
+## 5. Resultados medidos (2026-11-29, rama `feat/v1-5-analytical-intelligence`)
+
+Todos los números salen de ejecuciones reales con el intérprete del `.venv`; ninguna cifra está estimada.
+
+| Medición | Comando (resumen) | Resultado exacto |
+|---|---|---|
+| Umbral `reset_kill` (Darius) | `optimize --champion Darius --level 16 --objective rotation_damage --slots 4 --timeline --learned Q=5 W=5 E=5 R=3 --target-champion Ahri --target-level 14 --threshold reset_kill --threshold-target-hp 1800 --threshold-max-duration 8 --threshold-cc stun:1.5` | `threshold_met: true`; `overkill_damage_exact = 8240225/343556`; `effective_cc_delay_seconds_exact = 3/2`; `states_evaluated = 3707`, `elapsed_ms = 47,91` |
+| Umbral `survive_burst` (Ashe) | `optimize --champion Ashe --level 16 --objective dps --slots 3 --timeline --learned … --threshold survive_burst --threshold-min-hp 300 --incoming "attack:700, magic:600"` | `threshold_met: true`; `hp_margin_exact = 92291176563067/91776766920` (≈ `1005,61`); `states_evaluated = 2056`; CLI `13,6 s` |
+| Curva de poder | `optimize --champion Zeri --level 16 --objective move_speed --slots 3 --optimize-curve --curve-weights 2,1,1` | ordena por `curve_score` exacto (`20077/50` antes que `9999/25`); `back_smoothness.max_recipe_gap = 1200 g`; CLI `1,05 s` |
+| Autonomía de maná | `optimize --champion Ahri … --min-cycles 1` y `--champion Garen --objective move_speed --min-cycles 5` | Ahri: `mana_applicable: true`, `mana_cycles_until_oom_exact = 2`; Garen: `mana_applicable: false`, `min_cycles_met: true` (sin penalización) |
+| Escenarios | `optimize --champion Zeri --level 16 --objective move_speed --slots 3 --budget 9000 --scenario even` | 3 ramas (`ahead`/`even`/`behind`), `best_tilt = ahead`, `states_evaluated = 824`; CLI `1,50 s` |
+| Fiabilidad | `optimize --champion Ahri … --miss-slots Q --skillshot-reliability 3/4` | `hit_probability_exact = 3/4`; `drop_ratio_exact = 43200/1137527` en la mejor build |
+| Doctor | `doctor --champion Jinx --level 16 --items 3031,3072,6670 --target-armor 100 --target-mr 100 --target-max-health 2500` | `score_exact = 1115518243/640000`; 3 swaps; primer `delta_score_exact = 88031375773/184960000`; `cycles_until_oom_exact = 3`; CLI `2,15 s` |
+
+### Brechas y limitaciones declaradas
+
+- **Integración y promoción:** no ejecutadas en esta sesión (instrucción explícita); quedan para el revisor.
+- **`--min-cycles` con objetivo no rotacional en campeones con maná:** si la rotación evaluada no lanza habilidades, la autonomía no es certificable y el filtro falla en cerrado (todas las builds se descartan, con nota explícita). Es el comportamiento honesto, pero conviene declarar `--learned`/una rotación para que la autonomía sea medible.
+- **`--threshold oneshot|reset_kill`:** exige un objetivo de rotación, un objetivo (`target`) declarado y una rotación; el motor lo rechaza con `StatsError` en vez de inventar el requisito.
+- **`--scenario`:** exige `--budget` explícito (un delta de oro sin referencia no es un escenario) y ejecuta tres búsquedas completas.
+- **`doctor`:** no aplica runas ni hechizos de invocador y rechaza `time_to_die`/`duel` (necesitan una secuencia entrante o un rival que el auditor no declara).
+- **Paralelismo:** los modos nuevos se midieron con `jobs=1`; `jobs>1` solo acelera la búsqueda y no cambia los post-filtros deterministas (curva, maná, fiabilidad), que se ejecutan en el proceso padre.

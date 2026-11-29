@@ -6,6 +6,7 @@ import argparse
 import json
 import logging
 import sys
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -41,10 +42,17 @@ from .loadout import assemble_stat_sheet, check_item_legality, resolve_crit_base
 from .mcp_server import MCPServer
 from .optimizer import (
     OBJECTIVES,
+    SCENARIOS,
+    THRESHOLD_ARCHETYPES,
     VALID_PROFILES,
+    EnemyCcLoad,
     OptimizeConstraints,
+    ThresholdSpec,
+    diagnose_build,
     optimize_build,
 )
+from .optimizer import diagnosis_to_dict as doctor_to_dict
+from .optimizer import format_diagnosis as format_doctor_text
 from .optimizer import format_text as format_optimize_text
 from .optimizer import to_dict as optimize_to_dict
 from .rotation import CritBase, evaluate_rotation, parse_steps
@@ -116,6 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_survive_parser(subparsers)
     _add_duel_parser(subparsers)
     _add_optimize_parser(subparsers)
+    _add_doctor_parser(subparsers)
     _add_contract_parser(subparsers)
     _add_mcp_parser(subparsers)
 
@@ -697,6 +706,59 @@ def _add_duel_parser(subparsers: argparse._SubParsersAction) -> None:
     duel.add_argument("--json", action="store_true", help="Print a JSON report.")
 
 
+def _add_threshold_options(command: argparse.ArgumentParser) -> None:
+    """Satisficing-threshold inputs shared by ``optimize`` and ``doctor`` (INT-01)."""
+    command.add_argument(
+        "--threshold",
+        choices=sorted(THRESHOLD_ARCHETYPES),
+        help=(
+            "Satisficing archetype: reach the requirement exactly and spend the remaining "
+            "slots on survival/utility instead of buying overkill (INT-01)."
+        ),
+    )
+    command.add_argument(
+        "--threshold-target-hp",
+        metavar="VALUE",
+        help="Priority target health the rotation must delete (defaults to the target's health).",
+    )
+    command.add_argument(
+        "--threshold-margin",
+        metavar="VALUE",
+        default="0",
+        help="Exact safety margin over the lethal requirement, e.g. 1/20 (default: 0).",
+    )
+    command.add_argument(
+        "--threshold-max-duration",
+        metavar="SECONDS",
+        help="Execution window for the lethal rotation, including the enemy CC delay.",
+    )
+    command.add_argument(
+        "--threshold-min-hp",
+        metavar="VALUE",
+        help="survive_burst: minimum remaining health after the declared incoming combo.",
+    )
+    command.add_argument(
+        "--threshold-min-survival",
+        metavar="SECONDS",
+        help="frontline_hold: minimum time to die against the declared incoming sequence.",
+    )
+    command.add_argument(
+        "--threshold-secondary",
+        choices=sorted(OBJECTIVES),
+        help="Objective that ranks the builds once the threshold is met.",
+    )
+    command.add_argument(
+        "--threshold-cc",
+        action="append",
+        default=[],
+        metavar="KIND:SECONDS",
+        help=(
+            "Declared enemy control load, e.g. stun:1.5 (repeat). airborne/suppression keep "
+            "their full duration because tenacity does not reduce them."
+        ),
+    )
+
+
 def _add_optimize_parser(subparsers: argparse._SubParsersAction) -> None:
     opt = subparsers.add_parser(
         "optimize",
@@ -907,9 +969,147 @@ def _add_optimize_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     opt.add_argument("--assume", action="append", default=[], metavar="FIELD=VALUE")
     opt.add_argument("--input", action="append", default=[], metavar="NAME=VALUE")
+    _add_threshold_options(opt)
+    opt.add_argument(
+        "--optimize-curve",
+        action="store_true",
+        help=(
+            "Rank the reported builds by the exact weighted power curve of their ordered "
+            "1..k prefixes and report back smoothness (INT-02)."
+        ),
+    )
+    opt.add_argument(
+        "--curve-weights",
+        metavar="W1,W2,...",
+        help="Exact prefix weights for --optimize-curve (default: 3,3,2,1,1,1).",
+    )
+    opt.add_argument(
+        "--min-cycles",
+        metavar="N",
+        help=(
+            "Require this many sustained rotation cycles of exact mana autonomy; champions "
+            "without mana are never penalized (INT-03)."
+        ),
+    )
+    opt.add_argument(
+        "--scenario",
+        choices=sorted(SCENARIOS),
+        help=(
+            "Run the ahead/even/behind branches and report the selected pivot plus every "
+            "branch's item diff; requires --budget (INT-04)."
+        ),
+    )
+    opt.add_argument(
+        "--miss-slots",
+        action="append",
+        default=[],
+        metavar="SLOT[,SLOT]",
+        help="Ability slots that explicitly miss in the reliability scenario, e.g. Q or Q,E.",
+    )
+    opt.add_argument(
+        "--skillshot-reliability",
+        metavar="PROBABILITY",
+        help=(
+            "Exact probability (0..1 or a fraction such as 3/4) that the declared miss slots "
+            "land; omitted means the pure failure case."
+        ),
+    )
     _add_build_option(opt)
     opt.add_argument("--root", type=Path, default=Path("."))
     opt.add_argument("--json", action="store_true", help="Print a JSON report.")
+
+
+def _add_doctor_parser(subparsers: argparse._SubParsersAction) -> None:
+    doc = subparsers.add_parser(
+        "doctor",
+        help="Audit one declared build and propose the best one-item swaps (INT-05).",
+        description=(
+            "Deterministic build doctor: exact overkill/deficit against the declared target or "
+            "threshold, percent-versus-flat penetration crossover, mana/survival bottleneck and "
+            "the top legal one-item swaps that strictly improve the objective. Every exact "
+            "Fraction is reported next to its float mirror; pending inputs are never hidden."
+        ),
+    )
+    doc.add_argument("--champion", required=True, help="Champion id, e.g. Jinx or Darius.")
+    doc.add_argument("--level", required=True, type=int, help="Champion level (1..18).")
+    doc.add_argument(
+        "--item",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Item in the audited build (repeat).",
+    )
+    doc.add_argument(
+        "--items",
+        dest="items_csv",
+        metavar="ID,ID,...",
+        help="Comma-separated item ids of the audited build (alternative to repeated --item).",
+    )
+    doc.add_argument(
+        "--objective",
+        choices=sorted(OBJECTIVES),
+        default="rotation_damage",
+        help="Objective the swaps are ranked by (default: rotation_damage).",
+    )
+    _add_target_options(doc)
+    doc.add_argument("--incoming", help='Declared incoming combo, e.g. "attack:800, magic:400".')
+    _add_threshold_options(doc)
+    doc.add_argument("--budget", type=int, help="Maximum total build gold for legal swaps.")
+    doc.add_argument(
+        "--slots", type=int, help="Inventory slots of the audited build (default: its length)."
+    )
+    doc.add_argument(
+        "--require-item",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Item that must stay in every swap candidate (repeat).",
+    )
+    doc.add_argument(
+        "--forbid-item",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Item excluded from the swap candidates (repeat).",
+    )
+    doc.add_argument(
+        "--require-boots", action="store_true", help="Keep one pair of boots in every swap."
+    )
+    doc.add_argument(
+        "--tier",
+        choices=("completed", "all"),
+        default="completed",
+        help="Swap candidate tier (default: completed).",
+    )
+    doc.add_argument(
+        "--only-verified",
+        action="store_true",
+        help="Exclude swap candidates with pending effect review.",
+    )
+    doc.add_argument(
+        "--learned",
+        action="append",
+        default=[],
+        metavar="SLOT=RANK",
+        help="Learned ability rank for the declared rotation (repeat).",
+    )
+    doc.add_argument("--steps", help="Rotation steps (default: the synthesized standard rotation).")
+    doc.add_argument(
+        "--attacker-range",
+        choices=("melee", "ranged"),
+        help="Holder range (defaults from champion attackrange < 300 if omitted).",
+    )
+    doc.add_argument(
+        "--timeline",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Simulate timestamps and durations (default: enabled).",
+    )
+    doc.add_argument("--assume", action="append", default=[], metavar="FIELD=VALUE")
+    doc.add_argument("--input", action="append", default=[], metavar="NAME=VALUE")
+    doc.add_argument("--allow-illegal-build", action="store_true")
+    doc.add_argument("--root", type=Path, default=Path("."))
+    doc.add_argument("--json", action="store_true", help="Print a JSON report.")
 
 
 def _add_contract_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -975,6 +1175,89 @@ def _parse_stat_thresholds(values: list[str], option: str) -> dict[str, Fraction
     return thresholds
 
 
+def _parse_curve_weights(value: str | None) -> tuple[Fraction, ...]:
+    """Exact prefix weights of ``--optimize-curve``, in purchase order."""
+    if value is None:
+        return ()
+    weights: list[Fraction] = []
+    for token in value.split(","):
+        raw = token.strip()
+        if not raw:
+            raise StatsError(f"--curve-weights expects comma-separated numbers, got {value!r}")
+        try:
+            weights.append(Fraction(raw))
+        except (ValueError, ZeroDivisionError) as exc:
+            raise StatsError(f"--curve-weights: invalid weight {raw!r}") from exc
+    return tuple(weights)
+
+
+def _parse_slot_list(values: list[str]) -> tuple[str, ...]:
+    """Ability slots declared by ``--miss-slots`` (``Q``, ``Q,E`` or repeated flags)."""
+    slots: list[str] = []
+    for entry in values:
+        for token in entry.replace(";", ",").split(","):
+            slot = token.strip().upper()
+            if slot:
+                slots.append(slot)
+    return tuple(dict.fromkeys(slots))
+
+
+def _parse_cc_loads(values: list[str]) -> tuple[EnemyCcLoad, ...]:
+    """Declared enemy control load from repeated ``--threshold-cc KIND:SECONDS`` flags."""
+    loads: list[EnemyCcLoad] = []
+    for entry in values:
+        kind, separator, seconds = entry.partition(":")
+        if not separator or not kind.strip() or not seconds.strip():
+            raise StatsError(f"--threshold-cc expects KIND:SECONDS, got {entry!r}")
+        try:
+            duration = Fraction(seconds.strip())
+        except (ValueError, ZeroDivisionError) as exc:
+            raise StatsError(f"--threshold-cc {entry!r}: seconds must be a number") from exc
+        try:
+            loads.append(EnemyCcLoad(kind=kind.strip().lower(), seconds=duration))
+        except ValueError as exc:
+            raise StatsError(f"--threshold-cc {entry!r}: {exc}") from exc
+    return tuple(loads)
+
+
+def _threshold_spec(args: argparse.Namespace, target) -> ThresholdSpec | None:
+    """Build the declared satisficing requirement, or ``None`` when the mode is off."""
+    companions = (
+        ("--threshold-target-hp", args.threshold_target_hp),
+        ("--threshold-max-duration", args.threshold_max_duration),
+        ("--threshold-min-hp", args.threshold_min_hp),
+        ("--threshold-min-survival", args.threshold_min_survival),
+        ("--threshold-secondary", args.threshold_secondary),
+        ("--threshold-cc", args.threshold_cc or None),
+    )
+    if args.threshold is None:
+        active = [name for name, value in companions if value is not None]
+        if args.threshold_margin not in (None, "", "0"):
+            active.append("--threshold-margin")
+        if active:
+            raise StatsError(f"{', '.join(active)} requires --threshold")
+        return None
+    target_hp = _number(args.threshold_target_hp, "--threshold-target-hp")
+    if target_hp is None and target is not None:
+        target_hp = target.stats.get("max_health")
+    margin = _number(args.threshold_margin, "--threshold-margin")
+    incoming = tuple(parse_incoming(args.incoming)) if getattr(args, "incoming", None) else ()
+    try:
+        return ThresholdSpec(
+            archetype=args.threshold,
+            target_hp=target_hp,
+            margin=Fraction(0) if margin is None else margin,
+            max_duration=_number(args.threshold_max_duration, "--threshold-max-duration"),
+            enemy_cc=_parse_cc_loads(args.threshold_cc),
+            incoming_hits=incoming,
+            min_hp_margin=_number(args.threshold_min_hp, "--threshold-min-hp"),
+            min_survival_seconds=_number(args.threshold_min_survival, "--threshold-min-survival"),
+            secondary_objective=args.threshold_secondary,
+        )
+    except ValueError as exc:
+        raise StatsError(f"--threshold: {exc}") from exc
+
+
 def _parse_jobs(value: str) -> int | str:
     if value == "auto":
         return "auto"
@@ -1034,6 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
         "survive": _run_survive,
         "duel": _run_duel,
         "optimize": _run_optimize,
+        "doctor": _run_doctor,
         "contract": _run_contract,
         "mcp": _run_mcp,
     }
@@ -1626,6 +1910,12 @@ def _run_optimize(args: argparse.Namespace) -> int:
             min_stats=_parse_stat_thresholds(args.min_stat, "--min-stat"),
             max_stats=_parse_stat_thresholds(args.max_stat, "--max-stat"),
             jobs=_parse_jobs(args.jobs),
+            optimize_curve=args.optimize_curve,
+            curve_weights=_parse_curve_weights(args.curve_weights),
+            min_cycles=_number(args.min_cycles, "--min-cycles"),
+            scenario=args.scenario,
+            miss_slots=_parse_slot_list(args.miss_slots),
+            skillshot_reliability=_number(args.skillshot_reliability, "--skillshot-reliability"),
         )
         runes = _rune_ids(args.rune, "--rune")
         shards = _rune_ids(args.shard, "--shard")
@@ -1647,6 +1937,10 @@ def _run_optimize(args: argparse.Namespace) -> int:
             target = _ability_target(args, root, issues, derived, inputs=inputs)
             if rune_data is None and target.runes:
                 rune_data = load_runes(root)
+
+        threshold_spec = _threshold_spec(args, target)
+        if threshold_spec is not None:
+            constraints = replace(constraints, threshold_spec=threshold_spec)
 
         incoming_hits = ()
         incoming_hits_for_sheet = None
@@ -1826,6 +2120,82 @@ def _run_optimize(args: argparse.Namespace) -> int:
         print(json.dumps(optimize_to_dict(outcome), indent=2, ensure_ascii=False))
     else:
         print(format_optimize_text(outcome))
+    return 0
+
+
+def _run_doctor(args: argparse.Namespace) -> int:
+    root: Path = args.root
+    try:
+        champion = load_champion(root, args.champion)
+        issues = load_issues(root)
+        derived = load_records(root)
+        assumptions = _parse_assume(args.assume)
+        inputs = {
+            key: _number(value, f"--input {key}")
+            for key, value in _pairs(args.input, "--input").items()
+        }
+        items = list(args.item)
+        if args.items_csv:
+            items.extend(token.strip() for token in args.items_csv.split(",") if token.strip())
+        target_values = (
+            args.target_champion,
+            args.target_armor,
+            args.target_mr,
+            args.target_max_health,
+            args.target_bonus_health,
+            args.target_kind,
+        )
+        target = None
+        if any(value is not None for value in target_values):
+            target = _ability_target(args, root, issues, derived, inputs=inputs)
+        threshold_spec = _threshold_spec(args, target)
+        constraints = OptimizeConstraints(
+            budget=args.budget,
+            slots=args.slots if args.slots is not None else (len(items) or 6),
+            required_items=tuple(args.require_item),
+            forbidden_items=tuple(args.forbid_item),
+            require_boots=args.require_boots,
+            tier=args.tier,
+            only_verified=args.only_verified,
+            jobs=1,
+        )
+        ranks = _parse_ranks(args.learned)
+        holder_range = args.attacker_range
+        if holder_range is None:
+            atk_range = champion.stats.get("attackrange")
+            if atk_range is not None:
+                holder_range = "melee" if atk_range < 300 else "ranged"
+        steps = parse_steps(args.steps) if args.steps else ()
+        diagnosis = diagnose_build(
+            root,
+            champion.id,
+            args.level,
+            items,
+            args.objective,
+            target=target,
+            threshold=threshold_spec,
+            constraints=constraints,
+            assumptions=assumptions,
+            inputs=inputs,
+            issues=issues,
+            derived=derived,
+            ranks=ranks or None,
+            steps=steps,
+            crit_base=_crit_base(champion.id, champion.patch, derived),
+            holder_range=holder_range,
+            timeline=args.timeline,
+        )
+    except (StatsError, KitError, DamageInputError, RotationError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(doctor_to_dict(diagnosis), indent=2, ensure_ascii=False))
+    else:
+        print(format_doctor_text(diagnosis))
     return 0
 
 

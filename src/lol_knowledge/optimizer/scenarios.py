@@ -118,6 +118,7 @@ class BranchOutcome:
     best_verified: BuildResult | None
     added_items: tuple[str, ...] = ()
     removed_items: tuple[str, ...] = ()
+    states_evaluated: int = 0
     notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -296,6 +297,7 @@ def _run_branch(
         budget=budget,
         best_build=best,
         best_verified=best_verified,
+        states_evaluated=outcome.stats.states_evaluated,
         notes=tuple(notes),
     )
 

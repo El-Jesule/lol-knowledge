@@ -231,7 +231,7 @@ def _not_applicable(champion: ChampionData, pool: ResourcePool) -> ResourceAuton
 
 def evaluate_resource_autonomy(
     sheet: StatSheet,
-    rotation_outcome: RotationOutcome,
+    rotation_outcome: RotationOutcome | None,
     champion: ChampionData,
     kit: Kit,
     ranks: Mapping[str, int],
@@ -242,7 +242,9 @@ def evaluate_resource_autonomy(
     ``ranks`` resolve a step cost when the rotation outcome does not already
     carry one, and ``rotation_outcome`` supplies the cast steps and, with a
     timeline, the cycle duration. Champions without a mana casting pool return
-    ``applicable=False`` and are never penalized.
+    ``applicable=False`` and are never penalized, even when no rotation was
+    evaluated. A mana champion without a rotation outcome reports a pending
+    autonomy instead of an invented cycle count.
     """
     if champion.id != sheet.champion.id:
         raise StatsError(
@@ -251,6 +253,30 @@ def evaluate_resource_autonomy(
     pool = champion_resource(sheet)
     if pool.kind != MANA_KIND:
         return _not_applicable(champion, pool)
+    if rotation_outcome is None:
+        return ResourceAutonomy(
+            applicable=True,
+            kind=pool.kind,
+            resource_name=pool.name,
+            max_pool=pool.maximum,
+            cost_per_cycle=None,
+            regen_per_cycle=None,
+            net_mana_per_cycle=None,
+            cycle_duration=None,
+            cycles_until_oom=None,
+            combat_seconds_until_oom=None,
+            sustainable=None,
+            label=Label.PENDING,
+            notes=tuple(
+                dict.fromkeys(
+                    (
+                        *pool.notes,
+                        "no rotation was evaluated, so the mana cycle and its cost per "
+                        "cycle cannot be measured: Pendiente de verificación",
+                    )
+                )
+            ),
+        )
 
     scan = _scan_costs(sheet, rotation_outcome, kit, ranks)
     labels: list[Label] = [pool.label, *scan.labels]

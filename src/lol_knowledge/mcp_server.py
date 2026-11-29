@@ -19,7 +19,7 @@ from typing import Any, TextIO
 from . import __version__
 from .cache import DEFAULT_CACHE
 from .contract import CONTRACT_SCHEMA, execute_request
-from .optimizer import OBJECTIVES, VALID_PROFILES
+from .optimizer import OBJECTIVES, SCENARIOS, THRESHOLD_ARCHETYPES, VALID_PROFILES
 
 LOGGER = logging.getLogger(__name__)
 
@@ -44,8 +44,52 @@ SERVER_INSTRUCTIONS = (
     "and keep verified_builds strictly separate from pending_builds. "
     "(5) For lol_optimize, keep pareto_builds separate from verified_builds/pending_builds "
     "and report both axes (objective + secondary_objective) whenever pareto_builds is "
-    "non-empty; min_stats/max_stats only constrain complete builds."
+    "non-empty; min_stats/max_stats only constrain complete builds. "
+    "(6) When the user already owns a build, call lol_doctor before searching a new one and "
+    "report its exact overkill/deficit, penetration recommendation, resource bottleneck and "
+    "one-item swaps, keeping pending swaps separate from verified swaps. "
+    "(7) In lol_optimize, a threshold is a requirement, not a maximization target: report "
+    "threshold_met with the exact deficit or avoided overkill. Report curve_metrics / "
+    "back_smoothness, min_cycles mana autonomy, game_state branches and reliability "
+    "separately, and never present a Pendiente de verificación value as verified."
 )
+
+_THRESHOLD_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["archetype"],
+    "description": (
+        "Satisficing requirement (INT-01): meet it exactly, then spend the remaining slots on "
+        "secondary_objective. oneshot/reset_kill need target_hp (defaults to the declared "
+        "target's max health) and reset_kill also needs max_duration; survive_burst needs "
+        "incoming + min_hp_margin; frontline_hold needs min_survival_seconds and a timeline."
+    ),
+    "properties": {
+        "archetype": {"type": "string", "enum": sorted(THRESHOLD_ARCHETYPES)},
+        "target_hp": {"type": "number"},
+        "margin": {"type": "number"},
+        "max_duration": {"type": "number"},
+        "secondary_objective": {"type": "string", "enum": _OBJECTIVE_ENUM},
+        "min_hp_margin": {"type": "number"},
+        "min_survival_seconds": {"type": "number"},
+        "incoming": {
+            "type": "string",
+            "description": 'Declared incoming combo, e.g. "attack:800, magic:400".',
+        },
+        "cc": {
+            "type": "array",
+            "description": "Declared enemy control load; airborne/suppression ignore tenacity.",
+            "items": {
+                "type": "object",
+                "required": ["kind", "seconds"],
+                "properties": {
+                    "kind": {"type": "string"},
+                    "seconds": {"type": "number"},
+                    "source": {"type": "string"},
+                },
+            },
+        },
+    },
+}
 
 _TARGET_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -464,6 +508,87 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "inputs": {"type": "object", "additionalProperties": {"type": "number"}},
                 "assume": {"type": "object", "additionalProperties": {"type": "string"}},
                 "allow_illegal_build": {"type": "boolean"},
+                "threshold": _THRESHOLD_SCHEMA,
+                "optimize_curve": {
+                    "type": "boolean",
+                    "description": (
+                        "Rank the reported builds by the exact weighted power curve of their "
+                        "ordered 1..k prefixes and report back_smoothness (INT-02)."
+                    ),
+                },
+                "curve_weights": {
+                    "type": "array",
+                    "items": {"type": "number", "minimum": 0},
+                    "description": "Exact prefix weights for optimize_curve (default 3,3,2,1,1,1).",
+                },
+                "min_cycles": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": (
+                        "Require this many sustained rotation cycles of exact mana autonomy; "
+                        "champions without mana are never penalized (INT-03)."
+                    ),
+                },
+                "scenario": {
+                    "type": "string",
+                    "enum": sorted(SCENARIOS),
+                    "description": (
+                        "Run the ahead/even/behind branches and report the selected pivot plus "
+                        "the item diff of every branch; requires an explicit budget (INT-04)."
+                    ),
+                },
+                "miss_slots": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": (
+                        "Ability slots that explicitly miss in the reliability scenario, "
+                        'e.g. ["Q"] (INT-04).'
+                    ),
+                },
+                "skillshot_reliability": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": (
+                        "Exact probability that the declared miss_slots land; omitted means the "
+                        "pure failure case (0)."
+                    ),
+                },
+            },
+        },
+    },
+    {
+        "name": "lol_doctor",
+        "description": (
+            "Audit one declared build instead of searching a new one: exact overkill/deficit "
+            "against the target or a threshold, percent-versus-flat penetration crossover, "
+            "mana/survival bottleneck and the top 3 legal one-item swaps that strictly improve "
+            "the objective (INT-05). Reports every exact Fraction next to its float mirror."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["champion", "level", "items"],
+            "properties": {
+                "champion": {"type": "string"},
+                "level": {"type": "integer", "minimum": 1, "maximum": 18},
+                "items": {"type": "array", "items": {"type": "string"}},
+                "objective": {"type": "string", "enum": _OBJECTIVE_ENUM},
+                "target": _TARGET_SCHEMA,
+                "threshold": _THRESHOLD_SCHEMA,
+                "budget": {"type": "integer", "minimum": 0},
+                "slots": {"type": "integer", "minimum": 1, "maximum": 6},
+                "required_items": {"type": "array", "items": {"type": "string"}},
+                "forbidden_items": {"type": "array", "items": {"type": "string"}},
+                "require_boots": {"type": "boolean"},
+                "tier": {"type": "string", "enum": ["completed", "all"]},
+                "only_verified": {"type": "boolean"},
+                "learned": {"type": "object", "additionalProperties": {"type": "integer"}},
+                "attacker_range": {"type": "string", "enum": ["melee", "ranged"]},
+                "steps": {"type": "string"},
+                "timeline": {"type": "boolean"},
+                "inputs": {"type": "object", "additionalProperties": {"type": "number"}},
+                "assume": {"type": "object", "additionalProperties": {"type": "string"}},
+                "allow_illegal_build": {"type": "boolean"},
             },
         },
     },
@@ -477,6 +602,7 @@ TOOL_TO_OPERATION: dict[str, str] = {
     "lol_survive": "survive",
     "lol_duel": "duel",
     "lol_optimize": "optimize",
+    "lol_doctor": "doctor",
 }
 
 PROMPTS: tuple[dict[str, Any], ...] = (
@@ -644,7 +770,17 @@ class MCPServer:
                 "supuestos explícitos antes de llamar a la herramienta.\n"
                 "- Si piden varias métricas a la vez (por ejemplo «mejor build sin renunciar "
                 "al daño»), usa lol_optimize con secondary_objective o pareto_with_identity=true "
-                "y explica ambas dimensiones del resultado.\n\n"
+                "y explica ambas dimensiones del resultado.\n"
+                "- Si el usuario ya tiene una build o quiere saber qué falla en ella, usa "
+                "lol_doctor en vez de buscar una nueva: informa el overkill/déficit exacto, la "
+                "recomendación de penetración, el cuello de botella de maná/supervivencia y los "
+                "cambios de 1 objeto, separando los verificados de los pendientes.\n"
+                "- Si el objetivo es un requisito y no un máximo (matar en una ventana, "
+                "sobrevivir a un combo, aguantar en primera línea), usa threshold dentro de "
+                "lol_optimize y reporta threshold_met con el déficit exacto; si piden curva de "
+                "poder, autonomía de maná, escenarios ahead/even/behind o fiabilidad de "
+                "skillshots, usa optimize_curve, min_cycles, scenario y miss_slots/"
+                "skillshot_reliability y reporta cada sección por separado.\n\n"
                 f"Petición del usuario: {question}"
             )
             return _rpc_result(

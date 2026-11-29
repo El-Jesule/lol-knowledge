@@ -58,7 +58,15 @@ from ..stats import (
     weakest,
 )
 from ..stats.issues import DataIssue
-from .models import OBJECTIVES, BuildResult, CandidateItem, OptimizeConstraints
+from .models import (
+    DEFENSE_OBJECTIVES,
+    DUEL_OBJECTIVES,
+    OBJECTIVES,
+    ROTATION_OBJECTIVES,
+    BuildResult,
+    CandidateItem,
+    OptimizeConstraints,
+)
 from .resources import ResourceAutonomy, evaluate_resource_autonomy
 from .search import (
     _BuildEvaluator,
@@ -241,6 +249,17 @@ def diagnose_build(
     """
     if objective not in OBJECTIVES:
         raise StatsError(f"objective must be one of {sorted(OBJECTIVES)}, got {objective!r}")
+    if objective in (DEFENSE_OBJECTIVES | DUEL_OBJECTIVES):
+        raise StatsError(
+            f"objective {objective!r} is not available in the build doctor: it needs an "
+            "incoming sequence or duel opponent the audit does not declare; use a rotation, "
+            "effective-health, move_speed or ability_haste objective"
+        )
+    if objective in ROTATION_OBJECTIVES and target is None:
+        raise StatsError(
+            f"objective {objective!r} requires a declared target so the rotation damage can be "
+            "measured exactly"
+        )
     if level < 1:
         raise StatsError(f"level must be >= 1, got {level}")
     item_groups = load_item_groups(root)
