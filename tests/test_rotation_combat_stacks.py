@@ -118,7 +118,7 @@ def test_terminus_starts_light_and_alternates_with_dark():
     pens = [terminus_pen(step.parts[0]) for step in outcome.steps]
     # Dark hits are the 2nd, 4th, 6th and 8th; each counts from the next attack, up to 3.
     assert pens == [0, 0, F(1, 10), F(1, 10), F(2, 10), F(2, 10), F(3, 10), F(3, 10), F(3, 10)]
-    assert outcome.steps[2].parts[0].label is Label.PENDING
+    assert outcome.steps[2].parts[0].label is Label.DERIVED
     assert outcome.steps[0].parts[0].label is not Label.PENDING
 
 
@@ -130,7 +130,7 @@ def test_terminus_light_hits_give_resistances_by_level():
         machine._set_moment(F(1))
         bonus = machine.sheet["armor"].contributions[-1]
         assert bonus.value == 2 * armor
-        assert bonus.label is Label.PENDING
+        assert bonus.label is Label.DERIVED
         assert bonus.note.startswith("2 stacks; light and dark hits alternate")
         assert machine.sheet["magic_resist"].contributions[-1].value == 2 * armor
 

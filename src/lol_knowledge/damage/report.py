@@ -11,7 +11,9 @@ from .mitigation import DamageResult
 LABEL = "Calculado"
 RULES_PATH = "lol-knowledge/mechanics/damage-mitigation.md"
 ASSUMPTIONS = (
-    "No rounding is applied; the rounding of displayed in-game damage is not modelled.",
+    "Internal damage is an exact Fraction; --display-rounding game only rounds the text to "
+    "the nearest integer (half up), as measured on 2026-11-29 "
+    "(tests/fixtures/in_game_measurements.json).",
     "Only resistance mitigation is modelled: damage amplification, damage reduction "
     "effects and shields are out of scope.",
     "Percent penetration acts on total resistance; bonus-only penetration is not modelled.",

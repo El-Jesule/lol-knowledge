@@ -114,8 +114,10 @@ class _TimelineMixin:
                 labels = [effect.label, *stat_labels]
                 note = f"{count} stack{'' if count == 1 else 's'}"
                 if effect.alternation is not None:
-                    labels.append(Label.PENDING)
-                    note += "; light and dark hits alternate from a light one (not verified)"
+                    note += (
+                        "; light and dark hits alternate from a light one (measured "
+                        "2026-11-29, tests/fixtures/in_game_measurements.json)"
+                    )
                 amt = effect_amount(stat_id, per_stack * count)
                 lbl = weakest(labels)
                 ops.append(("b", stat_id, amt, f"{effect.title} ({effect.name})", lbl, note))

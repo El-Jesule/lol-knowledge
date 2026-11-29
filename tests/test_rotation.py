@@ -233,7 +233,7 @@ def test_giant_slayer_scales_with_target_bonus_health():
     (part,) = step.parts
     assert part.dealt == (("3036 giant-slayer", F(8)),)
     assert part.damage == part.mitigation.damage * F(108, 100)
-    assert part.label is Label.PENDING
+    assert part.label is Label.DERIVED
 
 
 def test_giant_slayer_caps_at_fifteen_percent():
@@ -406,7 +406,7 @@ def test_rotation_command_text(capsys):
     assert "3036 giant-slayer" in out
     assert "critical multiplier: 2 [Derivado]" in out
     assert "remaining health:" in out
-    assert out.rstrip().endswith("(weakest input: Pendiente de verificación)")
+    assert out.rstrip().endswith("(weakest input: Derivado)")
 
 
 def test_rotation_command_json(capsys):

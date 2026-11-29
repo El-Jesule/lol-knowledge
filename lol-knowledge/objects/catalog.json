@@ -168,6 +168,14 @@
               "confidence": "secondary"
             },
             {
+              "kind": "in_game_measurement",
+              "reference": "tests/fixtures/in_game_measurements.json (OBS-3153), Practice Tool 2026-11-29, patch 16.23.1",
+              "quote": "2500 HP dummy with 0 resistances: 339 total damage, of which 225 is the item's on-hit damage (9% of 2500).",
+              "retrieved_at": "2026-11-29",
+              "confidence": "corroborated",
+              "note": "The measured 225 on-hit damage matches 9% of the target's current health exactly."
+            },
+            {
               "kind": "client_data",
               "reference": "Cliente 16.23.8399929+branch.releases-16-23.content.release: DATA/FINAL/Global.wad.client → items → Items/3153.mDataValues (research/reports/item-data-values-16.22.md)",
               "quote": "MeleeValue = 0.09; RangedValue = 0.06; MonsterDamageCap = 100",
@@ -318,6 +326,14 @@
               "confidence": "secondary"
             },
             {
+              "kind": "in_game_measurement",
+              "reference": "tests/fixtures/in_game_measurements.json (OBJ-11b and MEC-12), Practice Tool 2026-11-29, patch 16.23.1",
+              "quote": "184 normal damage and 212 displayed with 1500 bonus health on a 2500 HP, 0-resistance dummy: 184 * 1.15 = 211.6, shown as 212 (15%).",
+              "retrieved_at": "2026-11-29",
+              "confidence": "corroborated",
+              "note": "The measured endpoint confirms the 15% cap at 1500 bonus health and the client's display rounding."
+            },
+            {
               "kind": "client_data",
               "reference": "Cliente 16.23.8399929+branch.releases-16-23.content.release: DATA/FINAL/Global.wad.client → items → Items/3036.mDataValues (research/reports/item-data-values-16.22.md)",
               "quote": "MaxBonusDamagePercent = 0.15; MaxBonusHealth = 1500",
@@ -326,9 +342,9 @@
               "note": "Valores por defecto; la Grieta del Invocador no tiene sobrescritura por modo."
             }
           ],
-          "evidence_confidence": "secondary",
+          "evidence_confidence": "corroborated",
           "model_status": "evaluable",
-          "note": "The curve is the linear ramp 1% per 100 bonus health, capped at 15% at 1500. It applies only to enemy champions. Data Dragon and the client data publish only the cap and the 1500 threshold; the linear slope comes from the community wiki, so the evidence stays secondary."
+          "note": "The curve is the linear ramp 1% per 100 bonus health, capped at 15% at 1500. It applies only to enemy champions. Data Dragon and the client data publish the cap and the 1500 threshold; the measured 15% at 1500 bonus health (2026-11-29) confirms the endpoint, while intermediate values still follow the community wiki's linear notation."
         }
       ]
     },
@@ -1220,7 +1236,7 @@
           ],
           "evidence_confidence": "derived",
           "model_status": "evaluable",
-          "note": "Computed in rotations from 0 (decision of 2026-11-16): dark hits alternate with light hits against champions, starting with light (user decision, Pendiente de verificación); each dark hit adds 10 % armor and magic penetration for 5 s, up to 3 stacks (PenMax / PenPerHit, client)."
+          "note": "Computed in rotations from 0 (decision of 2026-11-16, confirmed in game on 2026-11-29): dark hits alternate with light hits against champions, starting with light (tests/fixtures/in_game_measurements.json, OBJ-10); each dark hit adds 10 % armor and magic penetration for 5 s, up to 3 stacks (PenMax / PenPerHit, client)."
         },
         {
           "id": "juxtaposition-light",
@@ -1323,7 +1339,7 @@
           ],
           "evidence_confidence": "derived",
           "model_status": "evaluable",
-          "note": "Computed in rotations from 0 (decision of 2026-11-16): light hits come first, then alternate with dark hits against champions (user decision, Pendiente de verificación); each light hit adds 6 (levels 1-10), 7 (11-13) or 8 (14-18) armor and magic resist for 5 s, up to 3 stacks (client breakpoints)."
+          "note": "Computed in rotations from 0 (decision of 2026-11-16, confirmed in game on 2026-11-29): light hits come first, then alternate with dark hits against champions (tests/fixtures/in_game_measurements.json, OBJ-10); each light hit adds 6 (levels 1-10), 7 (11-13) or 8 (14-18) armor and magic resist for 5 s, up to 3 stacks (client breakpoints)."
         }
       ]
     },

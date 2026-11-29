@@ -207,7 +207,7 @@ Códigos de salida: `0` hoja calculada (aunque alguna estadística esté bloquea
 ```
 
 - La página debe ser legal (código 2 si no; `--allow-illegal-build` la calcula con aviso).
-- **62 de 62 runas y 9 de 9 fragmentos modelados:** los fragmentos y runas menores de estadísticas se aplican en la hoja (la fuerza adaptable elige DA o PH según los objetos; en un empate decide el campeón, `Pendiente de verificación`); las piedras angulares y runas menores de combate, supervivencia y recursos se evalúan en `rotation`, `survive` y `duel` (incluida *Inquebrantable* `8242` bajo CC en duelos); y las runas estrictamente de visión, oro, abalorios o utilidad fuera de combate se anotan sin debilitar el cálculo.
+- **62 de 62 runas y 9 de 9 fragmentos modelados:** los fragmentos y runas menores de estadísticas se aplican en la hoja (la fuerza adaptable elige DA o PH según los objetos; en un empate decide el stat por defecto/más alto del campeón, `Derivado` y confirmado en partida el `2026-11-29`); las piedras angulares y runas menores de combate, supervivencia y recursos se evalúan en `rotation`, `survive` y `duel` (incluida *Inquebrantable* `8242` bajo CC en duelos); y las runas estrictamente de visión, oro, abalorios o utilidad fuera de combate se anotan sin debilitar el cálculo.
 
 ## Kits de campeón
 

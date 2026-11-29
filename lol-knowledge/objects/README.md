@@ -267,7 +267,7 @@ Resumen representativo de los mecánicos clave del catálogo (el inventario comp
 | Rabadon | Obra mágica: +30 % de AP total | `evaluable` | La hoja lo aplica desde la versión 10 (antes la rotación lo omitía y quedaba `Pendiente de verificación`). |
 | BotRK | Filo de la niebla: 9 %/6 % de vida actual como daño físico `on-hit`, cap 100 vs súbditos/monstruos | `evaluable` | Ratio y tope corroborados por el cliente 16.22; el cap es un límite declarado que el motor debe aplicar. |
 | BotRK | Zarpazo sombrío: slow 30 % (15 % a distancia)/1 s tras 3 ataques, ventana 6 s, enfriamiento 15 s | `partially_evaluable` | Persistencia de acumulaciones entre objetivos no publicada; las 3 acumulaciones solo vienen de la wiki. |
-| Lord Dominik | Verdugo de gigantes: 1 %/100 de vida adicional, tope 15 % a 1500 | `evaluable` | Tope y umbral corroborados por el cliente; la pendiente lineal sigue siendo de fuente secundaria. |
+| Lord Dominik | Verdugo de gigantes: 1 %/100 de vida adicional, tope 15 % a 1500 | `evaluable` | Tope y umbral corroborados por el cliente y medidos en partida el `2026-11-29` (15 % a 1500); los valores intermedios siguen la notación lineal de la wiki. |
 | Botas blindadas | Placas: −10 % de daño sufrido por ataques | `evaluable` | Nada para el modificador. |
 | Randuin | Adaptabilidad: −30 % de daño crítico | `evaluable` | La reducción es multiplicativa y afecta al total de la instancia; el motor debe aplicarlo. |
 | Randuin | Humildad: slow 70 %/2 s en área, enfriamiento 90 s | `evaluable` | El radio exacto no se modela. |
