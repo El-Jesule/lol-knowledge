@@ -19,6 +19,9 @@ __pycache__/
 data/.staging/
 data/.backup/
 
+# Local regenerated client extracts (OP-05): never versioned
+.cache/
+
 # OS noise
 Thumbs.db
 .DS_Store

@@ -80,3 +80,7 @@ El modelo de objetos cubre los **218 objetos comprables de la Grieta** con revis
 ## Aviso de fuentes
 
 Los valores marcados `Derivado` proceden de datos del cliente, **no** de una API oficial de Riot: los de Zaahen, de los archivos del cliente 16.20 publicados por CommunityDragon ([Fuentes de Zaahen](champions/Zaahen/sources.md)); los de Ahri ([Fuentes de Ahri](champions/Ahri/sources.md)), los registros de campeones y los efectos de objetos de `derived/`, del cliente instalado 16.23. Se incluyen con atribución y aviso de no afiliación. El aviso completo está en [`../README.md`](../README.md).
+
+## Aviso de no afiliacion
+
+> LoL-Knowledge isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
