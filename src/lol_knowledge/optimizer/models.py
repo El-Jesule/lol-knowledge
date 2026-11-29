@@ -61,6 +61,15 @@ class OptimizeConstraints:
     max_stats: Mapping[str, Fraction] = field(default_factory=dict)
     secondary_objective: str | None = None
     pareto_with_identity: bool = False
+    jobs: int | str = "auto"
+
+    def __post_init__(self) -> None:
+        if self.jobs == "auto":
+            return
+        if isinstance(self.jobs, bool) or not isinstance(self.jobs, int):
+            raise ValueError(f"jobs must be 'auto' or an int >= 1, got {self.jobs!r}")
+        if self.jobs < 1:
+            raise ValueError(f"jobs must be >= 1, got {self.jobs}")
 
 
 @dataclass(frozen=True)

@@ -319,6 +319,12 @@ def _validate_constraints(
         raise StatsError(f"beam_width must be >= 1, got {constraints.beam_width}")
     if not 0 <= constraints.damage_mix_physical <= 1:
         raise StatsError("damage_mix_physical must be between 0 and 1")
+    if constraints.jobs != "auto" and (
+        isinstance(constraints.jobs, bool)
+        or not isinstance(constraints.jobs, int)
+        or constraints.jobs < 1
+    ):
+        raise StatsError(f"jobs must be 'auto' or an int >= 1, got {constraints.jobs!r}")
 
     req = tuple(str(i) for i in constraints.required_items)
     forbid = {str(i) for i in constraints.forbidden_items}
@@ -1037,6 +1043,7 @@ def _select_subpool(
     scored_non_boots: list[tuple[tuple[Any, ...], CandidateItem]] = []
     boots_list: list[tuple[tuple[Any, ...], CandidateItem]] = []
 
+    eval_keys: list[tuple[CandidateItem, tuple[str, ...]]] = []
     for cand in candidates:
         if not _can_add(base_state, cand, pool, item_groups):
             pruned_illegal += 1
@@ -1044,7 +1051,27 @@ def _select_subpool(
         if constraints.budget is not None and base_gold + cand.gold > constraints.budget:
             pruned_budget += 1
             continue
-        res = evaluator.evaluate((*base_state, cand.item.id))
+        eval_keys.append((cand, (*base_state, cand.item.id)))
+
+    from .parallel import evaluate_many
+
+    results_map = dict(
+        evaluate_many(
+            evaluator,
+            [k for _, k in eval_keys],
+            jobs=getattr(constraints, "jobs", 1),
+            context={
+                "objective": objective,
+                "slots": getattr(constraints, "slots", 6),
+                "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                "secondary_objective": getattr(constraints, "secondary_objective", None),
+            },
+        )
+    )
+    for cand, key in eval_keys:
+        res = results_map.get(key)
+        if res is None and key not in results_map:
+            res = evaluator.evaluate(key)
         if res is None:
             continue
         rkey = _rank_key(res, objective)
@@ -1109,6 +1136,8 @@ def _beam_search(
     for depth in range(1, remaining_slots + 1):
         must_pick_boots_now = constraints.require_boots and depth == remaining_slots
         next_candidates: dict[tuple[str, ...], BuildResult] = {}
+        pending_nxt: list[tuple[str, ...]] = []
+        pending_seen: set[tuple[str, ...]] = set()
         for state in beam:
             state_gold = sum(pool[i].gold for i in state)
             has_boots = item_groups.has_boots(state)
@@ -1123,13 +1152,34 @@ def _beam_search(
                     pruned_illegal += 1
                     continue
                 nxt = tuple(sorted((*state, cand.item.id), key=lambda x: int(x)))
-                if nxt in next_candidates:
+                if nxt in next_candidates or nxt in pending_seen:
                     continue
+                pending_seen.add(nxt)
+                pending_nxt.append(nxt)
+
+        from .parallel import evaluate_many
+
+        beam_results = dict(
+            evaluate_many(
+                evaluator,
+                pending_nxt,
+                jobs=getattr(constraints, "jobs", 1),
+                context={
+                    "objective": objective,
+                    "slots": getattr(constraints, "slots", 6),
+                    "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                    "secondary_objective": getattr(constraints, "secondary_objective", None),
+                },
+            )
+        )
+        for nxt in pending_nxt:
+            res = beam_results.get(nxt)
+            if res is None and nxt not in beam_results:
                 res = evaluator.evaluate(nxt)
-                if res is None:
-                    continue
-                next_candidates[nxt] = res
-                record_if_complete(nxt, res)
+            if res is None:
+                continue
+            next_candidates[nxt] = res
+            record_if_complete(nxt, res)
         if not next_candidates:
             break
         ranked = sorted(
@@ -1156,6 +1206,8 @@ def _beam_search(
             improved = False
             best_local = current
             best_key = _rank_key(current, objective)
+            swapped_keys: list[tuple[str, ...]] = []
+            swapped_seen: set[tuple[str, ...]] = set()
             for idx, item_id in enumerate(current.items):
                 if item_id in required_set:
                     continue
@@ -1176,15 +1228,38 @@ def _beam_search(
                     swapped = tuple(sorted((*reduced, cand.item.id), key=lambda x: int(x)))
                     if constraints.require_boots and not item_groups.has_boots(swapped):
                         continue
-                    res = evaluator.evaluate(swapped)
-                    if res is None:
+                    if swapped in swapped_seen:
                         continue
-                    record_if_complete(swapped, res)
-                    rkey = _rank_key(res, objective)
-                    if rkey > best_key:
-                        best_local = res
-                        best_key = rkey
-                        improved = True
+                    swapped_seen.add(swapped)
+                    swapped_keys.append(swapped)
+
+            from .parallel import evaluate_many
+
+            swap_results = dict(
+                evaluate_many(
+                    evaluator,
+                    swapped_keys,
+                    jobs=getattr(constraints, "jobs", 1),
+                    context={
+                        "objective": objective,
+                        "slots": getattr(constraints, "slots", 6),
+                        "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                        "secondary_objective": getattr(constraints, "secondary_objective", None),
+                    },
+                )
+            )
+            for swapped in swapped_keys:
+                res = swap_results.get(swapped)
+                if res is None and swapped not in swap_results:
+                    res = evaluator.evaluate(swapped)
+                if res is None:
+                    continue
+                record_if_complete(swapped, res)
+                rkey = _rank_key(res, objective)
+                if rkey > best_key:
+                    best_local = res
+                    best_key = rkey
+                    improved = True
             current = best_local
 
     return list(all_valid_results.values()), pruned_illegal, pruned_budget, pruned_beam
