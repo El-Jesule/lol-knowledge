@@ -31,6 +31,7 @@ Toda respuesta (tanto correcta como de error) devuelve un sobre uniforme:
   "inputs": {},
   "assumptions": [],
   "not_modelled": [],
+  "buffs": [],
   "result": {},
   "explanation_contract": {
     "must_cite_labels": true,
@@ -141,6 +142,26 @@ Uso equivalente desde CLI:
 .\.venv\Scripts\python.exe -m lol_knowledge doctor --champion Jinx --level 16 --items 3031,3072,6670 --target-armor 100 --target-mr 100 --target-max-health 2500 --json
 ```
 
+### Buffs neutrales de la Grieta (v1.6.0, `MEC-32`)
+
+`stats`, `ability`, `rotation`, `survive`, `duel` y `optimize` aceptan un parámetro opcional `buffs`: una lista de cadenas `"<id>[=<stacks>]"` o de objetos `{"id": "<id>", "stacks": <entero>}`.
+
+| Buff | Stacks | Etiqueta |
+|---|---|---|
+| `infernal`, `mountain`, `ocean`, `cloud`, `hextech`, `chemtech` | `0..4` | `Pendiente de verificación` |
+| `infernal_soul`, `mountain_soul`, `ocean_soul`, `cloud_soul`, `hextech_soul`, `chemtech_soul` | `0..1` | `Pendiente de verificación` |
+| `elder`, `baron`, `blue_buff`, `red_buff` | `0..1` | `Pendiente de verificación` |
+
+```json
+{
+  "schema": "lol-knowledge-contract/1",
+  "operation": "stats",
+  "params": { "champion": "Senna", "level": 11, "buffs": ["infernal=2", { "id": "blue_buff" }] }
+}
+```
+
+El sobre devuelve siempre `"buffs"` (vacío si no se declara). Cada entrada incluye `id`, `name`, `stacks`, `label`, `effect_status: "not_applied"`, `applied: false` y el motivo, y las notas se añaden a `not_modelled`. **Limitación declarada:** los amplificadores del parche 16.23 no están confirmados en el repositorio, así que el buff se valida y se declara pero **no se aplica** a ningún cálculo; la IA debe reportarlo como `Pendiente de verificación` y nunca como un bonus. Un ID desconocido, stacks fuera de rango o un tipo incorrecto devuelven `ok: false` con `error.code: "invalid_input"`. En `duel` la declaración es de equipo y se comparte entre ambos luchadores. Detalle en [Buffs neutrales de la Grieta](mechanics/map-buffs.md).
+
 ### Uso desde CLI
 
 ```powershell
@@ -162,6 +183,7 @@ El servidor implementa **Model Context Protocol (JSON-RPC 2.0 sobre `stdio`)** u
   - Desde `1.0.0`, las operaciones de hoja/combate admiten `elixir` (`2138`/`2139`/`2140`) y `ornn_item`; `lol_rotation` admite `windows` (ventanas de tiempo exactas en segundos); y `lol_optimize` admite `elixir`, `ornn_upgrade`, `purchase_curve`, `gold_checkpoints` y rotación automática (`auto_steps`) cuando se omite `steps`.
   - Desde `1.4.0`, `lol_optimize` admite además `profile`, `min_stats`, `max_stats`, `secondary_objective`, `pareto_with_identity` y `jobs`, amplía `objective` con `move_speed`, `ability_haste` y `shield_and_heal_output`, y devuelve `pareto_builds` / `verified_pareto` / `pending_pareto`.
   - Desde `1.5.0`, `lol_optimize` admite `threshold`, `optimize_curve`, `curve_weights`, `min_cycles`, `scenario`, `miss_slots` y `skillshot_reliability`, y devuelve `threshold`, `curve_metrics`, `back_smoothness`, `reliability` y `game_state`; la nueva herramienta `lol_doctor` audita una build declarada con una sola llamada (`champion`, `level`, `items`, `target` y, opcionalmente, `threshold`).
+  - Desde `1.6.0`, `lol_stats`, `lol_ability`, `lol_rotation`, `lol_survive`, `lol_duel` y `lol_optimize` admiten `buffs` (`MEC-32`) y devuelven el sobre con `buffs` y `applied: false` mientras el amplificador siga `Pendiente de verificación`.
 - **Prompts (`prompts/list`):** `translate_scenario` (`IA-02`) y `explain_result` (`IA-03`).
 - **Recursos (`resources/list`):** `lol-knowledge://index` y `lol-knowledge://ai-layer`.
 

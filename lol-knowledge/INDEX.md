@@ -1,7 +1,7 @@
 # Índice de la base de conocimiento
 
 - **Parche:** 16.23.1
-- **Última actualización:** 2026-11-25
+- **Última actualización:** 2026-11-29
 
 ## Por intención
 
@@ -30,6 +30,7 @@
 | Calcular escudos, curación de efectos, Heridas graves y poder de curaciones y escudos | [Supervivencia](mechanics/survival.md) |
 | Simular cuánto aguanta un campeón (daño recibido, tiempo hasta morir, Sterak, Revestimiento de huesos) | `python -m lol_knowledge survive` y [Supervivencia](mechanics/survival.md) |
 | Simular un duelo 1v1 determinista acoplado (ataques, habilidades, CC con tenacidad, purgas, defensivos, hechizos, quemaduras, estasis) | `python -m lol_knowledge duel` y [Simulador de duelo 1v1](mechanics/duel.md) |
+| Declarar dragones, almas, Anciano, Barón o mejoras azul/roja (`--buff`, `buffs` en contrato y MCP) | [Buffs neutrales de la Grieta](mechanics/map-buffs.md) |
 | Calcular la tenacidad y cómo se combinan sus fuentes | [Tenacidad](mechanics/tenacity.md) |
 | Calcular la regeneración de vida y maná | [Regeneración](mechanics/regeneration.md) |
 | Calcular costes de habilidades, reservas (maná, energía, vida), Segador de esencia y Claridad mental | [Recursos y costes](mechanics/resources.md) |
@@ -71,6 +72,8 @@
 **9 de 9 hechizos de invocador de la Grieta modelados** ([Hechizos de invocador](mechanics/summoner-spells.md)): Prender, Barrera, Curar, Extenuación, Aplastar (`tier 0/1/2` y PvP), Fantasmal, Limpiar, Destello y Teleportar / Teleportar desatado extraídos de `Global.wad.client:shared` (`16.23`), integrados en `stats`, `rotation` (`summoner:<hechizo>`), `survive`, `duel`, `optimize`, `contract` y `mcp`.
 
 **Simulador de duelo 1v1 determinista con bloqueos por control de masas** ([Simulador de duelo 1v1](mechanics/duel.md), [`duel-simulator.md`](../odd/tasks/duel-simulator.md)): motor acoplado sobre reloj exacto `Fraction` reutilizando `rotation/` y `defense/` sin doble conteo, con `112/173` campeones (`148` habilidades, `154` `cc_effects` declarativos compilados desde el cliente `16.23`), tenacidad con suelo de `0,3 s`, purgas (*Limpiar*, QSS, `Alistar R`, `Gangplank W`, `Olaf R`, `Rengar W.empowered`, `Milio R`), inmunidades (`Olaf R`, `Fiora W`, `Morgana E`) e interceptación por escudo de hechizos; modos `scripted_then_attack`, `strict_scripted` y `priority_loop`, desempates `simultaneous` (invariante de simetría), `a_first` y `b_first`, expuesto en CLI (`duel`), contrato JSON (`operation: "duel"`), servidor MCP (`lol_duel`) y optimizador (`--objective duel`).
+
+**Barrido completo del plantel a nivel 11 y 16 (`v1.6.0`, `DAT-04`/`MEC-17`):** los `173` campeones (incluida **Senna**, con `mist_stacks=0` por defecto y su DA oficial desbloqueado) se verifican en `stats`, `rotation`, `duel` y `optimize` a ambos niveles: `1.384` ejecuciones sin excepciones inesperadas y **sin ninguna estadística de combate bloqueada**. Los únicos `blocked` son `mana` y `mana_regen` en los `56` campeones sin maná (`the champion's resource is ...; only mana is modelled`), que no son estadísticas de combate. El `100 %` de los casos de habilidad de los `173` `kit.json` declara `aoe` explícito. Buffs neutrales de la Grieta en [Buffs neutrales de la Grieta](mechanics/map-buffs.md).
 
 El modelo de objetos cubre los **218 objetos comprables de la Grieta** con revisión completa (**218/218 en `effect_review: complete`**, `0` pendientes): **174 entradas curadas** en `catalog.json` (`catalog_version: 28`; `166` objetos con `234` efectos documentados: `185` `evaluable`, `1` `partially_evaluable` y `48` `excluded` de utilidad pura no combativa, más las `4` transformaciones de Lágrima `3040`, `3042`, `3121` y `2530` y `52` objetos solo de estadísticas), los **3 elixires de la Grieta** (`2138` Hierro, `2139` Brujería, `2140` Cólera) y la **mejora de obra maestra de Ornn** (`OrnnP.DataValues` `16.23`, `1000 g` en estadísticas exactas sobre un único objeto completado no-botas; [`engine-v1.md`](../odd/tasks/engine-v1.md)). Las cifras que Data Dragon no publica se registran con fuente citada: la wiki (`secondary`) o los datos del cliente 16.23 (`derived`, `corroborated` si coinciden). Los límites están en [Modelo de objetos](objects/README.md).
 

@@ -1,7 +1,7 @@
 # Fase `v1.6` — Cobertura Completa de Plantel (`AoE`, Senna, Mascotas) y Contexto de Mapa
 
 - **Versión objetivo:** `1.6.0`
-- **Estado:** Planificada — pendiente de implementación
+- **Estado:** Implementada y validada en `feat/v1-6-roster-and-map-context` — pendiente de integración en `integration` y promoción a `dev`
 - **Prerrequisitos:** `v1.5.0` completada e integrada en `dev`
 - **Rama sugerida:** `feat/v1-6-roster-and-map-context`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`DAT-03`, `DAT-04`, `MEC-17`, `MEC-32`, `CH-Z-02..04`, `CH-A-02`)
@@ -59,7 +59,23 @@ Antes de que `v2.0` pueda evaluar cualquier sala real de Selección de Campeones
 .\.venv\Scripts\python.exe -m lol_knowledge validate
 ```
 
-- [ ] `stats`, `rotation`, `duel` y `optimize` funcionan para **los 173 campeones a nivel 11 y 16** (incluida **Senna**) sin ninguna estadística de combate bloqueada.
-- [ ] `100 %` de los casos de habilidad en los `173` `kit.json` tienen `aoe` (`true` o `false`) explícito.
-- [ ] Tests de `map_buffs.py` verificando amplificadores de Dragón Infernal/Montaña (interacción con Rabadon y Condicionamiento), quemadura verdadera de Mejora Roja/Anciano y aceleración de Mejora Azul/Hextech.
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`).
+- [x] `stats`, `rotation`, `duel` y `optimize` funcionan para **los 173 campeones a nivel 11 y 16** (incluida **Senna**) sin ninguna estadística de combate bloqueada.
+- [x] `100 %` de los casos de habilidad en los `173` `kit.json` tienen `aoe` (`true` o `false`) explícito.
+- [ ] Tests de `map_buffs.py` verificando amplificadores de Dragón Infernal/Montaña (interacción con Rabadon y Condicionamiento), quemadura verdadera de Mejora Roja/Anciano y aceleración de Mejora Azul/Hextech. **Bloqueado:** los amplificadores del parche 16.23 no están confirmados en el repositorio (`Pendiente de verificación`), así que no existen valores que testear; sólo se prueban el parser, la validación y la declaración `applied: false`.
+- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`). **Pendiente de revisión:** el trabajo permanece en `feat/v1-6-roster-and-map-context`.
+
+## 5. Resultados medidos (2026-11-29)
+
+Mediciones obtenidas en la rama `feat/v1-6-roster-and-map-context` con el intérprete del venv:
+
+- **Barrido del plantel:** `173` campeones × `2` niveles (`11` y `16`) × `4` operaciones (`stats`, `rotation`, `duel`, `optimize`) = **`1.384` ejecuciones**, `0` excepciones inesperadas y `0` resultados `ok: false`. `tests/test_v1_6_roster_and_parity.py` recorre los `173` `kit.json` reales (incluida Senna).
+- **Estadísticas de combate bloqueadas:** `0`. Los únicos `blocked` son `mana` y `mana_regen` en los `56` campeones sin maná (`224` entradas contando ambos niveles), con motivo `only mana is modelled`; no son estadísticas de combate y no cuentan como fallo.
+- **Senna (`DAT-04`):** `attack_damage` resuelto y positivo a nivel `11` y `16` (`mist_stacks=0` por defecto, con nota explícita); `rotation`, `duel` y `optimize` ejecutan sin bloqueo.
+- **Cobertura `aoe` (`MEC-17`):** `173/173` `kit.json` con `aoe` booleano explícito en todos sus casos (`tests/test_aoe_coverage.py`).
+- **Paridad de buffs (`MEC-32`):** `--buff` presente en los `6` subcomandos, `buffs` validado en el contrato con `invalid_input` estructurado (ID desconocido, stacks fuera de rango, tipos incorrectos) y `buffs` en las `6` herramientas MCP; el sobre devuelve siempre `buffs` y las notas van a `not_modelled`.
+- **Versión:** `__version__ = "1.6.0"`; los asserts de versión de `tests/test_v1_4_interface_parity.py` y `tests/test_v1_5_interface_parity.py` se actualizan a `1.6.0`.
+- **Suite completa:** `1.724` pruebas `tests/` y `245` pruebas `research/tests` en verde tras corregir `3` asserts obsoletos de `tests/test_scenario.py` y `tests/test_rotation_healing.py` que todavía esperaban la degradación a `Pendiente de verificación` por `aoe` sin declarar (fallaban ya en `edeb091`, antes de esta sesión). Ahora comprueban la ruta resuelta de un caso declarado y conservan la ruta no declarada con un `kit` sintético (`aoe=None`), sin debilitar la cobertura.
+
+### Limitación declarada
+
+Los amplificadores numéricos de dragones, almas, Anciano, Barón y mejoras azul/roja siguen **`Pendiente de verificación`**: no hay valores confirmados en el repositorio ni en `data/current/`. Para no inventar datos, `--buff`/`buffs` validan y declaran el buff, lo serializan con `label: "Pendiente de verificación"`, `applied: false` y `effect_status: "not_applied"`, y añaden la limitación a `not_modelled`/`stderr`. Aplicar el bonus queda fuera de esta fase hasta incorporar los valores del cliente con trazabilidad.
