@@ -99,7 +99,8 @@
               "source": "Characters/Urgot/Spells/UrgotPassiveAbility/UrgotPassive · mSpellCalculations.PercentHPRatio × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_urgotpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -256,7 +257,8 @@
               "source": "Characters/Urgot/Spells/UrgotQAbility/UrgotQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_urgotq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -307,7 +309,8 @@
               "source": "Characters/Urgot/Spells/UrgotWAbility/UrgotW.mSpellCalculations.DamagePerShot (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_urgotw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -358,7 +361,8 @@
               "source": "Characters/Urgot/Spells/UrgotEAbility/UrgotE.mSpellCalculations.EDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_urgote_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -473,7 +477,8 @@
               "source": "Characters/Urgot/Spells/UrgotRAbility/UrgotR.mSpellCalculations.RCalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_urgotr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -139,7 +139,8 @@
               "source": "Characters/Maokai/Spells/MaokaiQAbility/MaokaiQ · DataValues.BasePercentHealth × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_maokaiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -190,7 +191,8 @@
               "source": "Characters/Maokai/Spells/MaokaiWAbility/MaokaiW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_maokaiw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -274,7 +276,8 @@
               "source": "Characters/Maokai/Spells/MaokaiEAbility/MaokaiE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_maokaie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "brush",
@@ -329,7 +332,8 @@
               "source": "Characters/Maokai/Spells/MaokaiEAbility/MaokaiE.mSpellCalculations.TotalEmpoweredDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_maokaie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -378,7 +382,8 @@
               "source": "Characters/Maokai/Spells/MaokaiRAbility/MaokaiR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_maokair_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -50,7 +50,8 @@
               "source": "Characters/Quinn/Spells/QuinnPassiveAbility/QuinnPassive.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_quinnpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -121,7 +122,8 @@
               "source": "Characters/Quinn/Spells/QuinnQAbility/QuinnQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_quinnq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -181,7 +183,8 @@
               "source": "Characters/Quinn/Spells/QuinnEAbility/QuinnE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_quinne_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -230,7 +233,8 @@
               "source": "Characters/Quinn/Spells/QuinnRAbility/QuinnR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_quinnr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

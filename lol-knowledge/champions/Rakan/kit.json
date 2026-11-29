@@ -121,7 +121,8 @@
               "source": "Characters/Rakan/Spells/RakanQAbility/RakanQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rakanq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -205,7 +206,8 @@
               "source": "Characters/Rakan/Spells/RakanWAbility/RakanW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rakanw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -315,7 +317,8 @@
               "source": "Characters/Rakan/Spells/RakanRAbility/RakanR.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rakanr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

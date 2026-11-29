@@ -49,7 +49,8 @@
               "source": "Characters/Yunara/Spells/YunaraPassiveAbility/YunaraPassive.mSpellCalculations.Calc_Damage_Amp (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunarap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -100,7 +101,8 @@
               "source": "Characters/Yunara/Spells/YunaraQAbility/YunaraQ.mSpellCalculations.Calc_Passive_Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active_on_hit",
@@ -141,7 +143,8 @@
               "source": "Characters/Yunara/Spells/YunaraQAbility/YunaraQ.mSpellCalculations.Calc_Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "spread",
@@ -167,7 +170,8 @@
               "source": "Characters/Yunara/Spells/YunaraQAbility/YunaraQ.mSpellCalculations.Calc_Damage_Spread (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -254,7 +258,8 @@
               "source": "Characters/Yunara/Spells/YunaraWAbility/YunaraW.mSpellCalculations.Calc_Damage_Initial (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "dps",
@@ -318,7 +323,8 @@
               "source": "Characters/Yunara/Spells/YunaraWAbility/YunaraW.mSpellCalculations.Calc_Damage_Per_Second (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -412,7 +418,8 @@
               "source": "Characters/Yunara/Spells/YunaraRAbility/YunaraR.mSpellCalculations.Calc_RW_Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yunaraw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

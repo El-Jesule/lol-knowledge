@@ -80,7 +80,8 @@
               "source": "Characters/Nilah/Spells/NilahQAbility/NilahQ.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nilahq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -205,7 +206,8 @@
               "source": "Characters/Nilah/Spells/NilahEAbility/NilahE.mSpellCalculations.DashDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nilahe_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -263,7 +265,8 @@
               "source": "Characters/Nilah/Spells/NilahRAbility/NilahR.mSpellCalculations.DamagePerTickCalcTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nilahr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "burst",
@@ -302,7 +305,8 @@
               "source": "Characters/Nilah/Spells/NilahRAbility/NilahR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nilahr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

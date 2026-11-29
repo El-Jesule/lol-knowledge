@@ -41,7 +41,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniPassiveAbility/SejuaniPassive · PercentHPDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuanipassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -125,7 +126,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniQAbility/SejuaniQ.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuaniq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -203,7 +205,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniWAbility/SejuaniW.mSpellCalculations.FirstHitDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "second_hit",
@@ -258,7 +261,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniWAbility/SejuaniW.mSpellCalculations.SecondHitDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -362,7 +366,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniWAbility/SejuaniW.mSpellCalculations.SecondHitDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -413,7 +418,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniEAbility/SejuaniE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuanie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -475,7 +481,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniRAbility/SejuaniR.mSpellCalculations.MinorDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuanir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "far",
@@ -514,7 +521,8 @@
               "source": "Characters/Sejuani/Spells/SejuaniRAbility/SejuaniR.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sejuanir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

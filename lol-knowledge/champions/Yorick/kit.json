@@ -64,7 +64,8 @@
               "source": "Characters/Yorick/Spells/YorickQAbility/YorickQ.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yorickq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -210,7 +211,8 @@
               "source": "Characters/Yorick/Spells/YorickEAbility/YorickE · mSpellCalculations.Calc_HealthDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yoricke_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -281,7 +283,8 @@
               "source": "Characters/Yorick/Spells/YorickRAbility/YorickR.mSpellCalculations.YorickBigGhoulDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yorickr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "mark_proc",
@@ -316,7 +319,8 @@
               "source": "Characters/Yorick/Spells/YorickRAbility/YorickR · DataValues.RMarkDamagePercent % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yorickr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -59,7 +59,8 @@
               "source": "Characters/Lulu/Spells/LuluPassiveAbility/LuluPassive.mSpellCalculations.CombinedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lulupassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -154,7 +155,8 @@
               "source": "Characters/Lulu/Spells/LuluQAbility/LuluQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_luluq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "second_bolt",
@@ -195,7 +197,8 @@
               "source": "Characters/Lulu/Spells/LuluQAbility/LuluQ.mSpellCalculations.BonusMissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_luluq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -347,7 +350,8 @@
               "source": "Characters/Lulu/Spells/LuluEAbility/LuluE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lulue_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

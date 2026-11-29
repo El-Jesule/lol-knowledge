@@ -60,7 +60,8 @@
               "source": "Characters/Aurora/Spells/AuroraPassiveAbility/AuroraPassive · ProcDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "buff_aurorap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -209,7 +210,8 @@
               "source": "Characters/Aurora/Spells/AuroraQAbility/AuroraQ.mSpellCalculations.damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_auroraq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast_max",
@@ -251,7 +253,8 @@
               "damage_type_source": "spell_auroraq_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -342,7 +345,8 @@
               "source": "Characters/Aurora/Spells/AuroraEAbility/AuroraE.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurorae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -391,7 +395,8 @@
               "source": "Characters/Aurora/Spells/AuroraRAbility/AuroraR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurorar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

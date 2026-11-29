@@ -114,7 +114,8 @@
               "source": "Characters/Sivir/Spells/SivirQAbility/SivirQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sivirq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -156,7 +157,8 @@
               "source": "Characters/Sivir/Spells/SivirWAbility/SivirW.mSpellCalculations.BounceDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sivirw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

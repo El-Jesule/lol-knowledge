@@ -68,7 +68,8 @@
               "source": "Characters/Sona/Spells/SonaPassiveAbility/SonaPassive.mSpellCalculations.PowerChordDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sonapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

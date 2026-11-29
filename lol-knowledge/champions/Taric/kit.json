@@ -59,7 +59,8 @@
               "source": "Characters/Taric/Spells/TaricPassiveAbility/TaricPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_taricpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -269,7 +270,8 @@
               "source": "Characters/Taric/Spells/TaricEAbility/TaricE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tarice_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

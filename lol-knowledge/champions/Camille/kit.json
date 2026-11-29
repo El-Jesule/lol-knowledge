@@ -122,7 +122,8 @@
               "source": "Characters/Camille/Spells/CamilleQAbility/CamilleQ.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_camilleq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast_early",
@@ -155,7 +156,8 @@
               "damage_type_source": "spell_camilleq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "recast_empowered",
@@ -197,7 +199,8 @@
               "damage_type_source": "spell_camilleq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -272,7 +275,8 @@
               "source": "Characters/Camille/Spells/CamilleWAbility/CamilleW.mSpellCalculations.BaseDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_camillew_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "outer",
@@ -359,7 +363,8 @@
               "source": "Characters/Camille/Spells/CamilleWAbility/CamilleW · OuterEdgeTooltip × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_camillew_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -427,7 +432,8 @@
               "source": "Characters/Camille/Spells/CamilleEAbility/CamilleE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_camillee_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -507,7 +513,8 @@
               "source": "Characters/Camille/Spells/CamilleRAbility/CamilleR · DataValues.RPercentCurrentHPDamage % × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_camiller_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

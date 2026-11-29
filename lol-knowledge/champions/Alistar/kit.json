@@ -88,7 +88,8 @@
               "source": "Characters/Alistar/Spells/PulverizeAbility/Pulverize.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pulverize_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -152,7 +153,8 @@
               "source": "Characters/Alistar/Spells/HeadbuttAbility/Headbutt.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_headbutt_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -203,7 +205,8 @@
               "source": "Characters/Alistar/Spells/AlistarEAbility/AlistarE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alistare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered_attack",
@@ -238,7 +241,8 @@
               "source": "Characters/Alistar/Spells/AlistarEAbility/AlistarE.mSpellCalculations.AttackBonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_alistare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

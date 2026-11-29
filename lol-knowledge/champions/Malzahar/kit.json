@@ -101,7 +101,8 @@
               "source": "Characters/Malzahar/Spells/MalzaharQAbility/MalzaharQ.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_malzaharq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -180,7 +181,8 @@
               "source": "Characters/Malzahar/Spells/MalzaharEAbility/MalzaharE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_malzahare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -230,7 +232,8 @@
               "damage_type_source": "spell_malzaharr_tooltip <magicDamage>"
             }
           ],
-          "channel_duration": 2.5
+          "channel_duration": 2.5,
+          "aoe": false
         },
         {
           "id": "zone_dps",
@@ -284,7 +287,8 @@
               "source": "Characters/Malzahar/Spells/MalzaharRAbility/MalzaharR · mSpellCalculations.ZoneDamageTooltip % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_malzaharr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

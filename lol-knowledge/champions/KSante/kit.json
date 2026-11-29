@@ -51,7 +51,8 @@
               "source": "Characters/KSante/Spells/KSantePAbility/KSanteP · DataValues.FlatDamage + mSpellCalculations.PercentHealthDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ksantep_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -144,7 +145,8 @@
               "source": "Characters/KSante/Spells/KSanteQAbility/KSanteQ.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ksanteq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -200,7 +202,8 @@
               "damage_type_source": "spell_ksanteq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -302,7 +305,8 @@
               "source": "Characters/KSante/Spells/KSanteWAbility/KSanteW · DataValues.BaseDamage + mSpellCalculations.TotalMaxHealthDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ksantew_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -408,7 +412,8 @@
               "source": "Characters/KSante/Spells/KSanteRAbility/KSanteR · DataValues.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ksanter_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "wall_slam",
@@ -447,7 +452,8 @@
               "source": "Characters/KSante/Spells/KSanteRAbility/KSanteR.mSpellCalculations.TotalDamageSlamDown (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ksanter_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

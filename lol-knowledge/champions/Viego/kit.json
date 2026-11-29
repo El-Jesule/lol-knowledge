@@ -154,7 +154,8 @@
               "source": "Characters/Viego/Spells/ViegoQAbility/ViegoQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viegoq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "double_strike",
@@ -201,7 +202,8 @@
             }
           ],
           "applies_on_hit": true,
-          "can_crit": true
+          "can_crit": true,
+          "aoe": false
         },
         {
           "id": "on_hit",
@@ -240,7 +242,8 @@
             }
           ],
           "can_crit": true,
-          "crit_bonus_multiplier": 0.7
+          "crit_bonus_multiplier": 0.7,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -307,7 +310,8 @@
               "source": "Characters/Viego/Spells/ViegoWAbility/ViegoW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viegow_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -481,7 +485,8 @@
               "damage_type_source": "spell_viegor_tooltip <physicalDamage>"
             }
           ],
-          "applies_on_hit": true
+          "applies_on_hit": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

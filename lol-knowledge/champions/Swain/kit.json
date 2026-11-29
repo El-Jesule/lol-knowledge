@@ -81,7 +81,8 @@
               "source": "Characters/Swain/Spells/SwainQAbility/SwainQ.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "extra_bolt",
@@ -131,7 +132,8 @@
               "source": "Characters/Swain/Spells/SwainQAbility/SwainQ.mSpellCalculations.ExtraBoltDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max_5_bolts",
@@ -181,7 +183,8 @@
               "source": "Characters/Swain/Spells/SwainQAbility/SwainQ.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -230,7 +233,8 @@
               "source": "Characters/Swain/Spells/SwainWAbility/SwainW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swainw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -281,7 +285,8 @@
               "source": "Characters/Swain/Spells/SwainEAbility/SwainE.mSpellCalculations.SecondaryDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swaine_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -343,7 +348,8 @@
               "source": "Characters/Swain/Spells/SwainRAbility/SwainR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swainr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "demonflare",
@@ -383,7 +389,8 @@
               "damage_type_source": "spell_swainr_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

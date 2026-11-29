@@ -134,7 +134,8 @@
               "source": "Characters/Kled/Spells/KledQAbility/KledQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kledq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "yank",
@@ -184,7 +185,8 @@
               "source": "Characters/Kled/Spells/KledQAbility/KledQ.mSpellCalculations.TotalYankDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kledq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -279,7 +281,8 @@
               "source": "Characters/Kled/Spells/KledWAbility/KledW · DataValues.BaseFlatDamage + mSpellCalculations.PercentDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kledw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -346,7 +349,8 @@
               "source": "Characters/Kled/Spells/KledEAbility/KledE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_klede_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -388,7 +392,8 @@
               "damage_type_source": "spell_klede_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -469,7 +474,8 @@
               "source": "Characters/Kled/Spells/KledRAbility/KledR · mSpellCalculations.MinimumDamageTooltip % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kledr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -523,7 +529,8 @@
               "source": "Characters/Kled/Spells/KledRAbility/KledR · mSpellCalculations.MaximumChargeDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kledr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -96,7 +96,8 @@
               "source": "Characters/Trundle/Spells/TrundleTrollSmashAbility/TrundleTrollSmash.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_trundletrollsmash_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -238,7 +239,8 @@
               "source": "Characters/Trundle/Spells/TrundlePainAbility/TrundlePain · mSpellCalculations.TotalPercentHPDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_trundlepain_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

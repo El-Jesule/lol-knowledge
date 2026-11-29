@@ -40,7 +40,8 @@
               "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive.mSpellCalculations.BonusOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennapassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "mist_extract",
@@ -90,7 +91,8 @@
               "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive · mSpellCalculations.BonusCurentHealthDamage % × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennapassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -302,7 +304,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -405,7 +408,8 @@
               "source": "Characters/Senna/Spells/SennaWAbility/SennaW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennaw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -540,7 +544,8 @@
               "source": "Characters/Senna/Spells/SennaRAbility/SennaR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennar_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

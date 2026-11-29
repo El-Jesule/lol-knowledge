@@ -50,7 +50,8 @@
               "source": "Characters/Locke/Spells/LockePassiveAbility/LockePassive.mSpellCalculations.MinOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockepassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "on_hit_max",
@@ -86,7 +87,8 @@
               "source": "Characters/Locke/Spells/LockePassiveAbility/LockePassive.mSpellCalculations.MaxOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockepassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -172,7 +174,8 @@
               "source": "Characters/Locke/Spells/LockeQAbility/LockeQ.mSpellCalculations.MissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockeq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "nail",
@@ -219,7 +222,8 @@
               "source": "Characters/Locke/Spells/LockeQAbility/LockeQ.mSpellCalculations.NailDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockeq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -329,7 +333,8 @@
               "source": "Characters/Locke/Spells/LockeEAbility/LockeE.mSpellCalculations.DashDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "on_hit",
@@ -370,7 +375,8 @@
               "source": "Characters/Locke/Spells/LockeEAbility/LockeE.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lockee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -419,7 +425,8 @@
               "source": "Characters/Locke/Spells/LockeRAbility/LockeR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_locker_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

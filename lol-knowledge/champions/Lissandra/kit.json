@@ -68,7 +68,8 @@
               "source": "Characters/Lissandra/Spells/LissandraPassiveAbility/LissandraPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lissandrapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -119,7 +120,8 @@
               "source": "Characters/Lissandra/Spells/LissandraQAbility/LissandraQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lissandraq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -170,7 +172,8 @@
               "source": "Characters/Lissandra/Spells/LissandraWAbility/LissandraW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lissandraw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -240,7 +243,8 @@
               "source": "Characters/Lissandra/Spells/LissandraEAbility/LissandraE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lissandrae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -289,7 +293,8 @@
               "source": "Characters/Lissandra/Spells/LissandraRAbility/LissandraR.mSpellCalculations.CalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lissandrar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

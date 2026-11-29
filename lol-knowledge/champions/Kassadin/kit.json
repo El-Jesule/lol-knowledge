@@ -79,7 +79,8 @@
               "source": "Characters/Kassadin/Spells/NullLanceAbility/NullLance.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nulllance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -164,7 +165,8 @@
               "source": "Characters/Kassadin/Spells/NetherBladeAbility/NetherBlade.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_netherblade_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active",
@@ -205,7 +207,8 @@
               "source": "Characters/Kassadin/Spells/NetherBladeAbility/NetherBlade.mSpellCalculations.ActiveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_netherblade_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -256,7 +259,8 @@
               "source": "Characters/Kassadin/Spells/ForcePulseAbility/ForcePulse.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_forcepulse_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -319,7 +323,8 @@
               "source": "Characters/Kassadin/Spells/RiftWalkAbility/RiftWalk.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "per_stack",
@@ -372,7 +377,8 @@
               "source": "Characters/Kassadin/Spells/RiftWalkAbility/RiftWalk.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max_4_stacks",
@@ -481,7 +487,8 @@
               "source": "Characters/Kassadin/Spells/RiftWalkAbility/RiftWalk · 4 × mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

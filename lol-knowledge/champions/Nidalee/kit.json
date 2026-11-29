@@ -64,7 +64,8 @@
               "source": "Characters/Nidalee/Spells/JavelinTossAbility/JavelinToss.mSpellCalculations.HumanMinimumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_javelintoss_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "human_max",
@@ -114,7 +115,8 @@
               "source": "Characters/Nidalee/Spells/JavelinTossAbility/JavelinToss.mSpellCalculations.HumanMaximumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_javelintoss_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -165,7 +167,8 @@
               "source": "Characters/Nidalee/Spells/BushwhackAbility/Bushwhack.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_bushwhack_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -296,7 +299,8 @@
               "source": "Characters/Nidalee/Spells/AspectOfTheCougarAbility/AspectOfTheCougar.mSpellCalculations.TotalTakedownDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_takedown_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "cougar_pounce",
@@ -350,7 +354,8 @@
               "source": "Characters/Nidalee/Spells/AspectOfTheCougarAbility/AspectOfTheCougar.mSpellCalculations.TotalPounceDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pounce_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "cougar_swipe",
@@ -404,7 +409,8 @@
               "source": "Characters/Nidalee/Spells/AspectOfTheCougarAbility/AspectOfTheCougar.mSpellCalculations.TotalSwipeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_swipe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

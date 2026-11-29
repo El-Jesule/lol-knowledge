@@ -50,7 +50,8 @@
               "source": "Characters/Ambessa/Spells/AmbessaPassiveAbility/AmbessaPassive.mSpellCalculations.Calc_OnHit_Damage_Flat (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ambessap_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -497,7 +498,8 @@
               "source": "Characters/Ambessa/Spells/AmbessaEAbility/AmbessaE.mSpellCalculations.Calc_Damage_Flat (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ambessae_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -546,7 +548,8 @@
               "source": "Characters/Ambessa/Spells/AmbessaRAbility/AmbessaR.mSpellCalculations.Calc_Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ambessar_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [

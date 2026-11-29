@@ -42,7 +42,8 @@
               "source": "Characters/Aatrox/Spells/AatroxPassiveAbility/AatroxPassive · mSpellCalculations.PDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "passive_aatroxpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -160,7 +161,8 @@
               "source": "Characters/Aatrox/Spells/AatroxQAbility/AatroxQ.mSpellCalculations.QDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aatroxq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "sweetspot",
@@ -225,7 +227,8 @@
               "source": "Characters/Aatrox/Spells/AatroxQAbility/AatroxQ.mSpellCalculations.QEdgeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aatroxq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -289,7 +292,8 @@
               "source": "Characters/Aatrox/Spells/AatroxWAbility/AatroxW.mSpellCalculations.WDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aatroxw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

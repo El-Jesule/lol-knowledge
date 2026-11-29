@@ -50,7 +50,8 @@
               "source": "Characters/Vex/Spells/VexPAbility/VexP.mSpellCalculations.GloomProcCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vexp_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -101,7 +102,8 @@
               "source": "Characters/Vex/Spells/VexQAbility/VexQ.mSpellCalculations.QDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vexq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -150,7 +152,8 @@
               "source": "Characters/Vex/Spells/VexWAbility/VexW.mSpellCalculations.WDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vexw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -246,7 +249,8 @@
               "source": "Characters/Vex/Spells/VexEAbility/VexE.mSpellCalculations.EDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vexe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -295,7 +299,8 @@
               "source": "Characters/Vex/Spells/VexRAbility/VexR.mSpellCalculations.RDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vexr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -335,7 +340,8 @@
               "damage_type_source": "spell_vexr_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

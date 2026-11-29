@@ -87,7 +87,8 @@
               "source": "Characters/Veigar/Spells/VeigarBalefulStrikeAbility/VeigarBalefulStrike.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_veigarbalefulstrike_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -144,7 +145,8 @@
               "source": "Characters/Veigar/Spells/VeigarDarkMatterAbility/VeigarDarkMatter.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_veigardarkmatter_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -225,7 +227,8 @@
               "source": "Characters/Veigar/Spells/VeigarRAbility/VeigarR.mSpellCalculations.MinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_veigarr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -277,7 +280,8 @@
               "source": "Characters/Veigar/Spells/VeigarRAbility/VeigarR.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_veigarr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

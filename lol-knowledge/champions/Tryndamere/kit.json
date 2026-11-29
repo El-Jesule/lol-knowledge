@@ -151,7 +151,8 @@
               "source": "Characters/Tryndamere/Spells/TryndamereEAbility/TryndamereE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tryndameree_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

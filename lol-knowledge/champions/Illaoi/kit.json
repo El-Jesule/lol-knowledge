@@ -73,7 +73,8 @@
               "source": "Characters/Illaoi/Spells/IllaoiQAbility/IllaoiQ.mSpellCalculations.TentacleDamageTotal (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_illaoiq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -139,7 +140,8 @@
               "source": "Characters/Illaoi/Spells/IllaoiWAbility/IllaoiW · mSpellCalculations.HealthPercentTotal % × vida máxima del objetivo (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_illaoiw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -197,7 +199,8 @@
               "source": "Characters/Illaoi/Spells/IllaoiRAbility/IllaoiR.mSpellCalculations.DamageCalc (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_illaoir_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

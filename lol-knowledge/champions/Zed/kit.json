@@ -111,7 +111,8 @@
               "source": "Characters/Zed/Spells/ZedQAbility/ZedQ.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zedq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "passthrough",
@@ -161,7 +162,8 @@
               "source": "Characters/Zed/Spells/ZedQAbility/ZedQ.mSpellCalculations.PassThroughDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zedq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -221,7 +223,8 @@
               "source": "Characters/Zed/Spells/ZedEAbility/ZedE.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zede_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -257,7 +260,8 @@
               "source": "Characters/Zed/Spells/ZedRAbility/ZedR.mSpellCalculations.RCalculatedDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zedr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

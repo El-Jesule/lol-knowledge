@@ -80,7 +80,8 @@
               "source": "Characters/Kennen/Spells/KennenShurikenHurlMissile1Ability/KennenShurikenHurlMissile1.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kennenshurikenhurlmissile1_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -149,7 +150,8 @@
               "source": "Characters/Kennen/Spells/KennenBringTheLightAbility/KennenBringTheLight.mSpellCalculations.TotalDamagePassive (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kennenbringthelight_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active",
@@ -190,7 +192,8 @@
               "source": "Characters/Kennen/Spells/KennenBringTheLightAbility/KennenBringTheLight.mSpellCalculations.TotalDamageActive (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kennenbringthelight_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -239,7 +242,8 @@
               "source": "Characters/Kennen/Spells/KennenLightningRushAbility/KennenLightningRush.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kennenlightningrush_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -324,7 +328,8 @@
               "source": "Characters/Kennen/Spells/KennenShurikenStormAbility/KennenShurikenStorm.mSpellCalculations.PerTickDamageCalculated (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kennenshurikenstorm_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

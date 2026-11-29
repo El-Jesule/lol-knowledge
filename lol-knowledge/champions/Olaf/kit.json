@@ -134,7 +134,8 @@
               "source": "Characters/Olaf/Spells/OlafAxeThrowCastAbility/OlafAxeThrowCast.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_olafaxethrowcast_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -324,7 +325,8 @@
               "source": "Characters/Olaf/Spells/OlafRecklessStrikeAbility/OlafRecklessStrike.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_olafrecklessstrike_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

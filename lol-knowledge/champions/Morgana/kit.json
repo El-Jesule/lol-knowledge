@@ -81,7 +81,8 @@
               "source": "Characters/Morgana/Spells/MorganaQAbility/MorganaQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_morganaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -151,7 +152,8 @@
               "source": "Characters/Morgana/Spells/MorganaWAbility/MorganaW.mSpellCalculations.TotalMinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_morganaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "per_second_max",
@@ -210,7 +212,8 @@
               "source": "Characters/Morgana/Spells/MorganaWAbility/MorganaW.mSpellCalculations.TotalMaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_morganaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -320,7 +323,8 @@
               "source": "Characters/Morgana/Spells/MorganaRAbility/MorganaR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_morganar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -392,7 +396,8 @@
               "source": "Characters/Morgana/Spells/MorganaRAbility/MorganaR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_morganar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

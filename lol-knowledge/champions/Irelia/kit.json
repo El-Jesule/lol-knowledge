@@ -68,7 +68,8 @@
               "source": "Characters/Irelia/Spells/IreliaPassiveAbility/IreliaPassive.mSpellCalculations.OnHitBonus (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -193,7 +194,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -287,7 +289,8 @@
               "source": "Characters/Irelia/Spells/IreliaWAbility/IreliaW.mSpellCalculations.MinDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliaw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -342,7 +345,8 @@
               "source": "Characters/Irelia/Spells/IreliaWAbility/IreliaW.mSpellCalculations.MaxDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliaw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -472,7 +476,8 @@
               "source": "Characters/Irelia/Spells/IreliaEAbility/IreliaE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -534,7 +539,8 @@
               "source": "Characters/Irelia/Spells/IreliaRAbility/IreliaR.mSpellCalculations.MissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "wall",
@@ -573,7 +579,8 @@
               "source": "Characters/Irelia/Spells/IreliaRAbility/IreliaR.mSpellCalculations.ZoneDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ireliar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

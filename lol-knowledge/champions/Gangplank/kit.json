@@ -50,7 +50,8 @@
               "source": "Characters/Gangplank/Spells/GangplankPassiveAbility/GangplankPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gangplankpassive_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -141,7 +142,8 @@
           "applies_on_hit": true,
           "triggers_spellblade": true,
           "can_crit": true,
-          "crit_bonus_multiplier": 1
+          "crit_bonus_multiplier": 1,
+          "aoe": false
         },
         {
           "id": "crit",
@@ -239,7 +241,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -388,7 +391,8 @@
               "source": "Characters/Gangplank/Spells/GangplankRAbility/GangplankR.mSpellCalculations.OneWaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gangplankr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "deaths_daughter",
@@ -427,7 +431,8 @@
               "source": "Characters/Gangplank/Spells/GangplankRAbility/GangplankR.mSpellCalculations.DeathsDaughterDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gangplankr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

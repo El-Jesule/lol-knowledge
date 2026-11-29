@@ -59,7 +59,8 @@
               "source": "Characters/MissFortune/Spells/MissFortunePassiveAbility/MissFortunePassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortunepassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -171,7 +172,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         },
         {
           "id": "crit_bounce",
@@ -283,7 +285,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -385,7 +388,8 @@
               "source": "Characters/MissFortune/Spells/MissFortuneScattershotAbility/MissFortuneScattershot.mSpellCalculations.TotalDamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortunee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "total",
@@ -435,7 +439,8 @@
               "source": "Characters/MissFortune/Spells/MissFortuneScattershotAbility/MissFortuneScattershot.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortunee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -500,7 +505,8 @@
             }
           ],
           "can_crit": true,
-          "crit_bonus_multiplier": 0.45
+          "crit_bonus_multiplier": 0.45,
+          "aoe": false
         },
         {
           "id": "crit_per_wave",
@@ -608,7 +614,8 @@
               "source": "Characters/MissFortune/Spells/MissFortuneBulletTimeAbility/MissFortuneBulletTime.mSpellCalculations.CritDamagePerWave (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missfortuner_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "total",
@@ -677,7 +684,8 @@
           ],
           "can_crit": true,
           "crit_bonus_multiplier": 0.45,
-          "channel_duration": 3
+          "channel_duration": 3,
+          "aoe": false
         }
       ],
       "passive_stats": [],

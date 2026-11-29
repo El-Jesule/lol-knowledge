@@ -50,7 +50,8 @@
               "source": "Characters/Kaisa/Spells/KaisaPassiveAbility/KaisaPassive.mSpellCalculations.PBaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "on_hit_per_stack",
@@ -86,7 +87,8 @@
               "source": "Characters/Kaisa/Spells/KaisaPassiveAbility/KaisaPassive.mSpellCalculations.PCurrentPerStackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "plasma_pop",
@@ -138,7 +140,8 @@
               "source": "Characters/Kaisa/Spells/KaisaPassiveAbility/KaisaPassive · mSpellCalculations.PExecutePercentage × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -288,7 +291,8 @@
               "source": "Characters/Kaisa/Spells/KaisaQAbility/KaisaQ.mSpellCalculations.TotalIndividualMissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "six_missiles",
@@ -352,7 +356,8 @@
               "source": "Characters/Kaisa/Spells/KaisaQAbility/KaisaQ · 2,25 × mSpellCalculations.TotalIndividualMissileDamage (1 + 5 × 25 %) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "twelve_missiles_evolved",
@@ -416,7 +421,8 @@
               "source": "Characters/Kaisa/Spells/KaisaQAbility/KaisaQ · 3,75 × mSpellCalculations.TotalIndividualMissileDamage (1 + 11 × 25 %) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -481,7 +487,8 @@
               "source": "Characters/Kaisa/Spells/KaisaWAbility/KaisaW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaisaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

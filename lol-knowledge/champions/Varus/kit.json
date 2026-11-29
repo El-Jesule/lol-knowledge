@@ -124,7 +124,8 @@
               "source": "Characters/Varus/Spells/VarusQAbility/VarusQ.mSpellCalculations.TotalDamageMin (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -183,7 +184,8 @@
               "source": "Characters/Varus/Spells/VarusQAbility/VarusQ.mSpellCalculations.TotalDamageMax (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -248,7 +250,8 @@
               "source": "Characters/Varus/Spells/VarusWAbility/VarusW.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "blight_1",
@@ -309,7 +312,8 @@
               "source": "Characters/Varus/Spells/VarusWAbility/VarusW · mSpellCalculations.PercentHPPerStack × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "blight_3",
@@ -379,7 +383,8 @@
               "source": "Characters/Varus/Spells/VarusWAbility/VarusW · mSpellCalculations.MaxPercentHPPerStack × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active_q_min",
@@ -418,7 +423,8 @@
               "source": "Characters/Varus/Spells/VarusWAbility/VarusW · mSpellCalculations.QEmpowerPercentHP × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active_q_max",
@@ -466,7 +472,8 @@
               "source": "Characters/Varus/Spells/VarusWAbility/VarusW · mSpellCalculations.MaxQEmpowerPercentHP × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -517,7 +524,8 @@
               "source": "Characters/Varus/Spells/VarusEAbility/VarusE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varuse_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -566,7 +574,8 @@
               "source": "Characters/Varus/Spells/VarusRAbility/VarusR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_varusr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

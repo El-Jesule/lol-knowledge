@@ -70,7 +70,8 @@
               "source": "Characters/Draven/Spells/DravenSpinningAbility/DravenSpinning.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dravenspinning_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -172,7 +173,8 @@
               "source": "Characters/Draven/Spells/DravenDoubleShotAbility/DravenDoubleShot.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dravendoubleshot_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -225,7 +227,8 @@
               "source": "Characters/Draven/Spells/DravenRCastAbility/DravenRCast.mSpellCalculations.RCalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dravenrcast_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both_passes",
@@ -305,7 +308,8 @@
               "source": "Characters/Draven/Spells/DravenRCastAbility/DravenRCast.mSpellCalculations.RCalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dravenrcast_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

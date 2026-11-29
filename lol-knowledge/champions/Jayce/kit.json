@@ -82,7 +82,8 @@
               "source": "Characters/Jayce/Spells/JayceToTheSkiesAbility/JayceToTheSkies.mSpellCalculations.Damage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaycetotheskies_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -134,7 +135,8 @@
               "source": "Characters/Jayce/Spells/JayceStaticFieldAbility/JayceStaticField.mSpellCalculations.Damage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaycestaticfield_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -198,7 +200,8 @@
               "source": "Characters/Jayce/Spells/JayceThunderingBlowAbility/JayceThunderingBlow · DataValues.PercHPDamage × vida máxima del objetivo (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaycethunderingblow_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

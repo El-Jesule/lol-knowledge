@@ -82,7 +82,8 @@
               "source": "Characters/Kayle/Spells/KaylePassiveAbility/KaylePassive.mSpellCalculations.PassiveWaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaylepassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -166,7 +167,8 @@
               "source": "Characters/Kayle/Spells/KayleQAbility/KayleQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kayleq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -317,7 +319,8 @@
               "source": "Characters/Kayle/Spells/KayleEAbility/KayleE.mSpellCalculations.EPassiveTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaylee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active_execute",
@@ -428,7 +431,8 @@
               "source": "Characters/Kayle/Spells/KayleEAbility/KayleE · (ActiveTotalExecuteDamage %) × vida que falta del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kaylee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -491,7 +495,8 @@
               "source": "Characters/Kayle/Spells/KayleRAbility/KayleR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kayler_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

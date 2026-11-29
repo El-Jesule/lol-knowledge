@@ -88,7 +88,8 @@
               "source": "Characters/Elise/Spells/EliseHumanQAbility/EliseHumanQ · DataValues.BaseDamage + mSpellCalculations.HumanPercentHealth % × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_elisehumanq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -139,7 +140,8 @@
               "source": "Characters/Elise/Spells/EliseHumanWAbility/EliseHumanW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_elisehumanw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -217,7 +219,8 @@
               "source": "Characters/Elise/Spells/EliseRAbility/EliseR.mSpellCalculations.PassiveTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_elisepassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "spiderling_attack",
@@ -257,7 +260,8 @@
               "source": "Characters/Elise/Spells/EliseRAbility/EliseR.mSpellCalculations.SpiderlingTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_eliser_jade_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -97,7 +97,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoPAbility/XinZhaoP.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaop_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -311,7 +312,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoQAbility/XinZhaoQ.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaoq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "all_three",
@@ -422,7 +424,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoQAbility/XinZhaoQ.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaoq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -489,7 +492,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoWAbility/XinZhaoW.mSpellCalculations.SlashDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "thrust",
@@ -544,7 +548,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoWAbility/XinZhaoW.mSpellCalculations.ThrustDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -634,7 +639,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoWAbility/XinZhaoW.mSpellCalculations.ThrustDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -685,7 +691,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoEAbility/XinZhaoE.mSpellCalculations.ChargeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -791,7 +798,8 @@
               "source": "Characters/XinZhao/Spells/XinZhaoRAbility/XinZhaoR · DataValues.PercentCurrentHealthDamage × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xinzhaor_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

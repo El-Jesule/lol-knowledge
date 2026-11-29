@@ -50,7 +50,8 @@
               "source": "Characters/Mel/Spells/MelPassiveAbility/MelPassive.mSpellCalculations.PassiveBonusMissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -134,7 +135,8 @@
               "source": "Characters/Mel/Spells/MelQAbility/MelQ.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "subsequent",
@@ -175,7 +177,8 @@
               "source": "Characters/Mel/Spells/MelQAbility/MelQ.mSpellCalculations.SubsequentDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "total",
@@ -282,7 +285,8 @@
               "source": "Characters/Mel/Spells/MelQAbility/MelQ.mSpellCalculations.TotalDamageTT (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -333,7 +337,8 @@
               "source": "Characters/Mel/Spells/MelWAbility/MelW.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "subsequent",
@@ -374,7 +379,8 @@
               "source": "Characters/Mel/Spells/MelWAbility/MelW.mSpellCalculations.SubsequentDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -498,7 +504,8 @@
               "source": "Characters/Mel/Spells/MelEAbility/MelE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mele_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "area_dps",
@@ -539,7 +546,8 @@
               "source": "Characters/Mel/Spells/MelEAbility/MelE.mSpellCalculations.AreaDamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mele_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -607,7 +615,8 @@
               "source": "Characters/Mel/Spells/MelRAbility/MelR.mSpellCalculations.UltFlatDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "ult_per_stack",
@@ -646,7 +655,8 @@
               "source": "Characters/Mel/Spells/MelRAbility/MelR.mSpellCalculations.UltStackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "overwhelm_base",
@@ -685,7 +695,8 @@
               "source": "Characters/Mel/Spells/MelRAbility/MelR.mSpellCalculations.PassiveFlatDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "overwhelm_per_stack",
@@ -724,7 +735,8 @@
               "source": "Characters/Mel/Spells/MelRAbility/MelR.mSpellCalculations.PassiveStackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

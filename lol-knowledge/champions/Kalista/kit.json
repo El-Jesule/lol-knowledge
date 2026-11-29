@@ -64,7 +64,8 @@
               "source": "Characters/Kalista/Spells/KalistaMysticShotAbility/KalistaMysticShot.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kalistamysticshot_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -138,7 +139,8 @@
               "source": "Characters/Kalista/Spells/KalistaExpungeWrapperAbility/KalistaExpungeWrapper.mSpellCalculations.NormalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kalistaexpungewrapper_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "extra_spear",
@@ -199,7 +201,8 @@
               "source": "Characters/Kalista/Spells/KalistaExpungeWrapperAbility/KalistaExpungeWrapper.mSpellCalculations.AdditionalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kalistaexpungewrapper_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

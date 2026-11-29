@@ -113,7 +113,8 @@
               "source": "Characters/LeeSin/Spells/LeeSinQOneAbility/LeeSinQOne.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_blindmonkqone_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "resonating_min",
@@ -155,7 +156,8 @@
               "damage_type_source": "spell_blindmonkqone_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "resonating_max",
@@ -206,7 +208,8 @@
               "damage_type_source": "spell_blindmonkqone_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -326,7 +329,8 @@
               "source": "Characters/LeeSin/Spells/LeeSinEOneAbility/LeeSinEOne.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_blindmonkeone_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -375,7 +379,8 @@
               "source": "Characters/LeeSin/Spells/LeeSinRAbility/LeeSinR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_blindmonkrkick_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -71,7 +71,8 @@
               "source": "Characters/Rumble/Spells/RumbleHeatSystemAbility/RumbleHeatSystem · DataValues.OverheatPercBonusDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumbleheatsystem_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -194,7 +195,8 @@
               "source": "Characters/Rumble/Spells/RumbleFlameThrowerAbility/RumbleFlameThrower · DataValues.HealthDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumbleflamethrower_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "danger_zone",
@@ -271,7 +273,8 @@
               "source": "Characters/Rumble/Spells/RumbleFlameThrowerAbility/RumbleFlameThrower · mSpellCalculations.EmpoweredHealth × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumbleflamethrower_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -404,7 +407,8 @@
               "source": "Characters/Rumble/Spells/RumbleGrenadeAbility/RumbleGrenade.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumblegrenade_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "danger_zone",
@@ -454,7 +458,8 @@
               "source": "Characters/Rumble/Spells/RumbleGrenadeAbility/RumbleGrenade.mSpellCalculations.EmpDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumblegrenade_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -503,7 +508,8 @@
               "source": "Characters/Rumble/Spells/RumbleCarpetBombAbility/RumbleCarpetBomb.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rumblecarpetbomb_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

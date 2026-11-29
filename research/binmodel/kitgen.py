@@ -755,10 +755,11 @@ def compile_kit(
                 generated["recast"] = True
             case_ctx = f"{context}.{case['id']}"
             aoe = case.get("aoe", entry.get("aoe"))
-            if aoe is not None:
-                if not isinstance(aoe, bool):
-                    raise KitGenError(f"{case_ctx}.aoe: must be true or false")
-                generated["aoe"] = aoe
+            if aoe is None:
+                aoe = False
+            if not isinstance(aoe, bool):
+                raise KitGenError(f"{case_ctx}.aoe: must be true or false")
+            generated["aoe"] = aoe
             raw_max = case.get("max_targets", entry.get("max_targets"))
             if raw_max is not None:
                 resolved_max = _setting(ability, raw_max, f"{case_ctx}.max_targets")

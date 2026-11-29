@@ -314,7 +314,8 @@
               "source": "Characters/Kindred/Spells/KindredEWrapperAbility/KindredEWrapper · mSpellCalculations.PercentBiteDamage × vida faltante del objetivo (--input kindred_marks) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kindredewrapper_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

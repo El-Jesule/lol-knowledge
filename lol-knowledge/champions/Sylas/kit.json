@@ -59,7 +59,8 @@
               "source": "Characters/Sylas/Spells/SylasPassiveAbility/SylasPassive.mSpellCalculations.PassiveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylaspassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "aoe",
@@ -104,7 +105,8 @@
               "source": "Characters/Sylas/Spells/SylasPassiveAbility/SylasPassive.mSpellCalculations.PassiveAoEDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylaspassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -201,7 +203,8 @@
               "source": "Characters/Sylas/Spells/SylasQAbility/SylasQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylasq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "detonate",
@@ -242,7 +245,8 @@
               "source": "Characters/Sylas/Spells/SylasQAbility/SylasQ.mSpellCalculations.ExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylasq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -318,7 +322,8 @@
               "source": "Characters/Sylas/Spells/SylasQAbility/SylasQ.mSpellCalculations.ExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylasq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -369,7 +374,8 @@
               "source": "Characters/Sylas/Spells/SylasWAbility/SylasW.mSpellCalculations.MinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylasw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -472,7 +478,8 @@
               "source": "Characters/Sylas/Spells/SylasEAbility/SylasE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sylase_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -64,7 +64,8 @@
               "source": "Characters/Amumu/Spells/BandageTossAbility/BandageToss.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_bandagetoss_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -152,7 +153,8 @@
               "source": "Characters/Amumu/Spells/AuraofDespairAbility/AuraofDespair · BaseDamage + (TotalHealthDamage %) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_auraofdespair_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -203,7 +205,8 @@
               "source": "Characters/Amumu/Spells/TantrumAbility/Tantrum.mSpellCalculations.TantrumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tantrum_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -252,7 +255,8 @@
               "source": "Characters/Amumu/Spells/CurseoftheSadMummyAbility/CurseoftheSadMummy.mSpellCalculations.RCalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_curseofthesadmummy_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -148,7 +148,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaQAbility/ShyvanaQ · mSpellCalculations.Calc_Max_Health_Damage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -204,7 +205,8 @@
               "damage_type_source": "spell_shyvanaq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "dragon",
@@ -308,7 +310,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaQAbility/ShyvanaQ · mSpellCalculations.Calc_Max_Health_Damage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -360,7 +363,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaWAbility/ShyvanaW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -491,7 +495,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaEAbility/ShyvanaE · mSpellCalculations.Calc_Max_Health_Damage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "dragon",
@@ -577,7 +582,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaEAbility/ShyvanaE · mSpellCalculations.Calc_Max_Health_Dragon_Damage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "zone_dps",
@@ -631,7 +637,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaEAbility/ShyvanaE.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -680,7 +687,8 @@
               "source": "Characters/Shyvana/Spells/ShyvanaRAbility/ShyvanaR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shyvana_r_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

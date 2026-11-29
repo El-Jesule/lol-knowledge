@@ -91,7 +91,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenQAbility/ZaahenQ.mSpellCalculations.InitialDamage (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -139,7 +140,8 @@
               "damage_type_source": "spell_zaahenq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -275,7 +277,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenWAbility/ZaahenW.mSpellCalculations.SecondaryDamage (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -324,7 +327,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenEAbility/ZaahenE.mSpellCalculations.BaseDamageCalc (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahene_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "edge",
@@ -401,7 +405,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenEAbility/ZaahenE · DataValues.PercentHPDamage × vida máxima del objetivo (texto del tooltip) (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahene_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -450,7 +455,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.mSpellCalculations.DamageEndCalc (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [

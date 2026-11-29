@@ -68,7 +68,8 @@
               "source": "Characters/Khazix/Spells/KhazixPassiveAbility/KhazixPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_khazixpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -119,7 +120,8 @@
               "source": "Characters/Khazix/Spells/KhazixQAbility/KhazixQ.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_khazixq_tooltip_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "isolated",
@@ -169,7 +171,8 @@
               "source": "Characters/Khazix/Spells/KhazixQAbility/KhazixQ.mSpellCalculations.IsoDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_khazixq_tooltip_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -220,7 +223,8 @@
               "source": "Characters/Khazix/Spells/KhazixWAbility/KhazixW.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_khazixw_tooltip_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -309,7 +313,8 @@
               "source": "Characters/Khazix/Spells/KhazixEAbility/KhazixE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_khazixe_tooltip_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

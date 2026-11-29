@@ -59,7 +59,8 @@
               "source": "Characters/Rell/Spells/RellPAbility/RellP.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rellp_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -154,7 +155,8 @@
               "source": "Characters/Rell/Spells/RellQAbility/RellQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rellq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -218,7 +220,8 @@
               "source": "Characters/Rell/Spells/RellW_DismountAbility/RellW_Dismount.mSpellCalculations.DismountDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rellw_dismount_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "mount_up_flip",
@@ -259,7 +262,8 @@
               "source": "Characters/Rell/Spells/RellW_DismountAbility/RellW_Dismount.mSpellCalculations.FlipDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rellw_mountup_tooltip3 <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -334,7 +338,8 @@
               "source": "Characters/Rell/Spells/RellEAbility/RellE · MaxHealthDamageCalc × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_relle_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -408,7 +413,8 @@
               "source": "Characters/Rell/Spells/RellRAbility/RellR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rellr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

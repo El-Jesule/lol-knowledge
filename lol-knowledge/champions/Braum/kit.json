@@ -49,7 +49,8 @@
               "source": "Characters/Braum/Spells/BraumPassiveAbility/BraumPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_braumpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "on_hit_post_stun",
@@ -93,7 +94,8 @@
               "source": "Characters/Braum/Spells/BraumPassiveAbility/BraumPassive.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_braumpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -202,7 +204,8 @@
               "source": "Characters/Braum/Spells/BraumQAbility/BraumQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_braumq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -425,7 +428,8 @@
               "source": "Characters/Braum/Spells/BraumRWrapperAbility/BraumRWrapper.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_braumrwrapper_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

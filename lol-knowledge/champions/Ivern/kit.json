@@ -64,7 +64,8 @@
               "source": "Characters/Ivern/Spells/IvernQAbility/IvernQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ivernq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -134,7 +135,8 @@
               "source": "Characters/Ivern/Spells/IvernWAbility/IvernW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ivernw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "on_hit_ally",
@@ -175,7 +177,8 @@
               "source": "Characters/Ivern/Spells/IvernWAbility/IvernW.mSpellCalculations.TotalAllyDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ivernw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -226,7 +229,8 @@
               "source": "Characters/Ivern/Spells/IvernEAbility/IvernE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_iverne_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -314,7 +318,8 @@
               "source": "Characters/Ivern/Spells/IvernRAbility/IvernR.mSpellCalculations.TotalShockwaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ivernr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

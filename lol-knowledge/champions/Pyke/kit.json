@@ -64,7 +64,8 @@
               "source": "Characters/Pyke/Spells/PykeQAbility/PykeQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pykeq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -168,7 +169,8 @@
               "source": "Characters/Pyke/Spells/PykeEAbility/PykeE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pykee_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -268,7 +270,8 @@
               "source": "Characters/Pyke/Spells/PykeRAbility/PykeR.mSpellCalculations.ReducedDamageFinal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pyker_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

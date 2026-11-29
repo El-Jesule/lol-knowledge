@@ -75,7 +75,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksQAbility/FiddleSticksQ · TotalPercentHealthDamage × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlesticksq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "feared",
@@ -136,7 +137,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksQAbility/FiddleSticksQ · TotalPercentHealthDamageFeared × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlesticksq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -207,7 +209,8 @@
               "damage_type_source": "spell_fiddlesticksw_tooltip <magicDamage>"
             }
           ],
-          "channel_duration": 2
+          "channel_duration": 2,
+          "aoe": false
         },
         {
           "id": "final_tick",
@@ -251,7 +254,8 @@
               "damage_type_source": "spell_fiddlesticksw_tooltip <magicDamage>"
             }
           ],
-          "channel_duration": 2
+          "channel_duration": 2,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -322,7 +326,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksEAbility/FiddleSticksE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlestickse_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -393,7 +398,8 @@
               "source": "Characters/Fiddlesticks/Spells/FiddleSticksRAbility/FiddleSticksR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiddlesticksr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

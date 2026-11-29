@@ -64,7 +64,8 @@
               "source": "Characters/Renekton/Spells/RenektonCleaveAbility/RenektonCleave.mSpellCalculations.BasicDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektoncleave_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered",
@@ -105,7 +106,8 @@
               "source": "Characters/Renekton/Spells/RenektonCleaveAbility/RenektonCleave.mSpellCalculations.EmpDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektoncleave_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -203,7 +205,8 @@
               "source": "Characters/Renekton/Spells/RenektonPreExecuteAbility/RenektonPreExecute.mSpellCalculations.BasicTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektonpreexecute_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered",
@@ -253,7 +256,8 @@
               "source": "Characters/Renekton/Spells/RenektonPreExecuteAbility/RenektonPreExecute.mSpellCalculations.EmpTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektonpreexecute_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -334,7 +338,8 @@
               "source": "Characters/Renekton/Spells/RenektonSliceAndDiceAbility/RenektonSliceAndDice.mSpellCalculations.BasicDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektonsliceanddice_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered_dice",
@@ -375,7 +380,8 @@
               "source": "Characters/Renekton/Spells/RenektonSliceAndDiceAbility/RenektonSliceAndDice.mSpellCalculations.EmpDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektonsliceanddice_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -438,7 +444,8 @@
               "source": "Characters/Renekton/Spells/RenektonReignOfTheTyrantAbility/RenektonReignOfTheTyrant.mSpellCalculations.TotalDamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renektonreignofthetyrant_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

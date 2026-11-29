@@ -31,7 +31,8 @@
               "source": "Characters/KogMaw/Spells/KogMawIcathianSurpriseReadyAbility/KogMawIcathianSurpriseReady.mSpellCalculations.PassiveDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawicathiansurprise_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -80,7 +81,8 @@
               "source": "Characters/KogMaw/Spells/KogMawQAbility/KogMawQ.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [
@@ -163,7 +165,8 @@
               "source": "Characters/KogMaw/Spells/KogMawBioArcaneBarrageAbility/KogMawBioArcaneBarrage · (TotalHealthDamage %) × vida máxima del objetivo (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawbioarcanebarrage_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -214,7 +217,8 @@
               "source": "Characters/KogMaw/Spells/KogMawVoidOozeAbility/KogMawVoidOoze.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawvoidooze_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -281,7 +285,8 @@
               "source": "Characters/KogMaw/Spells/KogMawLivingArtilleryAbility/KogMawLivingArtillery.mSpellCalculations.BaseDamageCalc (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawlivingartillery_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "execute_below_40",
@@ -347,7 +352,8 @@
               "source": "Characters/KogMaw/Spells/KogMawLivingArtilleryAbility/KogMawLivingArtillery.mSpellCalculations.MaxDamageCalc (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kogmawlivingartillery_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -40,7 +40,8 @@
               "source": "Characters/Corki/Spells/RapidReloadAbility/RapidReload.mSpellCalculations.BasicAttackTOOLTIP (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rapidreload_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "true_bonus_crit",
@@ -94,7 +95,8 @@
               "source": "Characters/Corki/Spells/RapidReloadAbility/RapidReload.mSpellCalculations.CriticalStrikeTOOLTIP (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rapidreload_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -184,7 +186,8 @@
               "source": "Characters/Corki/Spells/PhosphorusBombAbility/PhosphorusBomb.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_phosphorusbomb_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -249,7 +252,8 @@
               "source": "Characters/Corki/Spells/CarpetBombAbility/CarpetBomb.mSpellCalculations.MaximumDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_carpetbomb_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -300,7 +304,8 @@
               "source": "Characters/Corki/Spells/GGunAbility/GGun.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ggun_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -349,7 +354,8 @@
               "source": "Characters/Corki/Spells/MissileBarrageAbility/MissileBarrage.mSpellCalculations.RSmallMissileDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missilebarrage_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "big",
@@ -397,7 +403,8 @@
               "source": "Characters/Corki/Spells/MissileBarrageAbility/MissileBarrage.mSpellCalculations.RBigMissileDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_missilebarrage_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

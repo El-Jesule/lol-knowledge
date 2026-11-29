@@ -98,7 +98,8 @@
               "source": "Characters/Garen/Spells/GarenQAbility/GarenQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_garenq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -263,7 +264,8 @@
             }
           ],
           "can_crit": true,
-          "crit_bonus_multiplier": 0.3
+          "crit_bonus_multiplier": 0.3,
+          "aoe": false
         },
         {
           "id": "tick_nearest",
@@ -330,7 +332,8 @@
             }
           ],
           "can_crit": true,
-          "crit_bonus_multiplier": 0.3
+          "crit_bonus_multiplier": 0.3,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -391,7 +394,8 @@
               "source": "Characters/Garen/Spells/GarenRAbility/GarenR · BaseDamage + ExecuteDamage × vida que falta del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_garenr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

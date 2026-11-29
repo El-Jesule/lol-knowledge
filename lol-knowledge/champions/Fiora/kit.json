@@ -60,7 +60,8 @@
               "source": "Characters/Fiora/Spells/FioraPassiveAbility/FioraPassive · mSpellCalculations.PassiveDamageTotal × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiorapassive_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "r_four_vitals",
@@ -115,7 +116,8 @@
               "source": "Characters/Fiora/Spells/FioraPassiveAbility/FioraPassive · mSpellCalculations.RDamageTotal (4 × PassiveDamageTotal) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fiorapassive_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -190,7 +192,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -241,7 +244,8 @@
               "source": "Characters/Fiora/Spells/FioraWAbility/FioraW.mSpellCalculations.StabDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fioraw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

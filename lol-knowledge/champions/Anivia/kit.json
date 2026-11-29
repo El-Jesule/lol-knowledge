@@ -134,7 +134,8 @@
               "source": "Characters/Anivia/Spells/FlashFrostAbility/FlashFrost.mSpellCalculations.TotalPassthroughDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "explode",
@@ -175,7 +176,8 @@
               "source": "Characters/Anivia/Spells/FlashFrostAbility/FlashFrost.mSpellCalculations.TotalExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -251,7 +253,8 @@
               "source": "Characters/Anivia/Spells/FlashFrostAbility/FlashFrost.mSpellCalculations.TotalExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -330,7 +333,8 @@
               "source": "Characters/Anivia/Spells/FrostbiteAbility/Frostbite.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_frostbite_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "chilled",
@@ -380,7 +384,8 @@
               "source": "Characters/Anivia/Spells/FrostbiteAbility/Frostbite.mSpellCalculations.EmpoweredDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_frostbite_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -427,7 +432,8 @@
               "source": "Characters/Anivia/Spells/GlacialStormAbility/GlacialStorm.mSpellCalculations.TotalDamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_glacialstorm_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "per_second_full",
@@ -475,7 +481,8 @@
               "source": "Characters/Anivia/Spells/GlacialStormAbility/GlacialStorm.mSpellCalculations.EmpoweredDamagePerSecondTooltipOnly (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_glacialstorm_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

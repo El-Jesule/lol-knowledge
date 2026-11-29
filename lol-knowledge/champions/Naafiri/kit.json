@@ -50,7 +50,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriPAbility/NaafiriP.mSpellCalculations.PackmateTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirip_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "packmate_frenzy",
@@ -95,7 +96,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriPAbility/NaafiriP.mSpellCalculations.FrenzyDamageTooltipOnly (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirip_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -146,7 +148,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriQAbility/NaafiriQ.mSpellCalculations.TotalDamageFirstCast (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "bleed",
@@ -187,7 +190,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriQAbility/NaafiriQ.mSpellCalculations.TotalBleedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast_min",
@@ -229,7 +233,8 @@
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "recast_max",
@@ -271,7 +276,8 @@
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -368,7 +374,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriEAbility/NaafiriE.mSpellCalculations.TotalDamageFirstSlash (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "flurry",
@@ -409,7 +416,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriEAbility/NaafiriE.mSpellCalculations.TotalDamageSecondSlash (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -458,7 +466,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriWAbility/NaafiriW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "packmate_bonus",
@@ -506,7 +515,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriWAbility/NaafiriW.mSpellCalculations.PackmateDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -546,7 +556,8 @@
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

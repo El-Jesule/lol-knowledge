@@ -66,7 +66,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         },
         {
           "id": "tier3_burn",
@@ -122,7 +123,8 @@
               "source": "Characters/Smolder/Spells/SmolderQAbility/SmolderQ · mSpellCalculations.Tier3_Burn × vida máxima del objetivo (--input dragon_practice_stacks) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderq_tooltip2 <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -173,7 +175,8 @@
               "source": "Characters/Smolder/Spells/SmolderWAbility/SmolderW.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "explosion",
@@ -228,7 +231,8 @@
               "source": "Characters/Smolder/Spells/SmolderWAbility/SmolderW.mSpellCalculations.ExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -279,7 +283,8 @@
               "source": "Characters/Smolder/Spells/SmolderEAbility/SmolderE.mSpellCalculations.DamagePerHit (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smoldere_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -358,7 +363,8 @@
               "source": "Characters/Smolder/Spells/SmolderRAbility/SmolderR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "center",
@@ -420,7 +426,8 @@
               "source": "Characters/Smolder/Spells/SmolderRAbility/SmolderR.mSpellCalculations.TooltipOnly_TotalSweetspotDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_smolderr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
