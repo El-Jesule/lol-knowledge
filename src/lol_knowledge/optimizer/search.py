@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from ..damage import DamageType
+from ..damage import DamageType, to_fraction
 from ..defense import IncomingHit, evaluate_defense
 from ..duel import (
     DEFAULT_DUEL_MAX_DURATION,
@@ -88,6 +88,7 @@ from .models import (
     PurchaseStep,
     SearchStats,
 )
+from .parallel import ParallelEvaluator, evaluate_many
 
 # Minimum gold for a non-boots item to count as "completed" when it has no upgrades in catalog.
 COMPLETED_MIN_GOLD = 800
@@ -415,32 +416,35 @@ def _rank_key(build: BuildResult, objective: str) -> tuple[Any, ...]:
     )
 
 
-def _threshold_distance(build: BuildResult, constraints: OptimizeConstraints) -> float:
-    """Normalized distance from a build to its min/max stat thresholds (0 = satisfied).
+def _threshold_distance(build: BuildResult, constraints: OptimizeConstraints) -> Fraction:
+    """Exact ``Fraction`` normalized distance from a build to its min/max stat thresholds.
 
     Used only to guide intermediate beam/subpool ranking when ``min_stats`` or
     ``max_stats`` are set (OPT-07); final leaves are validated exactly in
-    ``_BuildEvaluator._score``. Returns 0.0 when no threshold is configured.
+    ``_BuildEvaluator._score``. Returns ``Fraction(0)`` when no threshold is configured.
     """
     if not constraints.min_stats and not constraints.max_stats:
-        return 0.0
-    total = 0.0
+        return Fraction(0)
+    total = Fraction(0)
+    one = Fraction(1)
     for name, minimum in constraints.min_stats.items():
         value = build.metrics.get(name)
         if value is None:
-            total += 1.0
+            total += one
             continue
-        gap = float(minimum) - float(value)
+        exact_val = value if isinstance(value, Fraction) else to_fraction(value, name)
+        gap = minimum - exact_val
         if gap > 0:
-            total += gap / max(1.0, abs(float(minimum)))
+            total += gap / max(one, abs(minimum))
     for name, maximum in constraints.max_stats.items():
         value = build.metrics.get(name)
         if value is None:
-            total += 1.0
+            total += one
             continue
-        gap = float(value) - float(maximum)
+        exact_val = value if isinstance(value, Fraction) else to_fraction(value, name)
+        gap = exact_val - maximum
         if gap > 0:
-            total += gap / max(1.0, abs(float(maximum)))
+            total += gap / max(one, abs(maximum))
     return total
 
 
@@ -1241,6 +1245,8 @@ def _select_subpool(
     item_groups: ItemGroups,
     constraints: OptimizeConstraints,
     objective: str,
+    *,
+    runner: ParallelEvaluator | None = None,
 ) -> tuple[list[CandidateItem], int, int]:
     """Stage 1 pruning: rank individual candidates by marginal objective gain over base_state."""
     pruned_illegal = 0
@@ -1249,8 +1255,8 @@ def _select_subpool(
     baseline = evaluator.evaluate(base_state)
     base_key = _rank_key(baseline, objective) if baseline is not None else None
 
-    scored_non_boots: list[tuple[tuple[Any, ...], float, CandidateItem]] = []
-    boots_list: list[tuple[tuple[Any, ...], float, CandidateItem]] = []
+    scored_non_boots: list[tuple[tuple[Any, ...], Fraction, CandidateItem]] = []
+    boots_list: list[tuple[tuple[Any, ...], Fraction, CandidateItem]] = []
 
     eval_keys: list[tuple[CandidateItem, tuple[str, ...]]] = []
     for cand in candidates:
@@ -1260,9 +1266,7 @@ def _select_subpool(
         if constraints.budget is not None and base_gold + cand.gold > constraints.budget:
             pruned_budget += 1
             continue
-        eval_keys.append((cand, (*base_state, cand.item.id)))
-
-    from .parallel import evaluate_many
+        eval_keys.append((cand, tuple(sorted((*base_state, cand.item.id), key=lambda x: int(x)))))
 
     results_map = dict(
         evaluate_many(
@@ -1275,6 +1279,7 @@ def _select_subpool(
                 "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
                 "secondary_objective": getattr(constraints, "secondary_objective", None),
             },
+            runner=runner,
         )
     )
     for cand, key in eval_keys:
@@ -1334,6 +1339,8 @@ def _beam_search(
     item_groups: ItemGroups,
     constraints: OptimizeConstraints,
     objective: str,
+    *,
+    runner: ParallelEvaluator | None = None,
 ) -> tuple[list[BuildResult], int, int, int]:
     """Stage 2: slot-by-slot deterministic beam search + 1-swap local refinement."""
     pruned_illegal = 0
@@ -1378,8 +1385,6 @@ def _beam_search(
                 pending_seen.add(nxt)
                 pending_nxt.append(nxt)
 
-        from .parallel import evaluate_many
-
         beam_results = dict(
             evaluate_many(
                 evaluator,
@@ -1391,6 +1396,7 @@ def _beam_search(
                     "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
                     "secondary_objective": getattr(constraints, "secondary_objective", None),
                 },
+                runner=runner,
             )
         )
         for nxt in pending_nxt:
@@ -1458,8 +1464,6 @@ def _beam_search(
                     swapped_seen.add(swapped)
                     swapped_keys.append(swapped)
 
-            from .parallel import evaluate_many
-
             swap_results = dict(
                 evaluate_many(
                     evaluator,
@@ -1471,6 +1475,7 @@ def _beam_search(
                         "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
                         "secondary_objective": getattr(constraints, "secondary_objective", None),
                     },
+                    runner=runner,
                 )
             )
             for swapped in swapped_keys:
@@ -1734,197 +1739,224 @@ def optimize_build(
     total_pruned_budget = 0
     total_pruned_beam = 0
     collected: dict[tuple[str, ...], BuildResult] = {}
+    parallel_ctx = {
+        "objective": objective,
+        "slots": cfg.slots,
+        "ornn_upgrade": cfg.ornn_upgrade,
+        "secondary_objective": cfg.secondary_objective,
+    }
 
-    def _pareto_eval_batch(
-        keys: Sequence[tuple[str, ...]],
-    ) -> list[tuple[tuple[str, ...], BuildResult | None]]:
-        from .parallel import evaluate_many
-
-        return evaluate_many(
-            evaluator,
-            keys,
-            jobs=cfg.jobs,
-            context={
-                "objective": objective,
-                "slots": cfg.slots,
-                "ornn_upgrade": cfg.ornn_upgrade,
-                "secondary_objective": cfg.secondary_objective,
-            },
-        )
-
-    # Pass A: Search verified-clean pool first so OPT-03 always finds optimal verified builds.
     v_subpool: list[CandidateItem] = []
-    if verified_eligible:
-        if is_pareto:
-            assert isinstance(evaluator, _MultiEvaluator)
-            v_subpool, pi, pb = select_pareto_subpool(
-                base_state,
-                verified_eligible,
-                evaluator,
-                pool,
-                item_groups,
-                search_cfg,
-                eval_batch=_pareto_eval_batch,
-            )
-            total_pruned_illegal += pi
-            total_pruned_budget += pb
-            v_results, pi2, pb2, pbeam = pareto_search(
-                base_state,
-                v_subpool,
-                evaluator,
-                pool,
-                item_groups,
-                search_cfg,
-                eval_batch=_pareto_eval_batch,
-            )
-        else:
-            v_subpool, pi, pb = _select_subpool(
-                base_state, verified_eligible, evaluator, pool, item_groups, search_cfg, objective
-            )
-            total_pruned_illegal += pi
-            total_pruned_budget += pb
-            v_results, pi2, pb2, pbeam = _beam_search(
-                base_state, v_subpool, evaluator, pool, item_groups, search_cfg, objective
-            )
-        total_pruned_illegal += pi2
-        total_pruned_budget += pb2
-        total_pruned_beam += pbeam
-        for b in v_results:
-            collected[b.items] = b
-
-    # Pass B: Search full pool (unless --only-verified) to expose pending builds separately.
     f_subpool: list[CandidateItem] = []
-    if not cfg.only_verified and eligible:
-        if is_pareto:
-            assert isinstance(evaluator, _MultiEvaluator)
-            f_subpool, pi, pb = select_pareto_subpool(
-                base_state,
-                eligible,
-                evaluator,
-                pool,
-                item_groups,
-                search_cfg,
-                eval_batch=_pareto_eval_batch,
-            )
-            total_pruned_illegal += pi
-            total_pruned_budget += pb
-            if [c.item.id for c in f_subpool] != [c.item.id for c in v_subpool]:
-                f_results, pi2, pb2, pbeam = pareto_search(
+    with ParallelEvaluator(evaluator, jobs=cfg.jobs, context=parallel_ctx) as runner:
+        # Pass A: Search verified-clean pool first so OPT-03 always finds optimal verified builds.
+        if verified_eligible:
+            if is_pareto:
+                assert isinstance(evaluator, _MultiEvaluator)
+                v_subpool, pi, pb = select_pareto_subpool(
+                    base_state,
+                    verified_eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                v_results, pi2, pb2, pbeam = pareto_search(
+                    base_state,
+                    v_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+            else:
+                v_subpool, pi, pb = _select_subpool(
+                    base_state,
+                    verified_eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                v_results, pi2, pb2, pbeam = _beam_search(
+                    base_state,
+                    v_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+            total_pruned_illegal += pi2
+            total_pruned_budget += pb2
+            total_pruned_beam += pbeam
+            for b in v_results:
+                collected[b.items] = b
+
+        # Pass B: Search full pool (unless --only-verified) to expose pending builds separately.
+        if not cfg.only_verified and eligible:
+            if is_pareto:
+                assert isinstance(evaluator, _MultiEvaluator)
+                f_subpool, pi, pb = select_pareto_subpool(
+                    base_state,
+                    eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                if [c.item.id for c in f_subpool] != [c.item.id for c in v_subpool]:
+                    f_results, pi2, pb2, pbeam = pareto_search(
+                        base_state,
+                        f_subpool,
+                        evaluator,
+                        pool,
+                        item_groups,
+                        search_cfg,
+                        eval_batch=runner.evaluate_many,
+                    )
+                    total_pruned_illegal += pi2
+                    total_pruned_budget += pb2
+                    total_pruned_beam += pbeam
+                    for b in f_results:
+                        collected[b.items] = b
+            else:
+                f_subpool, pi, pb = _select_subpool(
+                    base_state,
+                    eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                f_results, pi2, pb2, pbeam = _beam_search(
                     base_state,
                     f_subpool,
                     evaluator,
                     pool,
                     item_groups,
                     search_cfg,
-                    eval_batch=_pareto_eval_batch,
+                    objective,
+                    runner=runner,
                 )
                 total_pruned_illegal += pi2
                 total_pruned_budget += pb2
                 total_pruned_beam += pbeam
                 for b in f_results:
                     collected[b.items] = b
-        else:
-            f_subpool, pi, pb = _select_subpool(
-                base_state, eligible, evaluator, pool, item_groups, search_cfg, objective
-            )
-            total_pruned_illegal += pi
-            total_pruned_budget += pb
-            f_results, pi2, pb2, pbeam = _beam_search(
-                base_state, f_subpool, evaluator, pool, item_groups, search_cfg, objective
-            )
-            total_pruned_illegal += pi2
-            total_pruned_budget += pb2
-            total_pruned_beam += pbeam
-            for b in f_results:
-                collected[b.items] = b
 
-    # Final legality verification (OBJ-13) on returned top builds.
-    ranked_all = sorted(
-        collected.values(),
-        key=lambda b: _rank_key(b, objective),
-        reverse=True,
-    )
-    # OPT-07: with stat thresholds, only complete leaves that satisfy every
-    # threshold are deliverable (partial states only guide the search).
-    stat_limits = bool(search_cfg.min_stats or search_cfg.max_stats)
-    if stat_limits:
-        ranked_all = [b for b in ranked_all if len(b.items) == search_cfg.slots]
-    verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
-    pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
-    all_builds = tuple(ranked_all[: cfg.top])
-
-    pareto_builds: tuple[BuildResult, ...] = ()
-    verified_pareto: tuple[BuildResult, ...] = ()
-    pending_pareto: tuple[BuildResult, ...] = ()
-    if is_pareto:
-        pareto_candidates = list(collected.values())
-        if stat_limits:
-            pareto_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
-        else:
-            # Exclude partial builds whenever complete builds exist for the requested slots.
-            complete_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
-            if complete_candidates:
-                pareto_candidates = complete_candidates
-        pf = pareto_frontier(pareto_candidates)
-        pareto_builds = pf
-        verified_pareto = tuple(b for b in pf if b.verified)
-        pending_pareto = tuple(b for b in pf if not b.verified)
-
-    for build in (*verified_builds, *pending_builds):
-        rep = check_build(build.items, item_groups, patch=champion.patch, champion=champion.id)
-        if not rep.legal:
-            raise StatsError(
-                f"internal optimizer legality error for {build.items}: "
-                + "; ".join(v.message for v in rep.violations)
-            )
-
-    # OPT-04: step-by-step purchase curve for the top build
-    purchase_curve: tuple[PurchaseStep, ...] = ()
-    if cfg.purchase_curve:
-        top_for_curve = (
-            verified_builds[0] if verified_builds else (all_builds[0] if all_builds else None)
+        # Final legality verification (OBJ-13) on returned top builds.
+        ranked_all = sorted(
+            collected.values(),
+            key=lambda b: _rank_key(b, objective),
+            reverse=True,
         )
-        if top_for_curve is not None:
-            purchase_curve = _compute_purchase_curve(top_for_curve, evaluator, pool, objective)
+        # OPT-07: with stat thresholds, only complete leaves that satisfy every
+        # threshold are deliverable (partial states only guide the search).
+        stat_limits = bool(search_cfg.min_stats or search_cfg.max_stats)
+        if stat_limits:
+            ranked_all = [b for b in ranked_all if len(b.items) == search_cfg.slots]
+        verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
+        pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
+        all_builds = tuple(ranked_all[: cfg.top])
 
-    # OPT-04: best legal build per requested gold checkpoint
-    checkpoint_results: list[GoldCheckpointResult] = []
-    if cfg.gold_checkpoints:
-        active_subpool = v_subpool if (cfg.only_verified or not f_subpool) else f_subpool
-        for cp_gold in sorted({int(g) for g in cfg.gold_checkpoints if int(g) > 0}):
-            if elixir_gold > cp_gold:
-                checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
-                continue
-            cp_item_budget = cp_gold - elixir_gold
-            req_gold = sum(pool[i].gold for i in base_state)
-            if req_gold > cp_item_budget:
-                checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
-                continue
-            if cfg.secondary_objective is not None:
+        pareto_builds: tuple[BuildResult, ...] = ()
+        verified_pareto: tuple[BuildResult, ...] = ()
+        pending_pareto: tuple[BuildResult, ...] = ()
+        if is_pareto:
+            pareto_candidates = list(collected.values())
+            if stat_limits:
+                pareto_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+            else:
+                # Exclude partial builds whenever complete builds exist for the requested slots.
+                complete_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+                if complete_candidates:
+                    pareto_candidates = complete_candidates
+            pf = pareto_frontier(pareto_candidates)
+            pareto_builds = pf
+            verified_pareto = tuple(b for b in pf if b.verified)
+            pending_pareto = tuple(b for b in pf if not b.verified)
+
+        for build in (*verified_builds, *pending_builds):
+            rep = check_build(build.items, item_groups, patch=champion.patch, champion=champion.id)
+            if not rep.legal:
+                raise StatsError(
+                    f"internal optimizer legality error for {build.items}: "
+                    + "; ".join(v.message for v in rep.violations)
+                )
+
+        # OPT-04: step-by-step purchase curve for the top build
+        purchase_curve: tuple[PurchaseStep, ...] = ()
+        if cfg.purchase_curve:
+            top_for_curve = (
+                verified_builds[0] if verified_builds else (all_builds[0] if all_builds else None)
+            )
+            if top_for_curve is not None:
+                purchase_curve = _compute_purchase_curve(top_for_curve, evaluator, pool, objective)
+
+        # OPT-04: best legal build per requested gold checkpoint
+        checkpoint_results: list[GoldCheckpointResult] = []
+        if cfg.gold_checkpoints:
+            active_subpool = v_subpool if (cfg.only_verified or not f_subpool) else f_subpool
+            for cp_gold in sorted({int(g) for g in cfg.gold_checkpoints if int(g) > 0}):
+                if elixir_gold > cp_gold:
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
+                    continue
+                cp_item_budget = cp_gold - elixir_gold
+                req_gold = sum(pool[i].gold for i in base_state)
+                if req_gold > cp_item_budget:
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
+                    continue
+                if cfg.secondary_objective is not None:
+                    cands_cp = [
+                        b
+                        for b in (*collected.values(), *list(evaluator.visited.values()))
+                        if b is not None
+                        and b.total_gold <= cp_gold
+                        and (not cfg.only_verified or b.verified)
+                        and (not stat_limits or len(b.items) == cfg.slots)
+                    ]
+                    best_cp = (
+                        max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
+                    )
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
+                    continue
+                cp_cfg = replace(search_cfg, budget=cp_item_budget)
+                cp_found, _, _, _ = _beam_search(
+                    base_state,
+                    active_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    cp_cfg,
+                    objective,
+                    runner=runner,
+                )
                 cands_cp = [
                     b
-                    for b in (*collected.values(), *list(evaluator.visited.values()))
-                    if b is not None
-                    and b.total_gold <= cp_gold
+                    for b in (*cp_found, *collected.values())
+                    if b.total_gold <= cp_gold
                     and (not cfg.only_verified or b.verified)
                     and (not stat_limits or len(b.items) == cfg.slots)
                 ]
                 best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
                 checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
-                continue
-            cp_cfg = replace(search_cfg, budget=cp_item_budget)
-            cp_found, _, _, _ = _beam_search(
-                base_state, active_subpool, evaluator, pool, item_groups, cp_cfg, objective
-            )
-            cands_cp = [
-                b
-                for b in (*cp_found, *collected.values())
-                if b.total_gold <= cp_gold
-                and (not cfg.only_verified or b.verified)
-                and (not stat_limits or len(b.items) == cfg.slots)
-            ]
-            best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
-            checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     notes: list[str] = [

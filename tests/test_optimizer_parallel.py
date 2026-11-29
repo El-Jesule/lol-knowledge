@@ -194,3 +194,60 @@ def test_equivalence_pareto():
     assert r1.pareto_builds == r4.pareto_builds
     assert r1.stats.states_evaluated == r4.stats.states_evaluated
     assert r1.notes == r4.notes
+
+
+def test_parallel_evaluator_reuses_single_pool_and_auto_thresholds():
+    import os
+
+    from lol_knowledge.optimizer.parallel import ParallelEvaluator, resolve_jobs
+
+    # Auto mode must stay single-process on light/Pareto searches so it never regresses jobs=1.
+    assert resolve_jobs("auto", 100, objective="move_speed", slots=6) == 1
+    assert (
+        resolve_jobs("auto", 100, objective="move_speed", slots=6, secondary_objective="dps") == 1
+    )
+    assert resolve_jobs("auto", 100, objective="duel", slots=2) == 1
+    if (os.cpu_count() or 1) >= 2:
+        assert resolve_jobs("auto", 32, objective="duel", slots=4) >= 2
+
+    # Single reused pool: two consecutive evaluate_many calls keep the exact same executor.
+    ch, kit, tgt = _ahri()
+    from lol_knowledge.objects.legality import load_item_groups
+    from lol_knowledge.optimizer.search import _BuildEvaluator, load_candidate_pool
+
+    ig = load_item_groups(ROOT)
+    pool = load_candidate_pool(ROOT, ig, champion_id=ch.id)
+    ev = _BuildEvaluator(
+        objective="rotation_damage",
+        champion=ch,
+        level=11,
+        pool=pool,
+        item_groups=ig,
+        issues=ISSUES,
+        derived=RECORDS,
+        assumptions=None,
+        inputs={},
+        kit=kit,
+        ranks={"Q": 5, "W": 3, "E": 1, "R": 2},
+        target=tgt,
+        steps=parse_steps("E, Q.both, W.all, R.dash"),
+        crit_base=CRIT_BASE,
+        holder_range="ranged",
+        timeline=False,
+        target_count=1,
+        incoming_hits=(),
+        incoming_hits_for_sheet=None,
+        runes=(),
+        shards=(),
+        rune_data=None,
+        constraints=OptimizeConstraints(slots=2, jobs=2),
+    )
+    with ParallelEvaluator(ev, jobs=2, context={"objective": "rotation_damage", "slots": 2}) as r:
+        r.evaluate_many([("3089",), ("6653",), ("3157",), ("4645",)])
+        first_exec = r._executor
+        r.evaluate_many([("3089", "6653"), ("3089", "3157"), ("6653", "3157"), ("4645", "3157")])
+        second_exec = r._executor
+        if (os.cpu_count() or 1) >= 2:
+            assert first_exec is not None
+            assert second_exec is first_exec
+    assert r._executor is None

@@ -20,7 +20,7 @@ PARETO_INTERIOR_LAMBDAS: tuple[Fraction, ...] = (
 )
 PARETO_LAMBDAS: tuple[Fraction, ...] = (*PARETO_EXTREME_LAMBDAS, *PARETO_INTERIOR_LAMBDAS)
 _MAX_PARETO_SWAP_PASSES = 1
-_MAX_PARETO_SWAP_SEEDS = 4
+_MAX_PARETO_SWAP_SEEDS = 3
 
 
 def dominates(a: BuildResult, b: BuildResult) -> bool:
@@ -449,12 +449,18 @@ def select_pareto_subpool(
         by_primary.sort(key=lambda pair: _threshold_distance(pair[0], constraints))
         by_secondary.sort(key=lambda pair: _threshold_distance(pair[0], constraints))
 
-    # Reserve balanced quotas from both axes so neither objective is starved.
-    primary_quota = max(1, (constraints.pool_limit + 1) // 2)
-    secondary_quota = max(1, constraints.pool_limit - primary_quota)
+    # Reserve balanced quotas from both axes + relevant synergy items within pool_limit.
+    synergy_ids = (
+        SYNERGY_ITEMS | _HSP_SYNERGY_ITEMS
+        if prim_obj == "shield_and_heal_output"
+        or evaluator.secondary_objective == "shield_and_heal_output"
+        else SYNERGY_ITEMS
+    )
     selected: list[CandidateItem] = []
     selected_ids: set[str] = set()
 
+    primary_quota = max(1, constraints.pool_limit // 3)
+    secondary_quota = max(1, constraints.pool_limit // 3)
     for _res, cand in by_primary[:primary_quota]:
         if cand.item.id not in selected_ids:
             selected.append(cand)
@@ -463,7 +469,16 @@ def select_pareto_subpool(
         if cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
-    # Fill any overlap slots up to pool_limit alternating primary and secondary.
+    # Relevant synergy items (improving at least one objective over base_state) keep quota.
+    for res, cand in by_secondary:
+        if cand.item.id not in synergy_ids or cand.item.id in selected_ids:
+            continue
+        improves_p = base_p is None or res.score > base_p
+        improves_s = base_s is None or res.secondary_score > base_s
+        if improves_p or improves_s:
+            selected.append(cand)
+            selected_ids.add(cand.item.id)
+    # Fill remaining capacity up to pool_limit alternating primary and secondary.
     p_idx, s_idx = primary_quota, secondary_quota
     while len(selected) < constraints.pool_limit and (
         p_idx < len(by_primary) or s_idx < len(by_secondary)
@@ -483,23 +498,6 @@ def select_pareto_subpool(
                 selected.append(cand)
                 selected_ids.add(cand.item.id)
 
-    synergy_ids = (
-        SYNERGY_ITEMS | _HSP_SYNERGY_ITEMS
-        if prim_obj == "shield_and_heal_output"
-        or evaluator.secondary_objective == "shield_and_heal_output"
-        else SYNERGY_ITEMS
-    )
-    # Keep synergy items that actually improve at least one objective over base_state
-    # (avoids polluting AD/MS searches with AP-only mage items or vice versa).
-    for res, cand in by_secondary:
-        if cand.item.id not in synergy_ids or cand.item.id in selected_ids:
-            continue
-        improves_p = base_p is None or res.score > base_p
-        improves_s = base_s is None or res.secondary_score > base_s
-        if improves_p or improves_s:
-            selected.append(cand)
-            selected_ids.add(cand.item.id)
-
     boots_by_p = sorted(boots, key=lambda pair: _rank_key(pair[0], prim_obj), reverse=True)
     boots_by_s = sorted(
         boots,
@@ -515,7 +513,7 @@ def select_pareto_subpool(
                 selected.append(cand)
                 selected_ids.add(cand.item.id)
     else:
-        for _res, cand in boots_by_p[:2]:
+        for _res, cand in boots_by_p[:1]:
             if cand.item.id not in selected_ids:
                 selected.append(cand)
                 selected_ids.add(cand.item.id)
@@ -637,7 +635,7 @@ def pareto_search(
     all_valid: dict[tuple[str, ...], BuildResult] = {}
 
     # 1. Extreme passes (lambda = 1 primary, lambda = 0 secondary) establish exact scales.
-    extreme_width = min(constraints.beam_width, 3)
+    extreme_width = min(constraints.beam_width, 2)
     for lam in PARETO_EXTREME_LAMBDAS:
         found, pi, pb, pbeam = _weighted_beam(
             base_state,
@@ -674,7 +672,7 @@ def pareto_search(
         f1_span = f2_span = Fraction(1)
 
     # 2. Interior convex sweeps lambda in {4/5, 3/5, 2/5, 1/5} sharing evaluator.visited.
-    interior_width = min(constraints.beam_width, 2)
+    interior_width = 1
     for lam in PARETO_INTERIOR_LAMBDAS:
         found, pi, pb, pbeam = _weighted_beam(
             base_state,

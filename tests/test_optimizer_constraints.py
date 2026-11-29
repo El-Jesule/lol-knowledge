@@ -211,3 +211,26 @@ def test_shield_and_heal_output_exact_fraction_and_health_scaling():
         ranks={"Q": 5, "W": 3, "E": 1, "R": 2},
     )
     assert g_warmog.verified_builds[0].score > g_sword.verified_builds[0].score > 0
+
+
+def test_threshold_distance_uses_exact_fraction():
+    from lol_knowledge.optimizer.models import BuildResult
+    from lol_knowledge.optimizer.search import _threshold_distance
+
+    build = BuildResult(
+        items=("3046",),
+        item_names=("Bailarín espectral",),
+        total_gold=2650,
+        score=Fraction(400),
+        secondary_score=Fraction(-2650),
+        label=Label.DERIVED,
+        metrics={"crit_chance": Fraction(1, 4), "move_speed": Fraction(400)},
+    )
+    cfg = OptimizeConstraints(
+        min_stats={"crit_chance": Fraction(1)},
+        max_stats={"move_speed": Fraction(380)},
+    )
+    dist = _threshold_distance(build, cfg)
+    assert isinstance(dist, Fraction)
+    # crit gap = 3/4 / 1 = 3/4; ms gap = 20 / 380 = 1/19 -> 3/4 + 1/19 = 61/76
+    assert dist == Fraction(61, 76)
