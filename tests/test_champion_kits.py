@@ -102,8 +102,8 @@ def test_every_published_kit_evaluates_all_cases_and_timeline_rotation(champion_
         "missing_fraction_health": F(1, 2),
     }
 
-    # Senna has no AD growth in the client bin (DAT-04); supply the explicit 0 assumption.
-    assumptions = {"attackdamageperlevel": F(0)} if champion_id == "Senna" else None
+    # Senna's native 0 AD growth is a confirmed derived record since DAT-04.
+    assumptions = None
 
     for level in (11, 18):
         sheet = _sheet(champion_id, level, items, learned=learned, assumptions=assumptions)

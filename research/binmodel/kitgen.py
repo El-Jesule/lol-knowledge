@@ -537,6 +537,7 @@ def _compile_passive_effect(
         "trigger",
         "damage_type",
         "input_name",
+        "input_default",
         "condition",
         "shield_type",
         "resource",

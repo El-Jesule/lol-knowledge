@@ -236,6 +236,8 @@ class PassiveEffectSpec:
     target_kind: str | None = None
     # Optional scenario --input name (e.g. determination_stacks, essence_fragments).
     input_name: str | None = None
+    # Stacks applied when the scenario input is omitted (0 for Senna's mist_stacks).
+    input_default: int | None = None
     condition: str = ""
 
 
@@ -461,6 +463,14 @@ def _passive_effects(
         raw_input = entry.get("input_name")
         if raw_input is not None and (not isinstance(raw_input, str) or not raw_input.strip()):
             raise KitError(f"{entry_ctx}: input_name must be a non-empty string")
+        input_default: int | None = None
+        raw_default = entry.get("input_default")
+        if raw_default is not None:
+            if raw_input is None:
+                raise KitError(f"{entry_ctx}: input_default requires input_name")
+            if isinstance(raw_default, bool) or not isinstance(raw_default, int) or raw_default < 0:
+                raise KitError(f"{entry_ctx}: input_default must be an integer >= 0")
+            input_default = raw_default
         condition = entry.get("condition", "")
         if not isinstance(condition, str):
             raise KitError(f"{entry_ctx}: condition must be a string")
@@ -636,6 +646,8 @@ def _passive_effects(
                 if every is None:
                     raise KitError(f"{entry_ctx}: {trigger} requires every >= 2")
 
+        if input_default is not None and max_stacks is not None and input_default > max_stacks:
+            raise KitError(f"{entry_ctx}: input_default exceeds max_stacks")
         effects.append(
             PassiveEffectSpec(
                 id=effect_id,
@@ -665,6 +677,7 @@ def _passive_effects(
                 resource=resource,
                 target_kind=target_kind,
                 input_name=raw_input,
+                input_default=input_default,
                 condition=condition,
             )
         )

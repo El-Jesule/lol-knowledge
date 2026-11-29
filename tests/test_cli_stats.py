@@ -57,11 +57,13 @@ def test_ad_uses_the_client_record_of_the_same_patch_as_derived(capsys):
     assert "  R Redención funesta: 100/86.363636/72.727273" in out
 
 
-def test_ad_without_a_client_record_stays_blocked(capsys):
+def test_ad_uses_senna_confirmed_zero_growth_and_zero_mist(capsys):
     code, captured = run(capsys, "--champion", "Senna", "--level", "11")
     assert code == 0, captured.err
-    assert "  attack_damage: blocked: ddragon-attack-damage-growth" in captured.out
-    assert "No derived record for Senna" in captured.out
+    out = captured.out
+    assert "  attack_damage: 50 [Derivado]" in out
+    assert "blocked: ddragon-attack-damage-growth" not in out
+    assert "0 stacks (mist_stacks=0), default" in out
 
 
 def test_assumption_resolves_ad_with_pending_label(capsys):

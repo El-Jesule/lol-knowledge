@@ -91,7 +91,7 @@ def encode_value(node) -> bytes:
 def encode_fields(fields) -> bytes:
     out = b""
     for field_name, node in fields.items():
-        out += struct.pack("<IB", fnv1a32(field_name), node[0]) + encode_value(node)
+        out += struct.pack("<IB", name(field_name), node[0]) + encode_value(node)
     return out
 
 

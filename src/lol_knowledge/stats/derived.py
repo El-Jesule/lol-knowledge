@@ -39,6 +39,12 @@ KNOWN_FIELDS = frozenset(
         "attackspeedperlevel",
         "critdamagemultiplier",
         "adaptiveforceapweight",
+        "base_mana",
+        "mana_per_level",
+        "base_hp_regen_per_5s",
+        "hp_regen_per_level_per_5s",
+        "base_mana_regen_per_5s",
+        "mana_regen_per_level_per_5s",
     }
 )
 

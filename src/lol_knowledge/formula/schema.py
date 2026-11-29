@@ -56,6 +56,7 @@ OBJECT_OPS = frozenset(
         "unsupported",
     }
 )
-# Champion kits also need per-rank values and scenario inputs.
-ABILITY_OPS = OBJECT_OPS | {"by_rank", "input"}
+# Champion kits also need per-rank values, scenario inputs and exact staircases over an
+# input (``floor_div``) plus an upper bound for converted percentages (``max``).
+ABILITY_OPS = OBJECT_OPS | {"by_rank", "input", "floor_div", "max"}
 ALL_OPS = ABILITY_OPS
