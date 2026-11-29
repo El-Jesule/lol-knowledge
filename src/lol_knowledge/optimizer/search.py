@@ -22,6 +22,7 @@ from ..duel import (
 from ..errors import KitError, RotationError, StatsError
 from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
 from ..kit import Kit, load_kit
+from ..loadout import resolve_crit_base
 from ..objects.legality import INVENTORY_SLOTS, ItemGroups, check_build, load_item_groups
 from ..passives import sheet_passive_effects
 from ..rotation import (
@@ -42,7 +43,7 @@ from ..runes import (
     needs_adaptive_stat,
     shard_contributions,
 )
-from ..scenario import Target
+from ..scenario import Target, target_from_values
 from ..stats import (
     STATS,
     ChampionData,
@@ -1647,36 +1648,40 @@ def optimize_build(
         summoner_data = load_summoner_spells(root)
 
     secondary_obj = search_cfg.secondary_objective
-    if secondary_obj is None and search_cfg.pareto_with_identity and kit is not None:
-        try:
-            from .identity import infer_combat_profile
+    if secondary_obj is None and search_cfg.pareto_with_identity:
+        from .identity import infer_combat_profile
 
-            secondary_obj = infer_combat_profile(
-                champion, kit, derived, ranks or {}, profile=search_cfg.profile
-            ).primary_objective
-        except Exception:
-            secondary_obj = None
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        secondary_obj = infer_combat_profile(
+            champion, kit, derived, ranks or {}, profile=search_cfg.profile
+        ).primary_objective
 
-    if secondary_obj in ROTATION_OBJECTIVES and (kit is None or target is None):
-        try:
-            if kit is None:
-                kit = load_kit(root, champion.id)
-            if not steps and kit is not None:
-                steps = default_champion_rotation(kit, ranks or {})
-            if target is None:
-                from ..scenario import Target
-                from ..stats import Label
-
-                target = Target(
-                    armor=Fraction(60),
-                    magic_resist=Fraction(60),
-                    stats={"max_health": Fraction(2000), "current_health": Fraction(2000)},
-                    label=Label.DERIVED,
-                    description="auto target",
-                    kind="champion",
-                )
-        except Exception:
-            pass
+    auto_target_assumed = False
+    if secondary_obj == "shield_and_heal_output" and kit is None:
+        kit = load_kit(root, champion.id)
+    if secondary_obj in ROTATION_OBJECTIVES:
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        if not steps and kit is not None:
+            steps = default_champion_rotation(kit, ranks or {})
+            if not auto_steps:
+                auto_steps = tuple(s.text for s in steps)
+        if target is None:
+            target = target_from_values(
+                Fraction(60),
+                Fraction(60),
+                max_health=Fraction(2000),
+                bonus_health=Fraction(0),
+                kind="champion",
+            )
+            auto_target_assumed = True
+        if crit_base is None:
+            crit_base = resolve_crit_base(champion.id, champion.patch, derived)
+        if holder_range is None:
+            atk_range = champion.stats.get("attackrange")
+            if atk_range is not None:
+                holder_range = "melee" if atk_range < 300 else "ranged"
 
     _eval_kwargs = dict(
         champion=champion,
@@ -1710,15 +1715,17 @@ def optimize_build(
         duel_max_duration=duel_max_duration,
         duel_priority_slots=duel_priority_slots,
     )
-    if secondary_obj is not None:
-        from .pareto import _MultiEvaluator
+    is_pareto = secondary_obj is not None
+    if is_pareto:
+        from .pareto import _MultiEvaluator, pareto_frontier, pareto_search, select_pareto_subpool
 
+        search_cfg = replace(search_cfg, secondary_objective=secondary_obj)
+        _eval_kwargs["constraints"] = search_cfg
         evaluator = _MultiEvaluator(
             primary_objective=objective,
             secondary_objective=secondary_obj,
             **_eval_kwargs,
         )
-        search_cfg = replace(search_cfg, secondary_objective=secondary_obj)
     else:
         evaluator = _BuildEvaluator(objective=objective, **_eval_kwargs)
     cfg = search_cfg
@@ -1728,17 +1735,57 @@ def optimize_build(
     total_pruned_beam = 0
     collected: dict[tuple[str, ...], BuildResult] = {}
 
+    def _pareto_eval_batch(
+        keys: Sequence[tuple[str, ...]],
+    ) -> list[tuple[tuple[str, ...], BuildResult | None]]:
+        from .parallel import evaluate_many
+
+        return evaluate_many(
+            evaluator,
+            keys,
+            jobs=cfg.jobs,
+            context={
+                "objective": objective,
+                "slots": cfg.slots,
+                "ornn_upgrade": cfg.ornn_upgrade,
+                "secondary_objective": cfg.secondary_objective,
+            },
+        )
+
     # Pass A: Search verified-clean pool first so OPT-03 always finds optimal verified builds.
     v_subpool: list[CandidateItem] = []
     if verified_eligible:
-        v_subpool, pi, pb = _select_subpool(
-            base_state, verified_eligible, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi
-        total_pruned_budget += pb
-        v_results, pi2, pb2, pbeam = _beam_search(
-            base_state, v_subpool, evaluator, pool, item_groups, search_cfg, objective
-        )
+        if is_pareto:
+            assert isinstance(evaluator, _MultiEvaluator)
+            v_subpool, pi, pb = select_pareto_subpool(
+                base_state,
+                verified_eligible,
+                evaluator,
+                pool,
+                item_groups,
+                search_cfg,
+                eval_batch=_pareto_eval_batch,
+            )
+            total_pruned_illegal += pi
+            total_pruned_budget += pb
+            v_results, pi2, pb2, pbeam = pareto_search(
+                base_state,
+                v_subpool,
+                evaluator,
+                pool,
+                item_groups,
+                search_cfg,
+                eval_batch=_pareto_eval_batch,
+            )
+        else:
+            v_subpool, pi, pb = _select_subpool(
+                base_state, verified_eligible, evaluator, pool, item_groups, search_cfg, objective
+            )
+            total_pruned_illegal += pi
+            total_pruned_budget += pb
+            v_results, pi2, pb2, pbeam = _beam_search(
+                base_state, v_subpool, evaluator, pool, item_groups, search_cfg, objective
+            )
         total_pruned_illegal += pi2
         total_pruned_budget += pb2
         total_pruned_beam += pbeam
@@ -1748,19 +1795,48 @@ def optimize_build(
     # Pass B: Search full pool (unless --only-verified) to expose pending builds separately.
     f_subpool: list[CandidateItem] = []
     if not cfg.only_verified and eligible:
-        f_subpool, pi, pb = _select_subpool(
-            base_state, eligible, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi
-        total_pruned_budget += pb
-        f_results, pi2, pb2, pbeam = _beam_search(
-            base_state, f_subpool, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi2
-        total_pruned_budget += pb2
-        total_pruned_beam += pbeam
-        for b in f_results:
-            collected[b.items] = b
+        if is_pareto:
+            assert isinstance(evaluator, _MultiEvaluator)
+            f_subpool, pi, pb = select_pareto_subpool(
+                base_state,
+                eligible,
+                evaluator,
+                pool,
+                item_groups,
+                search_cfg,
+                eval_batch=_pareto_eval_batch,
+            )
+            total_pruned_illegal += pi
+            total_pruned_budget += pb
+            if [c.item.id for c in f_subpool] != [c.item.id for c in v_subpool]:
+                f_results, pi2, pb2, pbeam = pareto_search(
+                    base_state,
+                    f_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=_pareto_eval_batch,
+                )
+                total_pruned_illegal += pi2
+                total_pruned_budget += pb2
+                total_pruned_beam += pbeam
+                for b in f_results:
+                    collected[b.items] = b
+        else:
+            f_subpool, pi, pb = _select_subpool(
+                base_state, eligible, evaluator, pool, item_groups, search_cfg, objective
+            )
+            total_pruned_illegal += pi
+            total_pruned_budget += pb
+            f_results, pi2, pb2, pbeam = _beam_search(
+                base_state, f_subpool, evaluator, pool, item_groups, search_cfg, objective
+            )
+            total_pruned_illegal += pi2
+            total_pruned_budget += pb2
+            total_pruned_beam += pbeam
+            for b in f_results:
+                collected[b.items] = b
 
     # Final legality verification (OBJ-13) on returned top builds.
     ranked_all = sorted(
@@ -1780,12 +1856,15 @@ def optimize_build(
     pareto_builds: tuple[BuildResult, ...] = ()
     verified_pareto: tuple[BuildResult, ...] = ()
     pending_pareto: tuple[BuildResult, ...] = ()
-    if cfg.secondary_objective is not None:
-        from .pareto import pareto_frontier
-
+    if is_pareto:
         pareto_candidates = list(collected.values())
         if stat_limits:
             pareto_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+        else:
+            # Exclude partial builds whenever complete builds exist for the requested slots.
+            complete_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+            if complete_candidates:
+                pareto_candidates = complete_candidates
         pf = pareto_frontier(pareto_candidates)
         pareto_builds = pf
         verified_pareto = tuple(b for b in pf if b.verified)
@@ -1857,6 +1936,11 @@ def optimize_build(
         notes.append(
             f"auto_steps (OPT-05): synthesized standard rotation [{', '.join(auto_steps)}] "
             "because --steps was omitted"
+        )
+    if auto_target_assumed:
+        notes.append(
+            "assumed default secondary target (scenario input: champion, armor=60, "
+            "magic_resist=60, max_health=2000, bonus_health=0) because no target was provided"
         )
     if cfg.ornn_upgrade:
         notes.append(
