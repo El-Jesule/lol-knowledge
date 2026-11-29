@@ -5,9 +5,14 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..stats import ItemData, Label
+
+if TYPE_CHECKING:
+    from .curve import BackSmoothness, PowerCurveScore
+    from .scenarios import GameStateReport, ReliabilityReport
+    from .thresholds import ThresholdOutcome, ThresholdSpec
 
 OBJECTIVES = frozenset(
     {
@@ -33,6 +38,7 @@ DEFENSE_OBJECTIVES = frozenset({"time_to_die"})
 DUEL_OBJECTIVES = frozenset({"duel"})
 STAT_OBJECTIVES = frozenset({"move_speed", "ability_haste", "shield_and_heal_output"})
 TIERS = frozenset({"completed", "all"})
+SCENARIOS = frozenset({"ahead", "even", "behind"})
 
 
 @dataclass(frozen=True)
@@ -62,14 +68,51 @@ class OptimizeConstraints:
     secondary_objective: str | None = None
     pareto_with_identity: bool = False
     jobs: int | str = "auto"
+    threshold_spec: ThresholdSpec | None = None
+    optimize_curve: bool = False
+    curve_weights: tuple[Fraction, ...] = ()
+    min_cycles: Fraction | None = None
+    scenario: str | None = None
+    miss_slots: tuple[str, ...] = ()
+    skillshot_reliability: Fraction | None = None
 
     def __post_init__(self) -> None:
-        if self.jobs == "auto":
+        if self.jobs != "auto":
+            if isinstance(self.jobs, bool) or not isinstance(self.jobs, int):
+                raise ValueError(f"jobs must be 'auto' or an int >= 1, got {self.jobs!r}")
+            if self.jobs < 1:
+                raise ValueError(f"jobs must be >= 1, got {self.jobs}")
+        self._validate_threshold()
+        if self.min_cycles is not None and self.min_cycles < 0:
+            raise ValueError(f"min_cycles must be >= 0, got {self.min_cycles}")
+        if self.scenario is not None and self.scenario not in SCENARIOS:
+            raise ValueError(f"scenario must be one of {sorted(SCENARIOS)}, got {self.scenario!r}")
+        if self.skillshot_reliability is not None:
+            if not Fraction(0) <= self.skillshot_reliability <= Fraction(1):
+                raise ValueError(
+                    f"skillshot_reliability must be within [0, 1], got {self.skillshot_reliability}"
+                )
+            if not self.miss_slots:
+                raise ValueError(
+                    "skillshot_reliability requires declared miss_slots: the probability "
+                    "describes how often those slots land"
+                )
+        for index, weight in enumerate(self.curve_weights):
+            if weight < 0:
+                raise ValueError(f"curve weight {index} must be >= 0, got {weight}")
+        if self.curve_weights and not any(weight > 0 for weight in self.curve_weights):
+            raise ValueError("at least one curve weight must be positive")
+
+    def _validate_threshold(self) -> None:
+        """Check the threshold spec type without importing it at module load."""
+        if self.threshold_spec is None:
             return
-        if isinstance(self.jobs, bool) or not isinstance(self.jobs, int):
-            raise ValueError(f"jobs must be 'auto' or an int >= 1, got {self.jobs!r}")
-        if self.jobs < 1:
-            raise ValueError(f"jobs must be >= 1, got {self.jobs}")
+        from .thresholds import ThresholdSpec
+
+        if not isinstance(self.threshold_spec, ThresholdSpec):
+            raise ValueError(
+                f"threshold_spec must be a ThresholdSpec, got {type(self.threshold_spec)!r}"
+            )
 
 
 @dataclass(frozen=True)
@@ -167,3 +210,8 @@ class OptimizeOutcome:
     pareto_builds: tuple[BuildResult, ...] = ()
     verified_pareto: tuple[BuildResult, ...] = ()
     pending_pareto: tuple[BuildResult, ...] = ()
+    threshold: ThresholdOutcome | None = None
+    curve_scores: tuple[PowerCurveScore, ...] = ()
+    back_smoothness: BackSmoothness | None = None
+    reliability: ReliabilityReport | None = None
+    game_state: GameStateReport | None = None

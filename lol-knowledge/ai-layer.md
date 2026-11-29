@@ -13,7 +13,7 @@ Toda petición estructurada al motor sigue una única forma JSON:
 ```json
 {
   "schema": "lol-knowledge-contract/1",
-  "operation": "lookup | stats | ability | rotation | survive | duel | optimize",
+  "operation": "lookup | stats | ability | rotation | survive | duel | optimize | doctor",
   "params": {}
 }
 ```
@@ -77,6 +77,70 @@ Uso equivalente desde CLI:
 .\.venv\Scripts\python.exe -m lol_knowledge optimize --champion Zeri --level 16 --objective move_speed --secondary-objective dps --slots 6 --budget 18000 --min-stat crit_chance=0.5 --jobs 1 --json
 ```
 
+### Parámetros nuevos de `optimize` (v1.5.0, `INT-01`–`INT-04`)
+
+| Parámetro | Tipo | Efecto |
+|---|---|---|
+| `threshold` | objeto `{archetype, target_hp?, margin?, max_duration?, secondary_objective?, min_hp_margin?, min_survival_seconds?, incoming?, cc?}` | Modo umbral (*satisficing*): el arquetipo (`oneshot`, `reset_kill`, `survive_burst` o `frontline_hold`) es un requisito y el resto de huecos se ordenan por `secondary_objective`. `target_hp` toma por defecto la vida máxima del objetivo declarado. `cc` es una lista de `{kind, seconds, source?}`; `airborne`/`suppression` no se reducen por tenacidad. |
+| `optimize_curve` | booleano | Ordena las builds devueltas por la media ponderada exacta de sus prefijos `1..k`. |
+| `curve_weights` | lista de números | Pesos exactos por prefijo (por defecto `3,3,2,1,1,1`). |
+| `min_cycles` | número | Exige esa autonomía de rotaciones sostenidas; un campeón sin maná nunca se penaliza y una autonomía no certificable falla en cerrado. |
+| `scenario` | `ahead` / `even` / `behind` | Evalúa las tres ramas (delta de nivel y oro declarado, `+2`/`+1500 g` y `-2`/`-1500 g` por defecto) y devuelve el pivote de la rama elegida; requiere `budget` explícito. |
+| `miss_slots` | lista de ranuras `Q`/`W`/`E`/`R` | Ranuras que fallan explícitamente en el escenario de fiabilidad (solo objetivos de rotación). |
+| `skillshot_reliability` | número en `[0, 1]` | Probabilidad exacta de acertar las ranuras declaradas; omitirla representa el fallo total. |
+
+La respuesta añade `result.threshold` (requisito, `threshold_met`, déficit más cercano y sobreconsumo evitado), `result.curve_metrics` (prefijos, pesos y `curve_score` exactos), `result.back_smoothness` (`max_recipe_gap` y media exacta de componentes desde `data/current/items.json`), `result.reliability` (puntuación ideal, de fallo y esperada con `drop_ratio` exacto) y `result.game_state` (las tres ramas con su diferencia de objetos). `result.constraints` refleja los parámetros nuevos y conserva la forma exacta (`min_cycles_exact`, `curve_weights`, `skillshot_reliability_exact`). Cada métrica exacta se publica como cadena `str(Fraction)` junto a su espejo `float`.
+
+Ejemplo de umbral (patrón *juggernaut*/reinicio) desde el contrato:
+
+```json
+{
+  "schema": "lol-knowledge-contract/1",
+  "operation": "optimize",
+  "params": {
+    "champion": "Darius",
+    "level": 16,
+    "objective": "rotation_damage",
+    "slots": 4,
+    "timeline": true,
+    "learned": { "Q": 5, "W": 5, "E": 5, "R": 3 },
+    "target": { "champion": "Ahri", "level": 14 },
+    "threshold": {
+      "archetype": "reset_kill",
+      "target_hp": 1800,
+      "max_duration": 8,
+      "cc": [{ "kind": "stun", "seconds": "3/2" }]
+    }
+  }
+}
+```
+
+### Operación `doctor` (v1.5.0, `INT-05`)
+
+`doctor` audita una build declarada en vez de buscar otra:
+
+```json
+{
+  "schema": "lol-knowledge-contract/1",
+  "operation": "doctor",
+  "params": {
+    "champion": "Jinx",
+    "level": 16,
+    "items": ["3031", "3072", "6670"],
+    "objective": "rotation_damage",
+    "target": { "armor": 100, "mr": 100, "max_health": 2500 }
+  }
+}
+```
+
+Los parámetros admitidos son `champion`, `level`, `items`, `objective` (por defecto `rotation_damage`; los objetivos de rotación exigen `target`), `target`, `threshold` (misma forma que en `optimize`), `budget`, `slots`, `required_items`, `forbidden_items`, `require_boots`, `tier`, `only_verified`, `learned`, `attacker_range`, `steps`, `timeline`, `inputs`, `assume` y `allow_illegal_build`. El resultado devuelve `score`, `overkill`, `penetration`, `resource` y `swaps` (hasta 3), cada magnitud exacta junto a su `*_exact`. **Limitación declarada:** el auditor no aplica runas ni hechizos de invocador; mide la build con el kit, el nivel, los objetos y el objetivo declarados, y los objetivos `time_to_die`/`duel` se rechazan porque exigen una secuencia entrante o un rival que el auditor no declara.
+
+Uso equivalente desde CLI:
+
+```powershell
+.\.venv\Scripts\python.exe -m lol_knowledge doctor --champion Jinx --level 16 --items 3031,3072,6670 --target-armor 100 --target-mr 100 --target-max-health 2500 --json
+```
+
 ### Uso desde CLI
 
 ```powershell
@@ -94,9 +158,10 @@ Uso equivalente desde CLI:
 
 El servidor implementa **Model Context Protocol (JSON-RPC 2.0 sobre `stdio`)** usando solo la biblioteca estándar de Python (`python -m lol_knowledge mcp --root <RUTA>`):
 
-- **Herramientas (`tools/list`):** `lol_lookup`, `lol_stats`, `lol_ability`, `lol_rotation`, `lol_survive`, `lol_duel`, `lol_optimize`.
+- **Herramientas (`tools/list`):** `lol_lookup`, `lol_stats`, `lol_ability`, `lol_rotation`, `lol_survive`, `lol_duel`, `lol_optimize`, `lol_doctor`.
   - Desde `1.0.0`, las operaciones de hoja/combate admiten `elixir` (`2138`/`2139`/`2140`) y `ornn_item`; `lol_rotation` admite `windows` (ventanas de tiempo exactas en segundos); y `lol_optimize` admite `elixir`, `ornn_upgrade`, `purchase_curve`, `gold_checkpoints` y rotación automática (`auto_steps`) cuando se omite `steps`.
   - Desde `1.4.0`, `lol_optimize` admite además `profile`, `min_stats`, `max_stats`, `secondary_objective`, `pareto_with_identity` y `jobs`, amplía `objective` con `move_speed`, `ability_haste` y `shield_and_heal_output`, y devuelve `pareto_builds` / `verified_pareto` / `pending_pareto`.
+  - Desde `1.5.0`, `lol_optimize` admite `threshold`, `optimize_curve`, `curve_weights`, `min_cycles`, `scenario`, `miss_slots` y `skillshot_reliability`, y devuelve `threshold`, `curve_metrics`, `back_smoothness`, `reliability` y `game_state`; la nueva herramienta `lol_doctor` audita una build declarada con una sola llamada (`champion`, `level`, `items`, `target` y, opcionalmente, `threshold`).
 - **Prompts (`prompts/list`):** `translate_scenario` (`IA-02`) y `explain_result` (`IA-03`).
 - **Recursos (`resources/list`):** `lol-knowledge://index` y `lol-knowledge://ai-layer`.
 

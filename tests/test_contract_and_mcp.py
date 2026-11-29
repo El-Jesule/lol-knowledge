@@ -270,6 +270,7 @@ def test_mcp_server_stdio_roundtrip() -> None:
         "lol_survive",
         "lol_duel",
         "lol_optimize",
+        "lol_doctor",
     ]
 
     lookup_res = by_id[4]["result"]
