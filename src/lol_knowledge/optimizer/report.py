@@ -88,7 +88,10 @@ def _format_build(rank: int, build: BuildResult, objective: str) -> list[str]:
     return lines
 
 
-def format_text(outcome: OptimizeOutcome) -> str:
+def format_text(outcome: OptimizeOutcome, display_rounding: str | None = None) -> str:
+    from ..damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     cfg = outcome.constraints
     budget_str = "unlimited" if cfg.budget is None else f"{cfg.budget} g"
     lines = [

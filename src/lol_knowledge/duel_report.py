@@ -65,7 +65,10 @@ def _fighter_line(summary: FighterDuelSummary) -> str:
     )
 
 
-def format_text(outcome: DuelOutcome) -> str:
+def format_text(outcome: DuelOutcome, display_rounding: str | None = None) -> str:
+    from .damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     """Format a ``DuelOutcome`` as concise, auditable plain text."""
     lines = [
         f"Duel 1v1 (patch {outcome.patch}, mode={outcome.mode}, tie_break={outcome.tie_break})",

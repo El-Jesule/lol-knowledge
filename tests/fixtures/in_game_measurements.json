@@ -1,0 +1,14 @@
+[
+  {"id": "RUN-03a", "champion": "Garen", "level": 1, "runes_items": [], "target": {"armor": 0, "magic_resistance": 0}, "action": "Check adaptive force displayed in Practice Tool", "status": "pending_measurement", "observed": null},
+  {"id": "RUN-03b", "champion": "Ahri", "level": 1, "runes_items": [], "target": {"armor": 0, "magic_resistance": 0}, "action": "Check adaptive force displayed in Practice Tool", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-14", "champion": "Yasuo", "level": 18, "runes_items": [], "target": {"armor": 0}, "action": "Critical basic attack damage displayed", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-15", "champion": "Aatrox", "level": 18, "runes_items": [], "target": {"armor": 0}, "action": "Lethal hit overkill healing", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-16", "champion": "Sylas", "level": 18, "runes_items": [], "target": {"armor": 0}, "action": "Life steal plus omnivamp on same hit", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-19", "champion": "Jinx", "level": 13, "runes_items": [], "target": {"armor": 0}, "action": "Attack timer recalculation on level up mid-animation", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-20", "champion": "Fiora", "level": 18, "runes_items": [], "target": {"armor": 0}, "action": "Temporal effect triggered by the same hit", "status": "pending_measurement", "observed": null},
+  {"id": "OBJ-10a", "champion": null, "level": 18, "runes_items": ["3302"], "target": {"armor": 0}, "action": "El final first luminous hit damage", "status": "pending_measurement", "observed": null},
+  {"id": "OBJ-10b", "champion": null, "level": 18, "runes_items": ["3302"], "target": {"armor": 0}, "action": "El final first shadow hit damage", "status": "pending_measurement", "observed": null},
+  {"id": "OBJ-11a", "champion": null, "level": 18, "runes_items": ["6672"], "target": {"armor": 0}, "action": "Kraken slayer stack renewal damage", "status": "pending_measurement", "observed": null},
+  {"id": "OBJ-11b", "champion": null, "level": 18, "runes_items": ["3036"], "target": {"bonus_health": null}, "action": "Lord Dominik's regards linear ramp", "status": "pending_measurement", "observed": null},
+  {"id": "MEC-12", "champion": "Ahri", "level": 18, "runes_items": [], "target": {"armor": 0}, "action": "Client displayed damage vs exact engine value", "status": "pending_measurement", "observed": null}
+]
