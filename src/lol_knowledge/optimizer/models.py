@@ -19,6 +19,9 @@ OBJECTIVES = frozenset(
         "time_to_die",
         "healing",
         "duel",
+        "move_speed",
+        "ability_haste",
+        "shield_and_heal_output",
     }
 )
 
@@ -28,6 +31,7 @@ EHP_OBJECTIVES = frozenset(
 )
 DEFENSE_OBJECTIVES = frozenset({"time_to_die"})
 DUEL_OBJECTIVES = frozenset({"duel"})
+STAT_OBJECTIVES = frozenset({"move_speed", "ability_haste", "shield_and_heal_output"})
 TIERS = frozenset({"completed", "all"})
 
 
@@ -52,6 +56,9 @@ class OptimizeConstraints:
     purchase_curve: bool = False
     gold_checkpoints: tuple[int, ...] = ()
     crit_mode: str = "expected"
+    profile: str = "auto"
+    min_stats: Mapping[str, Fraction] = field(default_factory=dict)
+    max_stats: Mapping[str, Fraction] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

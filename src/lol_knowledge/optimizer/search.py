@@ -87,7 +87,24 @@ from .models import (
 # Minimum gold for a non-boots item to count as "completed" when it has no upgrades in catalog.
 COMPLETED_MIN_GOLD = 800
 # Synergy items kept in the pruned pool even when their standalone 1-item delta is modest.
-SYNERGY_ITEMS = frozenset({"3089", "3031", "3135", "3036", "3033", "3137", "3124", "3085"})
+SYNERGY_ITEMS = frozenset(
+    {
+        "3046",
+        "3085",
+        "3094",
+        "3087",
+        "3032",
+        "3508",
+        "3031",
+        "3089",
+        "3036",
+        "3033",
+        "3135",
+        "3137",
+        "4645",
+        "3124",
+    }
+)
 _ADAPTIVE_CROSS_CHAMPIONS = frozenset(
     {"Zeri", "Yasuo", "Yone", "Hecarim", "Jhin", "Vladimir", "Pyke", "Rammus"}
 )
@@ -753,6 +770,30 @@ class _BuildEvaluator:
                     "magic_resist": float(sheet["magic_resist"].total()),
                 },
                 notes=tuple(notes),
+            )
+
+        if obj in ("move_speed", "ability_haste", "shield_and_heal_output"):
+            if obj == "move_speed":
+                score = sheet["move_speed"].total()
+            elif obj == "ability_haste":
+                score = sheet["ability_haste"].total()
+            else:
+                score = Fraction(0)
+            label = self.legality_label
+            if sheet.pending_effects:
+                label = weakest([label, Label.PENDING])
+            return BuildResult(
+                items=item_ids,
+                item_names=names,
+                total_gold=total_gold,
+                score=score,
+                secondary_score=-Fraction(total_gold),
+                label=label,
+                metrics={
+                    "move_speed": float(sheet["move_speed"].total()),
+                    "ability_haste": float(sheet["ability_haste"].total()),
+                },
+                notes=tuple(sheet.pending_effects),
             )
 
         if obj in ROTATION_OBJECTIVES:
