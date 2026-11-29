@@ -59,6 +59,8 @@ class OptimizeConstraints:
     profile: str = "auto"
     min_stats: Mapping[str, Fraction] = field(default_factory=dict)
     max_stats: Mapping[str, Fraction] = field(default_factory=dict)
+    secondary_objective: str | None = None
+    pareto_with_identity: bool = False
 
 
 @dataclass(frozen=True)
@@ -153,3 +155,9 @@ class OptimizeOutcome:
     purchase_curve: tuple[PurchaseStep, ...] = ()
     gold_checkpoints: tuple[GoldCheckpointResult, ...] = ()
     auto_steps: tuple[str, ...] = ()
+    pareto_builds: tuple[BuildResult, ...] = ()
+    verified_pareto: tuple[BuildResult, ...] = ()
+    pending_pareto: tuple[BuildResult, ...] = ()
+    pareto_builds: tuple[BuildResult, ...] = ()
+    verified_pareto: tuple[BuildResult, ...] = ()
+    pending_pareto: tuple[BuildResult, ...] = ()

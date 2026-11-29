@@ -792,6 +792,7 @@ class _BuildEvaluator:
                 metrics={
                     "move_speed": float(sheet["move_speed"].total()),
                     "ability_haste": float(sheet["ability_haste"].total()),
+                    "crit_chance": float(sheet["crit_chance"].total()),
                 },
                 notes=tuple(sheet.pending_effects),
             )
@@ -1339,8 +1340,40 @@ def optimize_build(
     if summoner_data is None and (summoners or any(s.summoner_id is not None for s in steps)):
         summoner_data = load_summoner_spells(root)
 
-    evaluator = _BuildEvaluator(
-        objective=objective,
+    secondary_obj = search_cfg.secondary_objective
+    if secondary_obj is None and search_cfg.pareto_with_identity and kit is not None:
+        try:
+            from .identity import infer_combat_profile
+
+            secondary_obj = infer_combat_profile(
+                champion, kit, derived, ranks or {}
+            ).primary_objective
+        except Exception:
+            secondary_obj = None
+
+    if secondary_obj in ROTATION_OBJECTIVES and kit is None:
+        try:
+            from ..kit import load_kit
+
+            kit = load_kit(root, champion.id)
+            if not steps:
+                steps = default_champion_rotation(kit, ranks or {})
+            if target is None:
+                from ..scenario import Target
+                from ..stats import Label
+
+                target = Target(
+                    armor=Fraction(60),
+                    magic_resist=Fraction(60),
+                    stats={"max_health": Fraction(2000), "current_health": Fraction(2000)},
+                    label=Label.DERIVED,
+                    description="auto target",
+                    kind="champion",
+                )
+        except Exception:
+            pass
+
+    _eval_kwargs = dict(
         champion=champion,
         level=level,
         pool=pool,
@@ -1362,7 +1395,7 @@ def optimize_build(
         runes=runes,
         shards=shards,
         rune_data=rune_data,
-        constraints=cfg,
+        constraints=search_cfg,
         summoners=summoners,
         summoner_data=summoner_data,
         defender_casts=defender_casts,
@@ -1372,6 +1405,18 @@ def optimize_build(
         duel_max_duration=duel_max_duration,
         duel_priority_slots=duel_priority_slots,
     )
+    if secondary_obj is not None:
+        from .pareto import _MultiEvaluator
+
+        evaluator = _MultiEvaluator(
+            primary_objective=objective,
+            secondary_objective=secondary_obj,
+            **_eval_kwargs,
+        )
+        search_cfg = replace(search_cfg, secondary_objective=secondary_obj)
+    else:
+        evaluator = _BuildEvaluator(objective=objective, **_eval_kwargs)
+    cfg = search_cfg
 
     total_pruned_illegal = 0
     total_pruned_budget = 0
@@ -1422,6 +1467,17 @@ def optimize_build(
     pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
     all_builds = tuple(ranked_all[: cfg.top])
 
+    pareto_builds: tuple[BuildResult, ...] = ()
+    verified_pareto: tuple[BuildResult, ...] = ()
+    pending_pareto: tuple[BuildResult, ...] = ()
+    if cfg.secondary_objective is not None:
+        from .pareto import pareto_frontier
+
+        pf = pareto_frontier(list(collected.values()))
+        pareto_builds = pf
+        verified_pareto = tuple(b for b in pf if b.verified)
+        pending_pareto = tuple(b for b in pf if not b.verified)
+
     for build in (*verified_builds, *pending_builds):
         rep = check_build(build.items, item_groups, patch=champion.patch, champion=champion.id)
         if not rep.legal:
@@ -1451,6 +1507,17 @@ def optimize_build(
             req_gold = sum(pool[i].gold for i in base_state)
             if req_gold > cp_item_budget:
                 checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
+                continue
+            if cfg.secondary_objective is not None:
+                cands_cp = [
+                    b
+                    for b in (*collected.values(), *list(evaluator.visited.values()))
+                    if b is not None
+                    and b.total_gold <= cp_gold
+                    and (not cfg.only_verified or b.verified)
+                ]
+                best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
+                checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
                 continue
             cp_cfg = replace(search_cfg, budget=cp_item_budget)
             cp_found, _, _, _ = _beam_search(
@@ -1518,4 +1585,7 @@ def optimize_build(
         purchase_curve=purchase_curve,
         gold_checkpoints=tuple(checkpoint_results),
         auto_steps=auto_steps,
+        pareto_builds=pareto_builds,
+        verified_pareto=verified_pareto,
+        pending_pareto=pending_pareto,
     )
