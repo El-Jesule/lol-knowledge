@@ -20,7 +20,8 @@ from ..duel import (
     evaluate_duel,
 )
 from ..errors import KitError, RotationError, StatsError
-from ..kit import Kit
+from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
+from ..kit import Kit, load_kit
 from ..objects.legality import INVENTORY_SLOTS, ItemGroups, check_build, load_item_groups
 from ..passives import sheet_passive_effects
 from ..rotation import (
@@ -62,6 +63,7 @@ from ..summoners import (
     resolve_loadout,
     summoner_sheet_effects,
 )
+from ..survival import scale_healing, scale_shield
 from ..upgrades import (
     UpgradeEffect,
     eligible_ornn_items,
@@ -88,6 +90,8 @@ from .models import (
 
 # Minimum gold for a non-boots item to count as "completed" when it has no upgrades in catalog.
 COMPLETED_MIN_GOLD = 800
+# Heal & shield power items preserved in subpool for shield_and_heal_output (OPT-07).
+_HSP_SYNERGY_ITEMS = frozenset({"2526", "3107", "3222", "3504", "6616", "6621"})
 # Synergy items kept in the pruned pool even when their standalone 1-item delta is modest.
 SYNERGY_ITEMS = frozenset(
     {
@@ -857,29 +861,30 @@ class _BuildEvaluator:
                 notes=tuple(notes),
             )
 
-        if obj in ("move_speed", "ability_haste", "shield_and_heal_output"):
-            if obj == "move_speed":
-                score = sheet["move_speed"].total()
-            elif obj == "ability_haste":
-                score = sheet["ability_haste"].total()
-            else:
-                score = Fraction(0)
-            label = self.legality_label
+        if obj in ("move_speed", "ability_haste"):
+            stat_val = sheet[obj]
+            score = stat_val.total()
+            labels_stat = [stat_val.label, self.legality_label]
             if sheet.pending_effects:
-                label = weakest([label, Label.PENDING])
+                labels_stat.append(Label.PENDING)
             return BuildResult(
                 items=item_ids,
                 item_names=names,
                 total_gold=total_gold,
                 score=score,
                 secondary_score=-Fraction(total_gold),
-                label=label,
+                label=weakest(labels_stat),
                 metrics={
                     "move_speed": float(sheet["move_speed"].total()),
                     "ability_haste": float(sheet["ability_haste"].total()),
                     "crit_chance": float(sheet["crit_chance"].total()),
                 },
                 notes=tuple(sheet.pending_effects),
+            )
+
+        if obj == "shield_and_heal_output":
+            return self._score_shield_and_heal_output(
+                item_ids, names, total_gold, candidates, sheet
             )
 
         if obj in ROTATION_OBJECTIVES:
@@ -1102,6 +1107,130 @@ class _BuildEvaluator:
 
         raise StatsError(f"unknown objective {obj!r}")
 
+    def _score_shield_and_heal_output(
+        self,
+        item_ids: tuple[str, ...],
+        names: tuple[str, ...],
+        total_gold: int,
+        candidates: Sequence[CandidateItem],
+        sheet: StatSheet,
+    ) -> BuildResult | None:
+        """Exact sum of direct healing + shields over learned kit abilities (OPT-07)."""
+        if self.kit is None:
+            return None
+        notes: list[str] = list(sheet.pending_effects)
+        labels: list[Label] = [self.kit.label, self.legality_label]
+        if sheet.pending_effects:
+            labels.append(Label.PENDING)
+
+        unreviewed = [c.item.id for c in candidates if c.item.effect_review != "complete"]
+        if unreviewed:
+            labels.append(Label.PENDING)
+            notes.append(
+                f"items with incomplete effect review ({', '.join(unreviewed)}): "
+                "unmodelled effects may affect shield/heal output"
+            )
+
+        ranks_upper = {str(k).upper(): int(v) for k, v in self.ranks.items()}
+        rotation: list[tuple[str, int, str | None]] = []
+        ability_steps = [s for s in self.steps if s.slot is not None]
+        if ability_steps:
+            for step in ability_steps:
+                slot = str(step.slot).upper()
+                ab = self.kit.abilities.get(slot)
+                rank = ranks_upper.get(slot, 0)
+                if ab is None or rank < 1:
+                    continue
+                if rank > ab.max_rank:
+                    raise KitError(f"{slot}: rank {rank} exceeds max_rank {ab.max_rank}")
+                rotation.append((slot, rank, step.case))
+        else:
+            if not ranks_upper:
+                default_slots = ("Q", "W", "E", "R") if self.level >= 6 else ("Q", "W", "E")
+                ranks_upper = {slot: 1 for slot in default_slots if slot in self.kit.abilities}
+                notes.append(
+                    f"default ranks assumed ({', '.join(f'{s}=1' for s in default_slots)}) "
+                    "because --learned was omitted"
+                )
+            for slot in ("Q", "W", "E", "R"):
+                rank = ranks_upper.get(slot, 0)
+                ab = self.kit.abilities.get(slot)
+                if ab is None or rank < 1:
+                    continue
+                if rank > ab.max_rank:
+                    raise KitError(f"{slot}: rank {rank} exceeds max_rank {ab.max_rank}")
+                rotation.append((slot, rank, None))
+
+        stats_env, stat_origin = sheet.cached_sheet_stats()
+        max_hp = sheet["health"].total()
+        hsp_stat = sheet["heal_and_shield_power"]
+        hsp = hsp_stat.total()
+        env = dict(stats_env)
+        env["max_health"] = max_hp
+        cur_hp = self.inputs.get("current_health", max_hp)
+        env["current_health"] = cur_hp
+        env["missing_fraction_health"] = (
+            max(Fraction(0), max_hp - cur_hp) / max_hp if max_hp > 0 else Fraction(0)
+        )
+
+        total_heal = Fraction(0)
+        total_shield = Fraction(0)
+        for slot, rank, case_id in rotation:
+            ab = self.kit.abilities[slot]
+            for eff in ab.active_effects:
+                if eff.kind not in {"heal", "shield"}:
+                    continue
+                if case_id is not None and not eff.applies_to_case(case_id):
+                    continue
+                try:
+                    evaluated = evaluate_formula(
+                        eff.formula,
+                        env,
+                        rank=rank,
+                        level=sheet.level,
+                        inputs=self.inputs,
+                        ops=ABILITY_OPS,
+                    )
+                except FormulaError as exc:
+                    labels.append(Label.PENDING)
+                    notes.append(f"{slot}.{eff.id}: not evaluated ({exc})")
+                    continue
+                raw = evaluated.exact
+                if raw is None or raw <= 0:
+                    continue
+                labels.append(eff.label)
+                for dep_key in evaluated.dependencies:
+                    if dep_key in stat_origin:
+                        labels.append(stat_origin[dep_key][1])
+                eff_hsp = hsp if eff.uses_hsp else Fraction(0)
+                if eff_hsp != 0:
+                    labels.append(hsp_stat.label)
+                if eff.kind == "heal":
+                    total_heal += scale_healing(raw, hsp=eff_hsp, uses_hsp=eff.uses_hsp)
+                else:
+                    total_shield += scale_shield(raw, hsp=eff_hsp)
+
+        score = total_heal + total_shield
+        return BuildResult(
+            items=item_ids,
+            item_names=names,
+            total_gold=total_gold,
+            score=score,
+            secondary_score=-Fraction(total_gold),
+            label=weakest(labels),
+            metrics={
+                "shield_and_heal_output": float(score),
+                "healing_output": float(total_heal),
+                "shield_output": float(total_shield),
+                "heal_and_shield_power": float(hsp),
+                "ability_power": float(sheet["ability_power"].total()),
+                "ability_haste": float(sheet["ability_haste"].total()),
+                "move_speed": float(sheet["move_speed"].total()),
+                "crit_chance": float(sheet["crit_chance"].total()),
+            },
+            notes=tuple(notes),
+        )
+
 
 def _select_subpool(
     base_state: tuple[str, ...],
@@ -1177,8 +1306,14 @@ def _select_subpool(
         _ = (rkey, base_key)
         selected.append(cand)
         selected_ids.add(cand.item.id)
+    synergy_ids = (
+        SYNERGY_ITEMS | _HSP_SYNERGY_ITEMS
+        if objective == "shield_and_heal_output"
+        or constraints.secondary_objective == "shield_and_heal_output"
+        else SYNERGY_ITEMS
+    )
     for _rkey, _dist, cand in scored_non_boots[constraints.pool_limit :]:
-        if cand.item.id in SYNERGY_ITEMS and cand.item.id not in selected_ids:
+        if cand.item.id in synergy_ids and cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
     boots_cap = len(boots_list) if constraints.require_boots else min(4, len(boots_list))
@@ -1456,6 +1591,13 @@ def optimize_build(
         raise StatsError("objective 'time_to_die' requires incoming hits or an enemy rotation")
     if objective in DUEL_OBJECTIVES and (kit is None or duel_enemy is None):
         raise StatsError("objective 'duel' requires a champion kit and an enemy fighter spec")
+    if objective == "shield_and_heal_output":
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        if kit is None:
+            raise StatsError(
+                f"objective 'shield_and_heal_output' requires a champion kit for {champion.id}"
+            )
 
     item_groups = load_item_groups(root)
     if item_groups is None:
@@ -1517,8 +1659,6 @@ def optimize_build(
 
     if secondary_obj in ROTATION_OBJECTIVES and (kit is None or target is None):
         try:
-            from ..kit import load_kit
-
             if kit is None:
                 kit = load_kit(root, champion.id)
             if not steps and kit is not None:
