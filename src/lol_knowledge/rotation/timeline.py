@@ -713,10 +713,22 @@ class _TimelineMixin:
                     f"step {step.text}: the recast window ({format_number(window)} s) closed at "
                     f"{format_number(opened + window)} s"
                 )
-            if used >= ability.max_recasts:
+            effective_max_recasts = ability.max_recasts
+            if ability.max_recasts_input is not None:
+                raw_input = self.inputs.get(
+                    ability.max_recasts_input, ability.max_recasts_input_default
+                )
+                try:
+                    extra = int(Fraction(str(raw_input))) * ability.max_recasts_per_input
+                except (ValueError, ArithmeticError) as exc:
+                    raise RotationError(
+                        f"step {step.text}: {ability.max_recasts_input} must be a number"
+                    ) from exc
+                effective_max_recasts = ability.max_recasts + extra
+            if used >= effective_max_recasts:
                 raise RotationError(
                     f"step {step.text}: {step.slot} has no recast left "
-                    f"({ability.max_recasts} per cast)"
+                    f"({effective_max_recasts} per cast)"
                 )
             interval = ability.recast_interval
             if interval is not None and clock - last < interval:

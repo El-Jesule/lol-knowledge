@@ -191,6 +191,7 @@
         "data_value": "RRecastWindow"
       },
       "max_recasts": 2,
+      "max_recasts_input": "champion_takedowns",
       "recast_interval_seconds": {
         "data_value": "RDashCooldown"
       },

@@ -898,7 +898,14 @@ def compile_kit(
                 )
                 for effect_spec in entry["cc_effects"]
             ]
-        for key in ("recast_window_seconds", "max_recasts", "recast_interval_seconds"):
+        for key in (
+            "recast_window_seconds",
+            "max_recasts",
+            "max_recasts_input",
+            "max_recasts_input_default",
+            "max_recasts_per_input",
+            "recast_interval_seconds",
+        ):
             if key in entry:
                 abilities[slot][key] = _setting(ability, entry[key], f"{context}.{key}")
     return {

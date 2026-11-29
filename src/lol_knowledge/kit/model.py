@@ -325,6 +325,9 @@ class AbilitySpec:
     # Recasts allowed per cast (Ahri's R: 2), and the least time between two casts.
     max_recasts: int = 1
     recast_interval: Fraction | None = None
+    max_recasts_input: str | None = None
+    max_recasts_input_default: int = 0
+    max_recasts_per_input: int = 1
     cost: CostSpec | None = None
     passive_effects: tuple[PassiveEffectSpec, ...] = ()
     active_effects: tuple[ActiveEffectSpec, ...] = ()
@@ -1033,6 +1036,24 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
     ):
         raise KitError(f"{context}: recast_interval_seconds must be a positive number")
     recasts = "max_recasts" in record or interval is not None
+    max_recasts_input: str | None = None
+    raw_mri = record.get("max_recasts_input")
+    if raw_mri is not None:
+        if not isinstance(raw_mri, str) or not raw_mri.strip():
+            raise KitError(f"{context}: max_recasts_input must be a non-empty string")
+        max_recasts_input = raw_mri
+    max_recasts_input_default = 0
+    raw_mrid = record.get("max_recasts_input_default")
+    if raw_mrid is not None:
+        if isinstance(raw_mrid, bool) or not isinstance(raw_mrid, int) or raw_mrid < 0:
+            raise KitError(f"{context}: max_recasts_input_default must be an integer >= 0")
+        max_recasts_input_default = raw_mrid
+    max_recasts_per_input = 1
+    raw_mrpi = record.get("max_recasts_per_input")
+    if raw_mrpi is not None:
+        if isinstance(raw_mrpi, bool) or not isinstance(raw_mrpi, int) or raw_mrpi < 1:
+            raise KitError(f"{context}: max_recasts_per_input must be an integer >= 1")
+        max_recasts_per_input = raw_mrpi
     if recasts and not any(case.recast for case in cases):
         raise KitError(f"{context}: max_recasts and recast_interval_seconds need a recast case")
     return AbilitySpec(
@@ -1045,6 +1066,9 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
         None if window is None else Fraction(str(window)),
         max_recasts,
         None if interval is None else Fraction(str(interval)),
+        max_recasts_input,
+        max_recasts_input_default,
+        max_recasts_per_input,
         _cost(record, max_rank, context),
         _passive_effects(record, max_rank, context),
         _active_effects(record, max_rank, {case.id for case in cases}, context),
