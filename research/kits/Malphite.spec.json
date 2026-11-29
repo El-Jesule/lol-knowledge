@@ -36,7 +36,9 @@
             {
               "calculation": "QDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -54,7 +56,9 @@
             {
               "calculation": "TotalBonusDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "splash",
@@ -63,7 +67,9 @@
             {
               "calculation": "ThunderclapSplash"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'splash' indica área"
         }
       ],
       "not_modelled": [
@@ -82,7 +88,9 @@
             {
               "calculation": "EDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -100,7 +108,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

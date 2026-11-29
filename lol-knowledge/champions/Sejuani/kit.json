@@ -206,7 +206,7 @@
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "second_hit",
@@ -262,7 +262,7 @@
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -367,7 +367,7 @@
               "damage_type_source": "spell_sejuaniw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -482,7 +482,7 @@
               "damage_type_source": "spell_sejuanir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "far",
@@ -522,7 +522,7 @@
               "damage_type_source": "spell_sejuanir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

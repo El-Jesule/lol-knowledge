@@ -70,7 +70,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast",
@@ -80,7 +82,9 @@
             {
               "calculation": "Calc_Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "dragon",
@@ -109,7 +113,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -127,7 +133,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -187,7 +195,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "dragon",
@@ -216,7 +226,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "zone_dps",
@@ -225,7 +237,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'zone_dps' indica área"
         }
       ],
       "not_modelled": [
@@ -243,7 +257,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

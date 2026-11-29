@@ -47,7 +47,7 @@
               "damage_type_source": "spell_skarner_passive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -145,7 +145,7 @@
               "damage_type_source": "spell_skarner_q_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "final_hit",
@@ -222,7 +222,7 @@
               "damage_type_source": "spell_skarner_q_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -296,7 +296,7 @@
               "damage_type_source": "spell_skarner_w_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -449,7 +449,7 @@
               "damage_type_source": "spell_skarner_r_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

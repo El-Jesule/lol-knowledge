@@ -113,7 +113,7 @@
               "damage_type_source": "spell_viq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -164,7 +164,7 @@
               "damage_type_source": "spell_viq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

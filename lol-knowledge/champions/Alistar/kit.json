@@ -89,7 +89,7 @@
               "damage_type_source": "spell_pulverize_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -206,7 +206,7 @@
               "damage_type_source": "spell_alistare_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered_attack",
@@ -242,7 +242,7 @@
               "damage_type_source": "spell_alistare_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

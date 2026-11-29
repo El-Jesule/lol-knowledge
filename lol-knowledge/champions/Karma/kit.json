@@ -65,7 +65,7 @@
               "damage_type_source": "spell_karmaq_tooltip_0 <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -249,7 +249,7 @@
               "damage_type_source": "spell_karmamantra_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "rq_detonation",
@@ -290,7 +290,7 @@
               "damage_type_source": "spell_karmamantra_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

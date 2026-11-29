@@ -41,7 +41,7 @@
               "damage_type_source": "spell_nunupassive_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -391,7 +391,7 @@
               "damage_type_source": "spell_nunue_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "snare",
@@ -433,7 +433,7 @@
               "damage_type_source": "spell_nunue_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -483,7 +483,7 @@
               "damage_type_source": "spell_nunur_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

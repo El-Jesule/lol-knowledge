@@ -65,7 +65,7 @@
               "damage_type_source": "spell_evelynnq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "bonus_proc",
@@ -107,7 +107,7 @@
               "damage_type_source": "spell_evelynnq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "spike",
@@ -150,7 +150,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -436,7 +436,7 @@
               "damage_type_source": "spell_evelynnr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "execute",
@@ -485,7 +485,7 @@
               "damage_type_source": "spell_evelynnr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

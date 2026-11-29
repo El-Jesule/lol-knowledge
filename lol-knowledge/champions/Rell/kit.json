@@ -156,7 +156,7 @@
               "damage_type_source": "spell_rellq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -221,7 +221,7 @@
               "damage_type_source": "spell_rellw_dismount_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "mount_up_flip",
@@ -263,7 +263,7 @@
               "damage_type_source": "spell_rellw_mountup_tooltip3 <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -339,7 +339,7 @@
               "damage_type_source": "spell_relle_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -414,7 +414,7 @@
               "damage_type_source": "spell_rellr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

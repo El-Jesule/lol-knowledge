@@ -20,7 +20,9 @@
             {
               "calculation": "BonusMeleeDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "melee_max",
@@ -29,7 +31,9 @@
             {
               "calculation": "EmpoweredMeleeDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -63,7 +67,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "crit",
@@ -73,7 +79,9 @@
             {
               "calculation": "CriticalDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -91,7 +99,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "both_slashes",
@@ -103,7 +113,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -121,7 +133,9 @@
             {
               "calculation": "DashDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -154,7 +168,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "full_10_shots",
@@ -192,7 +208,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

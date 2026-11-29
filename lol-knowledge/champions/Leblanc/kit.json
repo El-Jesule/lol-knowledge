@@ -65,7 +65,7 @@
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "mark",
@@ -107,7 +107,7 @@
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -184,7 +184,7 @@
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -236,7 +236,7 @@
               "damage_type_source": "spell_leblancw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

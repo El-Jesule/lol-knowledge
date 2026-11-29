@@ -153,7 +153,7 @@
               "damage_type_source": "spell_morganaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "per_second_max",
@@ -213,7 +213,7 @@
               "damage_type_source": "spell_morganaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -324,7 +324,7 @@
               "damage_type_source": "spell_morganar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -397,7 +397,7 @@
               "damage_type_source": "spell_morganar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -104,7 +104,7 @@
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "two_hits_pct",
@@ -158,7 +158,7 @@
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "awakened_pct",
@@ -231,7 +231,7 @@
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "awakened_lightning_isolated",
@@ -315,7 +315,7 @@
               "damage_type_source": "spell_udyrtigerstance_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -539,7 +539,7 @@
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "pulse",
@@ -576,7 +576,7 @@
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "awakened_storm",
@@ -624,7 +624,7 @@
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

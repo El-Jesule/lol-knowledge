@@ -178,7 +178,7 @@
               "damage_type_source": "spell_obduracy_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "splash",
@@ -234,7 +234,7 @@
               "damage_type_source": "spell_obduracy_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -301,7 +301,7 @@
               "damage_type_source": "spell_landslide_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -351,7 +351,7 @@
               "damage_type_source": "spell_ufslash_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

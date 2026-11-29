@@ -117,7 +117,7 @@
               "damage_type_source": "spell_anniew_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -167,7 +167,7 @@
               "damage_type_source": "spell_anniee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -271,7 +271,7 @@
               "damage_type_source": "spell_annier_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "aura_tick",
@@ -311,7 +311,7 @@
               "damage_type_source": "spell_annier_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [

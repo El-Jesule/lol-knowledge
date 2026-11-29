@@ -22,7 +22,9 @@
             {
               "calculation": "HeadshotBonusDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "tooltip": "spell_caitlynp_tooltip",
@@ -53,7 +55,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "passthrough",
@@ -63,7 +67,9 @@
             {
               "calculation": "SecondaryDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -80,7 +86,9 @@
             {
               "calculation": "HeadshotBonusDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -108,7 +116,9 @@
             {
               "calculation": "NetDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -128,7 +138,9 @@
             {
               "calculation": "RTotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

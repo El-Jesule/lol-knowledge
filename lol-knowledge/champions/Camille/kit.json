@@ -276,7 +276,7 @@
               "damage_type_source": "spell_camillew_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "outer",
@@ -364,7 +364,7 @@
               "damage_type_source": "spell_camillew_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -433,7 +433,7 @@
               "damage_type_source": "spell_camillee_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -514,7 +514,7 @@
               "damage_type_source": "spell_camiller_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

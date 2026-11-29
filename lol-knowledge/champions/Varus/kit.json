@@ -125,7 +125,7 @@
               "damage_type_source": "spell_varusq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -185,7 +185,7 @@
               "damage_type_source": "spell_varusq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -251,7 +251,7 @@
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "blight_1",
@@ -313,7 +313,7 @@
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "blight_3",
@@ -384,7 +384,7 @@
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_q_min",
@@ -424,7 +424,7 @@
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_q_max",
@@ -473,7 +473,7 @@
               "damage_type_source": "spell_varusw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -525,7 +525,7 @@
               "damage_type_source": "spell_varuse_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

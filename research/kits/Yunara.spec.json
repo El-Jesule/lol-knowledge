@@ -23,7 +23,9 @@
             {
               "calculation": "Calc_Damage_Amp"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -38,7 +40,9 @@
             {
               "calculation": "Calc_Passive_Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "active_on_hit",
@@ -47,7 +51,9 @@
             {
               "calculation": "Calc_Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "spread",
@@ -56,7 +62,9 @@
             {
               "calculation": "Calc_Damage_Spread"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -88,7 +96,9 @@
             {
               "calculation": "Calc_Damage_Initial"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "dps",
@@ -97,7 +107,9 @@
             {
               "calculation": "Calc_Damage_Per_Second"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -138,7 +150,9 @@
             {
               "calculation": "Calc_RW_Damage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     }

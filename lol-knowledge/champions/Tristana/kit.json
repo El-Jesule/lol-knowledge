@@ -110,7 +110,7 @@
               "damage_type_source": "spell_tristanaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -162,7 +162,7 @@
               "damage_type_source": "spell_tristanae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_min",
@@ -218,7 +218,7 @@
               "damage_type_source": "spell_tristanae_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_max",
@@ -301,7 +301,7 @@
               "damage_type_source": "spell_tristanae_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -365,7 +365,7 @@
               "damage_type_source": "spell_tristanar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

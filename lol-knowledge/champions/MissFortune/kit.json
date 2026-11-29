@@ -173,7 +173,7 @@
           ],
           "applies_on_hit": true,
           "triggers_spellblade": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "crit_bounce",
@@ -286,7 +286,7 @@
           ],
           "applies_on_hit": true,
           "triggers_spellblade": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -389,7 +389,7 @@
               "damage_type_source": "spell_missfortunee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "total",
@@ -440,7 +440,7 @@
               "damage_type_source": "spell_missfortunee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -506,7 +506,7 @@
           ],
           "can_crit": true,
           "crit_bonus_multiplier": 0.45,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "crit_per_wave",
@@ -615,7 +615,7 @@
               "damage_type_source": "spell_missfortuner_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "total",
@@ -685,7 +685,7 @@
           "can_crit": true,
           "crit_bonus_multiplier": 0.45,
           "channel_duration": 3,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

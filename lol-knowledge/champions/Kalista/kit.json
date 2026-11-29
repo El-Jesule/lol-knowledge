@@ -65,7 +65,7 @@
               "damage_type_source": "spell_kalistamysticshot_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -140,7 +140,7 @@
               "damage_type_source": "spell_kalistaexpungewrapper_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "extra_spear",
@@ -202,7 +202,7 @@
               "damage_type_source": "spell_kalistaexpungewrapper_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

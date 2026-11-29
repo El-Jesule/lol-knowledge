@@ -453,7 +453,7 @@
               "damage_type_source": "spell_talonr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -526,7 +526,7 @@
               "damage_type_source": "spell_talonr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

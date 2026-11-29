@@ -26,7 +26,9 @@
             {
               "calculation": "PowerBallDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -57,7 +59,9 @@
             {
               "calculation": "ReturnDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -99,7 +103,9 @@
             {
               "calculation": "MonsterDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -125,7 +131,9 @@
             {
               "calculation": "InitialDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

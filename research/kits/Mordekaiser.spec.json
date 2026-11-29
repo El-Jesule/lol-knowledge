@@ -20,7 +20,9 @@
             {
               "calculation": "BonusAPAuto"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "aura_dps",
@@ -53,7 +55,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'aura_dps' indica área"
         }
       ],
       "not_modelled": [
@@ -99,7 +103,9 @@
             {
               "calculation": "QDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'multi_target' indica área"
         },
         {
           "id": "isolated",
@@ -108,7 +114,9 @@
             {
               "calculation": "EmpoweredDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -156,7 +164,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

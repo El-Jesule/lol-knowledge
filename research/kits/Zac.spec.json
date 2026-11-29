@@ -36,7 +36,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -84,7 +86,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -102,7 +106,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -128,7 +134,9 @@
             {
               "calculation": "DamagePerBounce"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'first_bounce' indica área"
         },
         {
           "id": "subsequent_bounce",
@@ -137,7 +145,9 @@
             {
               "calculation": "DamagePerSubsequentBounce"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'subsequent_bounce' indica área"
         }
       ],
       "not_modelled": [

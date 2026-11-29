@@ -146,7 +146,7 @@
               "damage_type_source": "spell_ksanteq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast",
@@ -203,7 +203,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -306,7 +306,7 @@
               "damage_type_source": "spell_ksantew_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

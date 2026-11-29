@@ -149,7 +149,7 @@
               "damage_type_source": "spell_shyvanaq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast",
@@ -206,7 +206,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "dragon",
@@ -311,7 +311,7 @@
               "damage_type_source": "spell_shyvanaq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -364,7 +364,7 @@
               "damage_type_source": "spell_shyvanaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -496,7 +496,7 @@
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "dragon",
@@ -583,7 +583,7 @@
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "zone_dps",
@@ -638,7 +638,7 @@
               "damage_type_source": "spell_shyvanae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -688,7 +688,7 @@
               "damage_type_source": "spell_shyvana_r_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

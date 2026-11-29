@@ -242,9 +242,9 @@ def test_omnivamp_on_abilities_against_minions_and_monsters_is_pending(kind):
 
 @pytest.mark.parametrize("kind", ["minion", "monster"])
 def test_omnivamp_on_declared_single_target_abilities_is_resolved(kind):
-    # MEC-17 declares aoe=false, so no 33% ambiguity remains for a single-target ability.
+    # MEC-17 declares Zaahen Q.first_hit as aoe=false, so no 33% ambiguity remains.
     sheet = attacker((), [vamp("omnivamp", "0.1")])
-    outcome = run(sheet, "attack, R", target(kind))
+    outcome = run(sheet, "attack, Q.first_hit", target(kind))
     ability = outcome.steps[1].parts[0]
     assert ability.aoe is False
     assert ability.healing.amount == ability.damage * F("0.1")

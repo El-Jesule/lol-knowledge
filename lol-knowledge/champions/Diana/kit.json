@@ -69,7 +69,7 @@
               "damage_type_source": "spell_dianapassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -190,7 +190,7 @@
               "damage_type_source": "spell_dianaq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -242,7 +242,7 @@
               "damage_type_source": "spell_dianaorbs_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "all_orbs",
@@ -293,7 +293,7 @@
               "damage_type_source": "spell_dianaorbs_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -448,7 +448,7 @@
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "extra_champ",
@@ -488,7 +488,7 @@
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max_champs",
@@ -537,7 +537,7 @@
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

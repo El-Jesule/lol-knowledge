@@ -69,7 +69,7 @@
               "damage_type_source": "spell_lissandrapassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -173,7 +173,7 @@
               "damage_type_source": "spell_lissandraw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -244,7 +244,7 @@
               "damage_type_source": "spell_lissandrae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

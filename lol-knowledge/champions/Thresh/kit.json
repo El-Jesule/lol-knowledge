@@ -208,7 +208,7 @@
               "damage_type_source": "spell_threshe_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "passive_max",
@@ -260,7 +260,7 @@
               "damage_type_source": "spell_threshe_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -310,7 +310,7 @@
               "damage_type_source": "spell_threshrpenta_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

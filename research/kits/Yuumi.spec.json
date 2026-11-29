@@ -37,7 +37,9 @@
             {
               "calculation": "TotalMissileDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "empowered",
@@ -46,7 +48,9 @@
             {
               "calculation": "TotalMissileDamageEmpowered"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "ally_on_hit",
@@ -55,7 +59,9 @@
             {
               "calculation": "OnHitDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -121,7 +127,9 @@
             {
               "calculation": "TotalMissileDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

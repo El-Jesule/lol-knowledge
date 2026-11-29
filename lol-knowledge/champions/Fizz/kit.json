@@ -336,7 +336,7 @@
               "damage_type_source": "spell_fizze_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -386,7 +386,7 @@
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "big",
@@ -435,7 +435,7 @@
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

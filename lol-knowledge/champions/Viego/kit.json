@@ -486,7 +486,7 @@
             }
           ],
           "applies_on_hit": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

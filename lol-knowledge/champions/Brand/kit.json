@@ -46,7 +46,7 @@
               "damage_type_source": "spell_brandpassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "explosion",
@@ -98,7 +98,7 @@
               "damage_type_source": "spell_brandpassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -326,7 +326,7 @@
               "damage_type_source": "spell_brandw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "ablaze",
@@ -377,7 +377,7 @@
               "damage_type_source": "spell_brandw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -427,7 +427,7 @@
               "damage_type_source": "spell_brande_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -477,7 +477,7 @@
               "damage_type_source": "spell_brandr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

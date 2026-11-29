@@ -82,7 +82,7 @@
               "damage_type_source": "spell_poisontrail_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

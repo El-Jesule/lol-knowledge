@@ -51,7 +51,7 @@
               "damage_type_source": "spell_velkozpassive_tooltip <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -189,7 +189,7 @@
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "detonate",
@@ -231,7 +231,7 @@
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -308,7 +308,7 @@
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -360,7 +360,7 @@
               "damage_type_source": "spell_velkoze_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -423,7 +423,7 @@
               "damage_type_source": "spell_velkozr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

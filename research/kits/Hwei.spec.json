@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -74,7 +76,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "qw_base",
@@ -83,7 +87,9 @@
             {
               "calculation": "Tooltip_QWDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "qw_isolated_max",
@@ -92,7 +98,9 @@
             {
               "calculation": "Tooltip_QWBonusDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "qe_initial",
@@ -101,7 +109,9 @@
             {
               "calculation": "Tooltip_QEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "qe_dps",
@@ -110,7 +120,9 @@
             {
               "calculation": "Tooltip_QEDamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -128,7 +140,9 @@
             {
               "calculation": "Tooltip_WEOnHitDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -169,7 +183,9 @@
             {
               "calculation": "Tooltip_EQDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "ew",
@@ -178,7 +194,9 @@
             {
               "calculation": "Tooltip_EWDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "ee",
@@ -187,7 +205,9 @@
             {
               "calculation": "Tooltip_EEDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -225,7 +245,9 @@
             {
               "calculation": "DamageOverTime"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "shatter",
@@ -234,7 +256,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

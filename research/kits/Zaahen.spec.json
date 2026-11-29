@@ -49,7 +49,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast",
@@ -59,7 +61,9 @@
             {
               "calculation": "SecondHitDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "recast_window_seconds": 4,
@@ -118,7 +122,9 @@
             {
               "calculation": "SecondaryDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -133,7 +139,9 @@
             {
               "calculation": "BaseDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "edge",
@@ -162,7 +170,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -180,7 +190,9 @@
             {
               "calculation": "DamageEndCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "passive_stats": [

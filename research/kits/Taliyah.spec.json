@@ -39,7 +39,9 @@
             {
               "calculation": "RockDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'single_rock' indica objetivo único"
         },
         {
           "id": "boulder",
@@ -48,7 +50,9 @@
             {
               "calculation": "BigRockDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -73,7 +77,9 @@
             {
               "calculation": "ScatterDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "detonate_one",
@@ -82,7 +88,9 @@
             {
               "calculation": "DetonationDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

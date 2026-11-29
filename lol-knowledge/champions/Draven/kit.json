@@ -71,7 +71,7 @@
               "damage_type_source": "spell_dravenspinning_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -174,7 +174,7 @@
               "damage_type_source": "spell_dravendoubleshot_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -228,7 +228,7 @@
               "damage_type_source": "spell_dravenrcast_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both_passes",
@@ -309,7 +309,7 @@
               "damage_type_source": "spell_dravenrcast_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

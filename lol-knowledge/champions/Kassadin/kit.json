@@ -260,7 +260,7 @@
               "damage_type_source": "spell_forcepulse_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -324,7 +324,7 @@
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "per_stack",
@@ -378,7 +378,7 @@
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max_4_stacks",
@@ -488,7 +488,7 @@
               "damage_type_source": "spell_riftwalk_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

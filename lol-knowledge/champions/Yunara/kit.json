@@ -102,7 +102,7 @@
               "damage_type_source": "spell_yunaraq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_on_hit",
@@ -144,7 +144,7 @@
               "damage_type_source": "spell_yunaraq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "spread",
@@ -171,7 +171,7 @@
               "damage_type_source": "spell_yunaraq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -259,7 +259,7 @@
               "damage_type_source": "spell_yunaraw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "dps",
@@ -324,7 +324,7 @@
               "damage_type_source": "spell_yunaraw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

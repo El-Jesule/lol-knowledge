@@ -32,6 +32,13 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from .aoe import (
+    classify_ability,
+    classify_case,
+    load_overrides,
+    verifiable_max_targets,
+    verifiable_secondary_ratio,
+)
 from .kitgen import DAMAGE_TAGS, TAG_PATTERN, KitGenError, _Ability, tooltip_damage_types
 
 HEAL_SHIELD_PATTERN = re.compile(r"<(healing|shield)>(.*?)</\1>", re.DOTALL)
@@ -296,6 +303,7 @@ def draft_spec(
 
     findings: list[dict[str, Any]] = []
     abilities_spec: dict[str, Any] = {}
+    overrides = load_overrides()
 
     for record in extract.get("abilities") or ():
         slot = str(record["slot"])
@@ -324,6 +332,43 @@ def draft_spec(
         helper = _Ability(effective_record)
         tooltip_key = _find_tooltip_key(record, tooltips, champion_id)
         tooltip = tooltips.get(tooltip_key, "") if tooltip_key else ""
+        display_name = _display_name(slot, record, tooltips, ddragon)
+        if slot == "P":
+            official_text = str((ddragon or {}).get("passive", {}).get("description", ""))
+        else:
+            official_text = " ".join(
+                str((dd_spell or {}).get(key, "")) for key in ("description", "tooltip")
+            )
+        classification_text = f"{tooltip} {official_text}".strip()
+        ability_aoe, _ability_evidence = classify_ability(
+            champion_id,
+            slot,
+            display_name,
+            classification_text,
+            overrides,
+        )
+        max_targets = verifiable_max_targets(classification_text)
+        secondary_ratio = verifiable_secondary_ratio(classification_text)
+
+        def case_metadata(
+            case_id: str,
+            case_name: str,
+            *,
+            slot: str = slot,
+            ability_aoe: bool = ability_aoe,
+            max_targets: int | None = max_targets,
+            secondary_ratio: float | None = secondary_ratio,
+        ) -> dict[str, Any]:
+            case_aoe, evidence = classify_case(
+                champion_id, slot, {"id": case_id, "name": case_name}, ability_aoe, overrides
+            )
+            metadata: dict[str, Any] = {"aoe": case_aoe, "aoe_evidence": evidence}
+            if case_aoe and max_targets is not None:
+                metadata["max_targets"] = max_targets
+            if case_aoe and secondary_ratio is not None:
+                metadata["secondary_damage_ratio"] = secondary_ratio
+            return metadata
+
         if tooltip_key is None:
             findings.append(
                 {
@@ -415,6 +460,7 @@ def draft_spec(
                             "name": f"{calc_name} ({dtype})",
                             "parts": [{"calculation": calc_name, "damage_type": dtype}],
                         }
+                        case_entry.update(case_metadata(case_id, case_entry["name"]))
                         if is_recast_calc:
                             case_entry["recast"] = True
                         cases.append(case_entry)
@@ -425,6 +471,7 @@ def draft_spec(
                         "name": calc_name,
                         "parts": [{"calculation": calc_name}],
                     }
+                    case_entry.update(case_metadata(case_id, case_entry["name"]))
                     if is_recast_calc:
                         case_entry["recast"] = True
                     cases.append(case_entry)
@@ -512,7 +559,7 @@ def draft_spec(
             if name not in referenced_calcs
         ]
         ability_entry: dict[str, Any] = {
-            "name": _display_name(slot, record, tooltips, ddragon),
+            "name": display_name,
         }
         if slot == "P":
             ability_entry["max_rank"] = 1
@@ -522,14 +569,14 @@ def draft_spec(
             ability_entry["tooltip"] = tooltip_key
         if recast_settings and cases and not any(case.get("recast") for case in cases):
             primary = cases[0]
-            cases.append(
-                {
-                    "id": _unique_id("recast", used_case_ids),
-                    "name": f"{primary['name']} (recast)",
-                    "recast": True,
-                    "parts": list(primary["parts"]),
-                }
-            )
+            recast_case = {
+                "id": _unique_id("recast", used_case_ids),
+                "name": f"{primary['name']} (recast)",
+                "recast": True,
+                "parts": list(primary["parts"]),
+            }
+            recast_case.update(case_metadata(recast_case["id"], recast_case["name"]))
+            cases.append(recast_case)
         if cases:
             ability_entry["cases"] = cases
         if recast_settings and any(case.get("recast") for case in cases):

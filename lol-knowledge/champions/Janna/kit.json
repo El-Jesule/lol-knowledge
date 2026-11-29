@@ -90,7 +90,7 @@
               "damage_type_source": "spell_howlinggale_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -170,7 +170,7 @@
               "damage_type_source": "spell_howlinggale_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

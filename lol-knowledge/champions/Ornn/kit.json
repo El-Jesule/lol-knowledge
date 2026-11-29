@@ -65,7 +65,7 @@
               "damage_type_source": "spell_ornnq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -208,7 +208,7 @@
               "damage_type_source": "spell_ornne_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -271,7 +271,7 @@
               "damage_type_source": "spell_ornnr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both_waves",
@@ -344,7 +344,7 @@
               "damage_type_source": "spell_ornnr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

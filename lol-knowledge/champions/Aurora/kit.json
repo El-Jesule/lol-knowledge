@@ -211,7 +211,7 @@
               "damage_type_source": "spell_auroraq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast_max",
@@ -254,7 +254,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -346,7 +346,7 @@
               "damage_type_source": "spell_aurorae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -396,7 +396,7 @@
               "damage_type_source": "spell_aurorar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -225,7 +225,7 @@
           ],
           "can_crit": true,
           "crit_bonus_multiplier": 0.5,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "crit",
@@ -322,7 +322,7 @@
               "damage_type_source": "spell_samiraq_tooltipextendedbelowline <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -374,7 +374,7 @@
               "damage_type_source": "spell_samiraw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both_slashes",
@@ -451,7 +451,7 @@
               "damage_type_source": "spell_samiraw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -576,7 +576,7 @@
             }
           ],
           "can_crit": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "full_10_shots",
@@ -915,7 +915,7 @@
           ],
           "can_crit": true,
           "channel_duration": 2,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

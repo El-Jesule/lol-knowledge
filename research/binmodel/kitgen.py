@@ -703,6 +703,32 @@ def compile_kit(
     for slot, entry in spec["abilities"].items():
         context = f"{spec['champion']} {slot}"
         ability = by_slot.get(entry.get("ability") or slot)
+        entry_aoe = entry.get("aoe")
+        if entry_aoe is not None and not isinstance(entry_aoe, bool):
+            raise KitGenError(f"{context}.aoe: must be true or false")
+        entry_max = entry.get("max_targets")
+        if (
+            entry_max is not None
+            and not isinstance(entry_max, Mapping)
+            and (
+                isinstance(entry_max, bool)
+                or not isinstance(entry_max, (int, float))
+                or int(entry_max) != entry_max
+                or int(entry_max) < 1
+            )
+        ):
+            raise KitGenError(f"{context}.max_targets: must be an integer >= 1")
+        entry_sec = entry.get("secondary_damage_ratio")
+        if (
+            entry_sec is not None
+            and not isinstance(entry_sec, Mapping)
+            and (
+                isinstance(entry_sec, bool)
+                or not isinstance(entry_sec, (int, float))
+                or not (0 < float(entry_sec) <= 1)
+            )
+        ):
+            raise KitGenError(f"{context}.secondary_damage_ratio: must be a number in (0, 1]")
         tooltip_key = entry.get("tooltip")
         tooltip = _resolve_tooltip(tooltips, tooltip_key)
         cases = []
@@ -756,7 +782,9 @@ def compile_kit(
             case_ctx = f"{context}.{case['id']}"
             aoe = case.get("aoe", entry.get("aoe"))
             if aoe is None:
-                aoe = False
+                raise KitGenError(
+                    f"{case_ctx}.aoe: missing; declare true or false from the official tooltip"
+                )
             if not isinstance(aoe, bool):
                 raise KitGenError(f"{case_ctx}.aoe: must be true or false")
             generated["aoe"] = aoe

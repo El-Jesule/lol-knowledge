@@ -27,7 +27,9 @@
             {
               "calculation": "HumanMinimumDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "human_max",
@@ -36,7 +38,9 @@
             {
               "calculation": "HumanMaximumDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -54,7 +58,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -103,7 +109,9 @@
             {
               "calculation": "TotalTakedownDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "override: El derribo felino golpea al objetivo marcado."
         },
         {
           "id": "cougar_pounce",
@@ -113,7 +121,9 @@
             {
               "calculation": "TotalPounceDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "override: El salto felino daña al objetivo alcanzado."
         },
         {
           "id": "cougar_swipe",
@@ -123,7 +133,9 @@
             {
               "calculation": "TotalSwipeDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "override: El zarpazo golpea en un área frontal."
         }
       ]
     }

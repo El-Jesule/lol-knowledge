@@ -82,7 +82,7 @@
               "damage_type_source": "spell_reksaiq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "burrowed",
@@ -138,7 +138,7 @@
               "damage_type_source": "spell_reksaiqburrowed_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -206,7 +206,7 @@
               "damage_type_source": "spell_reksaiwburrowed_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

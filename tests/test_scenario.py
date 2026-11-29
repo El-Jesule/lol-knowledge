@@ -179,12 +179,20 @@ def test_multi_target_and_area_ability_evaluation():
     assert cait_q.secondary_total == cait_q.primary_total * 2 * F("0.6")
     assert cait_q.total == cait_q.primary_total * F("2.2")
 
-    # MEC-17: every real kit case declares aoe, so a single-target case never degrades.
+    # MEC-17: Zaahen R is an area slam; its declared aoe resolves the 3-target case.
     zaahen_r = evaluate_ability(KIT, sheet(ranks={"R": 3}), "R", 3, target, target_count=3)
-    assert zaahen_r.cases[0].aoe is False
-    assert zaahen_r.cases[0].targets_hit == 1
+    assert zaahen_r.cases[0].aoe is True
+    assert zaahen_r.cases[0].targets_hit == 3
     assert zaahen_r.label is Label.DERIVED
     assert not any("does not declare aoe" in note for note in zaahen_r.notes)
+
+    # Zaahen Q.first_hit is a declared single-target empowered attack.
+    zaahen_q = evaluate_ability(
+        KIT, sheet(ranks={"Q": 5}), "Q", 5, target, case="first_hit", target_count=3
+    )
+    assert zaahen_q.cases[0].aoe is False
+    assert zaahen_q.cases[0].targets_hit == 1
+    assert zaahen_q.label is Label.DERIVED
 
     # A kit that still omits aoe/max_targets keeps the explicit unverified fallback.
     undeclared_kit = with_undeclared_case(KIT, "R", "slam")

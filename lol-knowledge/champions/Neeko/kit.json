@@ -82,7 +82,7 @@
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "extra_bloom",
@@ -124,7 +124,7 @@
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "all_three",
@@ -236,7 +236,7 @@
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -429,7 +429,7 @@
               "damage_type_source": "spell_neekor_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

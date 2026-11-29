@@ -334,7 +334,7 @@
               "damage_type_source": "spell_viktordeathray_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "aftershock",
@@ -376,7 +376,7 @@
               "damage_type_source": "spell_viktordeathray_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "evolved_both",
@@ -453,7 +453,7 @@
               "damage_type_source": "spell_viktordeathray_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -501,7 +501,7 @@
               "damage_type_source": "game_spell_tooltip_viktorchaosstorm <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "per_second",
@@ -541,7 +541,7 @@
               "damage_type_source": "game_spell_tooltip_viktorchaosstorm <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -110,7 +110,7 @@
               "damage_type_source": "spell_xeratharcanopulsechargeup_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -162,7 +162,7 @@
               "damage_type_source": "spell_xeratharcanebarrage2_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "center",
@@ -213,7 +213,7 @@
               "damage_type_source": "spell_xeratharcanebarrage2_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -315,7 +315,7 @@
               "damage_type_source": "spell_xerathlocusofpower2_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "ramp_bonus",
@@ -355,7 +355,7 @@
               "damage_type_source": "spell_xerathlocusofpower2_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

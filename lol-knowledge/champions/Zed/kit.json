@@ -112,7 +112,7 @@
               "damage_type_source": "spell_zedq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "passthrough",
@@ -163,7 +163,7 @@
               "damage_type_source": "spell_zedq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -224,7 +224,7 @@
               "damage_type_source": "spell_zede_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

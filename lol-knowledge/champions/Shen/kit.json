@@ -145,7 +145,7 @@
               "damage_type_source": "spell_shenq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered_hit",
@@ -231,7 +231,7 @@
               "damage_type_source": "spell_shenq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -322,7 +322,7 @@
               "damage_type_source": "spell_shene_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

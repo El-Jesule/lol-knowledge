@@ -37,7 +37,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -70,7 +72,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -91,7 +95,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "zone_dps",
@@ -121,7 +127,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'zone_dps' indica área"
         }
       ],
       "not_modelled": [

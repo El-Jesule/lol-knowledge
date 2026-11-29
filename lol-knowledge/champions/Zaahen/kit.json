@@ -278,7 +278,7 @@
               "damage_type_source": "spell_zaahenw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -328,7 +328,7 @@
               "damage_type_source": "spell_zaahene_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "edge",
@@ -406,7 +406,7 @@
               "damage_type_source": "spell_zaahene_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -456,7 +456,7 @@
               "damage_type_source": "spell_zaahenr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [

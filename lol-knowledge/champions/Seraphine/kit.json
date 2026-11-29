@@ -141,7 +141,7 @@
               "damage_type_source": "spell_seraphineq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -192,7 +192,7 @@
               "damage_type_source": "spell_seraphineq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -334,7 +334,7 @@
               "damage_type_source": "spell_seraphinee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -384,7 +384,7 @@
               "damage_type_source": "spell_seraphiner_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

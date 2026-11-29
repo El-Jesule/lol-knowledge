@@ -83,7 +83,7 @@
               "damage_type_source": "spell_jaycetotheskies_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -136,7 +136,7 @@
               "damage_type_source": "spell_jaycestaticfield_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -201,7 +201,7 @@
               "damage_type_source": "spell_jaycethunderingblow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

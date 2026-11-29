@@ -105,7 +105,7 @@
           "applies_on_hit": true,
           "triggers_spellblade": true,
           "can_crit": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "crit",
@@ -168,7 +168,7 @@
           ],
           "applies_on_hit": true,
           "triggers_spellblade": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -358,7 +358,7 @@
               "damage_type_source": "spell_yasuor_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -127,7 +127,7 @@
               "damage_type_source": "spell_azirqwrapper_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -208,7 +208,7 @@
               "damage_type_source": "spell_azirw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

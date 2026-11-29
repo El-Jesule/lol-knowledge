@@ -252,7 +252,7 @@
               "damage_type_source": "spell_rengarw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered",
@@ -307,7 +307,7 @@
               "damage_type_source": "spell_rengarw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -496,7 +496,7 @@
               "damage_type_source": "spell_rengarr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

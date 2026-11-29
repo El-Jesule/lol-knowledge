@@ -65,7 +65,7 @@
               "damage_type_source": "spell_aurelionsolq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "burst",
@@ -137,7 +137,7 @@
               "damage_type_source": "spell_aurelionsolq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -204,7 +204,7 @@
               "damage_type_source": "spell_aurelionsole_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -254,7 +254,7 @@
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "skies_descend",
@@ -303,7 +303,7 @@
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "shockwave",
@@ -352,7 +352,7 @@
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

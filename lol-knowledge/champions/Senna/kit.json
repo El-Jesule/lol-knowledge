@@ -305,7 +305,7 @@
           ],
           "applies_on_hit": true,
           "triggers_spellblade": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -409,7 +409,7 @@
               "damage_type_source": "spell_sennaw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -545,7 +545,7 @@
               "damage_type_source": "spell_sennar_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

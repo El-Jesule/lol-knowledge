@@ -127,7 +127,7 @@
               "damage_type_source": "spell_riventricleave_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast",
@@ -176,7 +176,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -229,7 +229,7 @@
               "damage_type_source": "spell_rivenmartyr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -340,7 +340,7 @@
               "damage_type_source": "spell_rivenfengshuiengine_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "wind_slash_max",
@@ -380,7 +380,7 @@
               "damage_type_source": "spell_rivenfengshuiengine_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -65,7 +65,7 @@
               "damage_type_source": "spell_xayahq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "two_daggers",
@@ -142,7 +142,7 @@
               "damage_type_source": "spell_xayahq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "passthrough",
@@ -193,7 +193,7 @@
               "damage_type_source": "spell_xayahq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

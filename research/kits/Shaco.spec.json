@@ -20,7 +20,9 @@
             {
               "calculation": "BasicAttackDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "backstab_e",
@@ -29,7 +31,9 @@
             {
               "calculation": "ShivDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "backstab_e_execute",
@@ -38,7 +42,9 @@
             {
               "calculation": "ShivDamageExecute"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -56,7 +62,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -74,7 +82,9 @@
             {
               "calculation": "STDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'single' indica objetivo único"
         },
         {
           "id": "aoe",
@@ -83,7 +93,9 @@
             {
               "calculation": "AoEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'aoe' indica área"
         }
       ],
       "not_modelled": [
@@ -109,7 +121,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "execute",
@@ -118,7 +132,9 @@
             {
               "calculation": "TotalExecuteDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -136,7 +152,9 @@
             {
               "calculation": "ExplosionTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'explosion' indica área"
         },
         {
           "id": "box_single",
@@ -145,7 +163,9 @@
             {
               "calculation": "STDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'box_single' indica objetivo único"
         },
         {
           "id": "box_aoe",
@@ -154,7 +174,9 @@
             {
               "calculation": "AoEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'box_aoe' indica área"
         }
       ],
       "not_modelled": [

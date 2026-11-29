@@ -72,7 +72,7 @@
               "damage_type_source": "spell_rumbleheatsystem_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -196,7 +196,7 @@
               "damage_type_source": "spell_rumbleflamethrower_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "danger_zone",
@@ -274,7 +274,7 @@
               "damage_type_source": "spell_rumbleflamethrower_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -408,7 +408,7 @@
               "damage_type_source": "spell_rumblegrenade_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "danger_zone",
@@ -459,7 +459,7 @@
               "damage_type_source": "spell_rumblegrenade_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -509,7 +509,7 @@
               "damage_type_source": "spell_rumblecarpetbomb_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

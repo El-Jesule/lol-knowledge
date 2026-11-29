@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -35,7 +37,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -61,7 +65,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'explode' indica área"
         }
       ],
       "not_modelled": [
@@ -116,7 +122,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -142,7 +150,9 @@
             {
               "calculation": "ExplosionCalculatedDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

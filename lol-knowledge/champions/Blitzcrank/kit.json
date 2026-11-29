@@ -280,7 +280,7 @@
               "damage_type_source": "spell_staticfield_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active",
@@ -320,7 +320,7 @@
               "damage_type_source": "spell_staticfield_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

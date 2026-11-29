@@ -170,7 +170,7 @@
               "damage_type_source": "spell_pykee_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -271,7 +271,7 @@
               "damage_type_source": "spell_pyker_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

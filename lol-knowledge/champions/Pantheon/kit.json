@@ -383,7 +383,7 @@
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "slam",
@@ -425,7 +425,7 @@
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "full",
@@ -487,7 +487,7 @@
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -639,7 +639,7 @@
               "damage_type_source": "spell_pantheonrjump_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [

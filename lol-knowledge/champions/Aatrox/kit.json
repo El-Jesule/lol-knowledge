@@ -162,7 +162,7 @@
               "damage_type_source": "spell_aatroxq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "sweetspot",
@@ -228,7 +228,7 @@
               "damage_type_source": "spell_aatroxq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -293,7 +293,7 @@
               "damage_type_source": "spell_aatroxw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

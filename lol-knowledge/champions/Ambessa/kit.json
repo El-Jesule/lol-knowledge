@@ -499,7 +499,7 @@
               "damage_type_source": "spell_ambessae_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -549,7 +549,7 @@
               "damage_type_source": "spell_ambessar_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [

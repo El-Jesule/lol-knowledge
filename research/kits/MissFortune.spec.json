@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -51,7 +53,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "crit_bounce",
@@ -62,7 +66,9 @@
             {
               "calculation": "TotalDamageCrit"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'crit_bounce' indica área"
         }
       ],
       "not_modelled": [
@@ -112,7 +118,9 @@
             {
               "calculation": "TotalDamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "total",
@@ -121,7 +129,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -143,7 +153,9 @@
             {
               "calculation": "PhysicalDamagePerWave"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "crit_per_wave",
@@ -152,7 +164,9 @@
             {
               "calculation": "CritDamagePerWave"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "total",
@@ -168,7 +182,9 @@
             {
               "calculation": "TotalPhysicalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": []

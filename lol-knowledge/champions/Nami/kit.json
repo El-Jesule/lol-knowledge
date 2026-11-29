@@ -82,7 +82,7 @@
               "damage_type_source": "spell_namiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -147,7 +147,7 @@
               "damage_type_source": "spell_namiw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -399,7 +399,7 @@
               "damage_type_source": "spell_namir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

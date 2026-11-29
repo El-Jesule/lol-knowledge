@@ -32,7 +32,7 @@
               "damage_type_source": "spell_kogmawicathiansurprise_tooltip <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -218,7 +218,7 @@
               "damage_type_source": "spell_kogmawvoidooze_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -286,7 +286,7 @@
               "damage_type_source": "spell_kogmawlivingartillery_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "execute_below_40",
@@ -353,7 +353,7 @@
               "damage_type_source": "spell_kogmawlivingartillery_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

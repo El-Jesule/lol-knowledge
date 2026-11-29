@@ -112,7 +112,7 @@
               "damage_type_source": "spell_gragasq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -163,7 +163,7 @@
               "damage_type_source": "spell_gragasq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -240,7 +240,7 @@
               "damage_type_source": "spell_gragasw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -332,7 +332,7 @@
               "damage_type_source": "spell_gragase_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -395,7 +395,7 @@
               "damage_type_source": "spell_gragasr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

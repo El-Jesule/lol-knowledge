@@ -51,7 +51,7 @@
               "damage_type_source": "spell_quinnpassive_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -123,7 +123,7 @@
               "damage_type_source": "spell_quinnq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -234,7 +234,7 @@
               "damage_type_source": "spell_quinnr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

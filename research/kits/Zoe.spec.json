@@ -22,7 +22,9 @@
             {
               "calculation": "PassiveDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [],
@@ -50,7 +52,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "max",
@@ -59,7 +63,9 @@
             {
               "calculation": "MaxDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -79,7 +85,9 @@
             {
               "calculation": "MissileDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -112,7 +120,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "wake_cap",
@@ -121,7 +131,9 @@
             {
               "calculation": "BreakDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

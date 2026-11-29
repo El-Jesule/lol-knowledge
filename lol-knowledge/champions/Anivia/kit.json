@@ -135,7 +135,7 @@
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "explode",
@@ -177,7 +177,7 @@
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -254,7 +254,7 @@
               "damage_type_source": "spell_flashfrost_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -433,7 +433,7 @@
               "damage_type_source": "spell_glacialstorm_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "per_second_full",
@@ -482,7 +482,7 @@
               "damage_type_source": "spell_glacialstorm_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

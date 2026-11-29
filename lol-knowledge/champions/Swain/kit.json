@@ -82,7 +82,7 @@
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "extra_bolt",
@@ -133,7 +133,7 @@
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max_5_bolts",
@@ -184,7 +184,7 @@
               "damage_type_source": "spell_swainq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -234,7 +234,7 @@
               "damage_type_source": "spell_swainw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -286,7 +286,7 @@
               "damage_type_source": "spell_swaine_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -349,7 +349,7 @@
               "damage_type_source": "spell_swainr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "demonflare",
@@ -390,7 +390,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

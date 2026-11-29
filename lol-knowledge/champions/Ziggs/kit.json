@@ -245,7 +245,7 @@
               "damage_type_source": "spell_ziggsq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -295,7 +295,7 @@
               "damage_type_source": "spell_ziggsw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -353,7 +353,7 @@
               "damage_type_source": "spell_ziggse_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -403,7 +403,7 @@
               "damage_type_source": "spell_ziggsr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "outer",
@@ -452,7 +452,7 @@
               "damage_type_source": "spell_ziggsr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

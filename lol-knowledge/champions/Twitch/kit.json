@@ -227,7 +227,7 @@
               "damage_type_source": "spell_twitchexpunge_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "per_stack",
@@ -289,7 +289,7 @@
               "damage_type_source": "spell_twitchexpunge_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max_stacks",
@@ -388,7 +388,7 @@
               "damage_type_source": "spell_twitchexpunge_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

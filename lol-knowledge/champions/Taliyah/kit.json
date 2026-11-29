@@ -152,7 +152,7 @@
               "damage_type_source": "spell_taliyahq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -213,7 +213,7 @@
               "damage_type_source": "spell_taliyahe_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "detonate_one",
@@ -255,7 +255,7 @@
               "damage_type_source": "spell_taliyahe_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

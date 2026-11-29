@@ -371,7 +371,7 @@
               "damage_type_source": "spell_gravesqlinespell_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "detonation",
@@ -419,7 +419,7 @@
               "damage_type_source": "spell_gravesqlinespell_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -471,7 +471,7 @@
               "damage_type_source": "spell_gravessmokegrenade_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -572,7 +572,7 @@
               "damage_type_source": "spell_graveschargeshot_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "cone",
@@ -612,7 +612,7 @@
               "damage_type_source": "spell_graveschargeshot_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

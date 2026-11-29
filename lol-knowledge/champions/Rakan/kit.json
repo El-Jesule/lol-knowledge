@@ -207,7 +207,7 @@
               "damage_type_source": "spell_rakanw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -318,7 +318,7 @@
               "damage_type_source": "spell_rakanr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

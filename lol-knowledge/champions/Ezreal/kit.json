@@ -166,7 +166,7 @@
               "damage_type_source": "spell_ezrealw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -294,7 +294,7 @@
               "damage_type_source": "spell_ezrealtrueshotbarrage_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "minion_monster",
@@ -348,7 +348,7 @@
               "damage_type_source": "spell_ezrealtrueshotbarrage_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

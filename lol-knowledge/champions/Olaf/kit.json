@@ -135,7 +135,7 @@
               "damage_type_source": "spell_olafaxethrowcast_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

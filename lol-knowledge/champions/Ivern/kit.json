@@ -136,7 +136,7 @@
               "damage_type_source": "spell_ivernw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "on_hit_ally",
@@ -178,7 +178,7 @@
               "damage_type_source": "spell_ivernw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -230,7 +230,7 @@
               "damage_type_source": "spell_iverne_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -319,7 +319,7 @@
               "damage_type_source": "spell_ivernr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

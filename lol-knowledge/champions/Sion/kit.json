@@ -132,7 +132,7 @@
               "damage_type_source": "spell_sionq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -180,7 +180,7 @@
               "damage_type_source": "spell_sionq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -273,7 +273,7 @@
               "damage_type_source": "spell_sionw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -434,7 +434,7 @@
               "damage_type_source": "spell_sionr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -474,7 +474,7 @@
               "damage_type_source": "spell_sionr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -80,7 +80,7 @@
               "damage_type_source": "spell_renatapassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "mark_detonate",
@@ -146,7 +146,7 @@
               "damage_type_source": "spell_renatapassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -425,7 +425,7 @@
               "damage_type_source": "spell_renatae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -330,7 +330,7 @@
               "damage_type_source": "spell_blindmonkeone_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -380,7 +380,7 @@
               "damage_type_source": "spell_blindmonkrkick_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

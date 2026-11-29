@@ -185,7 +185,7 @@
               "damage_type_source": "spell_akaliqalt_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -403,7 +403,7 @@
               "damage_type_source": "spell_akalir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast_min",
@@ -444,7 +444,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "recast_max",
@@ -494,7 +494,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

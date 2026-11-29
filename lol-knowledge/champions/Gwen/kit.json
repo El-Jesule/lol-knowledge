@@ -527,7 +527,7 @@
               "damage_type_source": "spell_gwenr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "cast2",
@@ -577,7 +577,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "cast3",
@@ -627,7 +627,7 @@
             }
           ],
           "recast": true,
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

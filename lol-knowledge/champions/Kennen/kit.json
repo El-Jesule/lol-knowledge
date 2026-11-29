@@ -151,7 +151,7 @@
               "damage_type_source": "spell_kennenbringthelight_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active",
@@ -193,7 +193,7 @@
               "damage_type_source": "spell_kennenbringthelight_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -329,7 +329,7 @@
               "damage_type_source": "spell_kennenshurikenstorm_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

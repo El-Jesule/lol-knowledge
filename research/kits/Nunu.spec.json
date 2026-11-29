@@ -20,7 +20,9 @@
             {
               "calculation": "CleaveDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -61,7 +63,9 @@
             {
               "calculation": "TotalChampionDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "minion_monster",
@@ -76,7 +80,9 @@
                 "name": "MonsterMinionDamage"
               }
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -102,7 +108,9 @@
             {
               "calculation": "NoImpactSnowballDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "max",
@@ -111,7 +119,9 @@
             {
               "calculation": "MaximumSnowballDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -137,7 +147,9 @@
             {
               "calculation": "TotalSnowballDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "snare",
@@ -146,7 +158,9 @@
             {
               "calculation": "TotalRootDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -164,7 +178,9 @@
             {
               "calculation": "MaximumDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

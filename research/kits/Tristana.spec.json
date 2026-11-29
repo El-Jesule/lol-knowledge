@@ -47,7 +47,9 @@
             {
               "calculation": "LandingDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -65,7 +67,9 @@
             {
               "calculation": "PassiveDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "active_min",
@@ -74,7 +78,9 @@
             {
               "calculation": "ActiveDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "active_max",
@@ -83,7 +89,9 @@
             {
               "calculation": "ActiveMaxDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -101,7 +109,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

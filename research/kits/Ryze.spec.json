@@ -30,7 +30,9 @@
             {
               "calculation": "QDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "active_effects": [
@@ -62,7 +64,9 @@
             {
               "calculation": "WDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "cc_effects": [
@@ -88,7 +92,9 @@
             {
               "calculation": "EDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },

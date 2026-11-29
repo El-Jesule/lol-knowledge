@@ -83,7 +83,7 @@
               "damage_type_source": "spell_volibearp_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -581,7 +581,7 @@
               "damage_type_source": "spell_volibeare_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -688,7 +688,7 @@
               "damage_type_source": "spell_volibearr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "tower",
@@ -742,7 +742,7 @@
               "damage_type_source": "spell_volibearr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

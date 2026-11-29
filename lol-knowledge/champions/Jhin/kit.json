@@ -225,7 +225,7 @@
               "damage_type_source": "spell_jhinq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -362,7 +362,7 @@
               "damage_type_source": "spell_jhine_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -412,7 +412,7 @@
               "damage_type_source": "spell_jhinr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "shot_max",
@@ -470,7 +470,7 @@
               "damage_type_source": "spell_jhinr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

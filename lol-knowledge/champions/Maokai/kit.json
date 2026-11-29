@@ -140,7 +140,7 @@
               "damage_type_source": "spell_maokaiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -277,7 +277,7 @@
               "damage_type_source": "spell_maokaie_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "brush",
@@ -333,7 +333,7 @@
               "damage_type_source": "spell_maokaie_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -383,7 +383,7 @@
               "damage_type_source": "spell_maokair_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

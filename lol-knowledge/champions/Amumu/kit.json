@@ -154,7 +154,7 @@
               "damage_type_source": "spell_auraofdespair_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -206,7 +206,7 @@
               "damage_type_source": "spell_tantrum_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -256,7 +256,7 @@
               "damage_type_source": "spell_curseofthesadmummy_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

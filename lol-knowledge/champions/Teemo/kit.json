@@ -455,7 +455,7 @@
               "damage_type_source": "spell_teemor_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -102,7 +102,7 @@
               "damage_type_source": "spell_malzaharq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -233,7 +233,7 @@
             }
           ],
           "channel_duration": 2.5,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "zone_dps",
@@ -288,7 +288,7 @@
               "damage_type_source": "spell_malzaharr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

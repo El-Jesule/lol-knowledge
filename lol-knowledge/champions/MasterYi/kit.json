@@ -123,7 +123,7 @@
           "can_crit": true,
           "on_hit_effectiveness": 0.75,
           "crit_bonus_multiplier": 1,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "subsequent",
@@ -169,7 +169,7 @@
           "can_crit": true,
           "on_hit_effectiveness": 0.1875,
           "crit_bonus_multiplier": 1,
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "single_target",

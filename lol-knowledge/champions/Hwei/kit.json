@@ -51,7 +51,7 @@
               "damage_type_source": "spell_hweipassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -171,7 +171,7 @@
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "qw_base",
@@ -213,7 +213,7 @@
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "qw_isolated_max",
@@ -270,7 +270,7 @@
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "qe_initial",
@@ -312,7 +312,7 @@
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "qe_dps",
@@ -354,7 +354,7 @@
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -406,7 +406,7 @@
               "damage_type_source": "spell_hweiw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -739,7 +739,7 @@
               "damage_type_source": "spell_hweir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "shatter",
@@ -779,7 +779,7 @@
               "damage_type_source": "spell_hweir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

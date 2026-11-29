@@ -235,7 +235,7 @@
               "damage_type_source": "spell_lilliaq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "outer",
@@ -312,7 +312,7 @@
               "damage_type_source": "spell_lilliaq_tooltip <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -364,7 +364,7 @@
               "damage_type_source": "spell_lilliaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "center",
@@ -406,7 +406,7 @@
               "damage_type_source": "spell_lilliaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -506,7 +506,7 @@
               "damage_type_source": "spell_lilliar_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

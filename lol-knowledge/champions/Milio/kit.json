@@ -103,7 +103,7 @@
               "damage_type_source": "spell_miliokickballq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

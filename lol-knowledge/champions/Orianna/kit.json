@@ -237,7 +237,7 @@
               "damage_type_source": "spell_orianaizunacommand_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "reduced",
@@ -288,7 +288,7 @@
               "damage_type_source": "spell_orianaizunacommand_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -338,7 +338,7 @@
               "damage_type_source": "spell_orianadissonancecommand_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -390,7 +390,7 @@
               "damage_type_source": "spell_orianaredactcommand_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -517,7 +517,7 @@
               "damage_type_source": "spell_orianadetonatecommand_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

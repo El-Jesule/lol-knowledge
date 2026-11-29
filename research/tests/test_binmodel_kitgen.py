@@ -84,6 +84,12 @@ def test_declared_damage_type_must_match_the_tooltip(extract):
         compile_kit(extract, tooltips(), spec)
 
 
+def test_missing_aoe_stops_compilation(extract):
+    spec = _spec(cases=[{"id": "slam", "name": "x", "parts": [{"calculation": "DamageEndCalc"}]}])
+    with pytest.raises(KitGenError, match=r"aoe: missing"):
+        compile_kit(extract, tooltips(), spec)
+
+
 def test_unknown_calculation_stops_compilation(extract):
     spec = _spec(cases=[{"id": "slam", "name": "x", "parts": [{"calculation": "Nope"}]}])
     with pytest.raises(KitGenError, match="no calculation named 'Nope'"):
@@ -350,18 +356,29 @@ def test_wave_mechanics_translation_in_kitgen():
                 "name": "Passive",
                 "tooltip": "tip_p",
                 "cases": [
-                    {"id": "on_hit", "name": "On hit", "parts": [{"calculation": "OnHitBonus"}]}
+                    {
+                        "id": "on_hit",
+                        "name": "On hit",
+                        "aoe": False,
+                        "parts": [{"calculation": "OnHitBonus"}],
+                    }
                 ],
             },
             "Q": {
                 "name": "Strike",
                 "tooltip": "tip_q",
                 "cases": [
-                    {"id": "hit", "name": "Hit", "parts": [{"calculation": "TotalDamage"}]},
+                    {
+                        "id": "hit",
+                        "name": "Hit",
+                        "aoe": False,
+                        "parts": [{"calculation": "TotalDamage"}],
+                    },
                     {
                         "id": "cross_p",
                         "name": "Cross slot",
                         "tooltip": "tip_p",
+                        "aoe": False,
                         "parts": [{"ability": "P", "calculation": "OnHitBonus"}],
                     },
                 ],

@@ -176,7 +176,7 @@
               "damage_type_source": "spell_ekkoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "back",
@@ -218,7 +218,7 @@
               "damage_type_source": "spell_ekkoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -295,7 +295,7 @@
               "damage_type_source": "spell_ekkoq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -362,7 +362,7 @@
               "damage_type_source": "spell_ekkow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -519,7 +519,7 @@
               "damage_type_source": "spell_ekkor_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

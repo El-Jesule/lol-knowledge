@@ -262,7 +262,7 @@
               "damage_type_source": "spell_nasuse_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "dot_total",
@@ -304,7 +304,7 @@
               "damage_type_source": "spell_nasuse_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -365,7 +365,7 @@
               "damage_type_source": "spell_nasusr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

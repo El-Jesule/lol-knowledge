@@ -189,7 +189,7 @@
               "damage_type_source": "spell_drmundow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "detonate",
@@ -231,7 +231,7 @@
               "damage_type_source": "spell_drmundow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -299,7 +299,7 @@
               "damage_type_source": "spell_drmundoe_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -493,7 +493,7 @@
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "thrust",
@@ -549,7 +549,7 @@
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "both",
@@ -640,7 +640,7 @@
               "damage_type_source": "spell_xinzhaow_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -692,7 +692,7 @@
               "damage_type_source": "spell_xinzhaoe_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -799,7 +799,7 @@
               "damage_type_source": "spell_xinzhaor_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

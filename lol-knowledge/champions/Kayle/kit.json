@@ -83,7 +83,7 @@
               "damage_type_source": "spell_kaylepassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -168,7 +168,7 @@
               "damage_type_source": "spell_kayleq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -320,7 +320,7 @@
               "damage_type_source": "spell_kaylee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active_execute",
@@ -432,7 +432,7 @@
               "damage_type_source": "spell_kaylee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -496,7 +496,7 @@
               "damage_type_source": "spell_kayler_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

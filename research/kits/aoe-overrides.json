@@ -1,0 +1,399 @@
+{
+  "note": "Clasificación curada de las habilidades cuyo texto oficial no declara el área con una marca léxica. Cada entrada cita la evidencia del tooltip de Data Dragon 16.23.1; las claves de 'cases' prevalecen sobre las de 'abilities'.",
+  "abilities": {
+    "Ahri.Q": {
+      "aoe": true,
+      "evidence": "El orbe inflige daño al lanzarlo y al recuperarlo y atraviesa a los enemigos de su trayectoria."
+    },
+    "Akali.P": {
+      "aoe": false,
+      "evidence": "El ataque potenciado golpea a un campeón tras cruzar el anillo."
+    },
+    "Ashe.Q": {
+      "aoe": false,
+      "evidence": "El ataque de ráfaga se resuelve contra el mismo objetivo del ataque básico."
+    },
+    "Aurora.P": {
+      "aoe": false,
+      "evidence": "El espíritu se exorciza del enemigo al que Aurora inflige daño."
+    },
+    "Azir.P": {
+      "aoe": false,
+      "evidence": "El Disco solar dispara a un objetivo."
+    },
+    "Blitzcrank.E": {
+      "aoe": false,
+      "evidence": "El siguiente ataque lanza por los aires al objetivo."
+    },
+    "Briar.P": {
+      "aoe": false,
+      "evidence": "El sangrado se aplica al objetivo de los ataques y habilidades."
+    },
+    "Caitlyn.P": {
+      "aoe": false,
+      "evidence": "El Disparo a la cabeza es un ataque potenciado contra un objetivo."
+    },
+    "Caitlyn.Q": {
+      "aoe": true,
+      "evidence": "El disparo penetrante se ensancha y causa daño a los objetivos posteriores."
+    },
+    "Camille.Q": {
+      "aoe": false,
+      "evidence": "El ataque potenciado golpea al objetivo de Camille."
+    },
+    "Corki.P": {
+      "aoe": false,
+      "evidence": "El daño verdadero adicional se aplica al ataque básico contra un objetivo."
+    },
+    "Draven.E": {
+      "aoe": true,
+      "evidence": "Las hachas giran e infligen daño a los objetivos golpeados en su trayectoria."
+    },
+    "Elise.R": {
+      "aoe": false,
+      "evidence": "La forma de araña potencia los ataques y la araña ataca a un objetivo."
+    },
+    "Fiora.W": {
+      "aoe": false,
+      "evidence": "La estocada golpea al primer campeón enemigo alcanzado."
+    },
+    "Gangplank.P": {
+      "aoe": false,
+      "evidence": "La quemadura se aplica a la víctima del ataque cuerpo a cuerpo."
+    },
+    "Graves.P": {
+      "aoe": false,
+      "evidence": "Cada bala del ataque se resuelve contra el objetivo alcanzado."
+    },
+    "Gwen.P": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al objetivo de los ataques de Gwen."
+    },
+    "Hecarim.E": {
+      "aoe": false,
+      "evidence": "El siguiente ataque empuja al objetivo."
+    },
+    "Illaoi.Q": {
+      "aoe": true,
+      "evidence": "El tentáculo golpea en una línea y daña a los enemigos alcanzados."
+    },
+    "Irelia.P": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al objetivo de los ataques básicos."
+    },
+    "Irelia.W": {
+      "aoe": true,
+      "evidence": "El golpe cargado se lanza en una dirección y alcanza a los enemigos de la línea."
+    },
+    "JarvanIV.E": {
+      "aoe": true,
+      "evidence": "El estandarte inflige daño mágico al impactar en la zona donde se coloca."
+    },
+    "Jax.W": {
+      "aoe": false,
+      "evidence": "El ataque potenciado golpea a un objetivo."
+    },
+    "Jhin.P": {
+      "aoe": false,
+      "evidence": "El cuarto disparo es un ataque potenciado contra un objetivo."
+    },
+    "Kassadin.Q": {
+      "aoe": false,
+      "evidence": "La esfera se lanza contra un objetivo."
+    },
+    "Kled.W": {
+      "aoe": false,
+      "evidence": "El cuarto ataque potenciado golpea a un objetivo."
+    },
+    "Leona.Q": {
+      "aoe": false,
+      "evidence": "El siguiente ataque aturde y daña al objetivo."
+    },
+    "Lillia.P": {
+      "aoe": false,
+      "evidence": "El daño prolongado se aplica al campeón o monstruo golpeado."
+    },
+    "Lissandra.E": {
+      "aoe": true,
+      "evidence": "La garra de hielo atraviesa e inflige daño a los enemigos de su trayectoria."
+    },
+    "Lucian.Q": {
+      "aoe": true,
+      "evidence": "El rayo penetrante inflige daño a los enemigos que atraviesa."
+    },
+    "Lulu.P": {
+      "aoe": false,
+      "evidence": "Los rayos de Pix golpean a la unidad atacada por el campeón."
+    },
+    "Lux.Q": {
+      "aoe": true,
+      "evidence": "La esfera enraíza y daña a los dos primeros enemigos alcanzados."
+    },
+    "MasterYi.P": {
+      "aoe": false,
+      "evidence": "El segundo golpe se aplica al mismo objetivo."
+    },
+    "MasterYi.E": {
+      "aoe": false,
+      "evidence": "El daño verdadero adicional se aplica a los ataques contra un objetivo."
+    },
+    "Mel.P": {
+      "aoe": false,
+      "evidence": "Los proyectiles adicionales se aplican al siguiente ataque contra un objetivo."
+    },
+    "Mel.W": {
+      "aoe": true,
+      "evidence": "La nova de refracción contraataca con misiles en un área."
+    },
+    "MissFortune.P": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al nuevo objetivo del ataque básico."
+    },
+    "Naafiri.P": {
+      "aoe": false,
+      "evidence": "Cada miembro de la manada ataca al objetivo de Naafiri."
+    },
+    "Nami.E": {
+      "aoe": false,
+      "evidence": "La bendición potencia los ataques contra un objetivo."
+    },
+    "Nautilus.P": {
+      "aoe": false,
+      "evidence": "El primer ataque contra un objetivo inflige daño adicional."
+    },
+    "Neeko.W": {
+      "aoe": false,
+      "evidence": "El tercer ataque potenciado golpea a un objetivo."
+    },
+    "Orianna.P": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al objetivo de los ataques de Orianna."
+    },
+    "Pantheon.E": {
+      "aoe": true,
+      "evidence": "Pantheon golpea repetidamente en la dirección elegida y alcanza a los enemigos de la zona."
+    },
+    "Poppy.W": {
+      "aoe": false,
+      "evidence": "La interrupción se aplica al enemigo que se desliza."
+    },
+    "Qiyana.W": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al siguiente ataque contra un objetivo."
+    },
+    "Rell.P": {
+      "aoe": false,
+      "evidence": "El daño adicional se aplica al objetivo del ataque o habilidad."
+    },
+    "Riven.P": {
+      "aoe": false,
+      "evidence": "Las cargas se gastan en ataques contra un objetivo."
+    },
+    "Riven.R": {
+      "aoe": true,
+      "evidence": "Cuchillada de viento es un ataque a distancia en cono."
+    },
+    "Samira.P": {
+      "aoe": false,
+      "evidence": "El daño mágico adicional se aplica al objetivo del ataque cuerpo a cuerpo."
+    },
+    "Seraphine.P": {
+      "aoe": false,
+      "evidence": "La nota potencia el siguiente ataque contra un objetivo."
+    },
+    "Sett.P": {
+      "aoe": false,
+      "evidence": "El puñetazo derecho golpea a un objetivo."
+    },
+    "Sona.P": {
+      "aoe": false,
+      "evidence": "El acorde se aplica al objetivo del ataque."
+    },
+    "Syndra.Q": {
+      "aoe": true,
+      "evidence": "La esfera oscura inflige daño mágico en la zona donde se conjura."
+    },
+    "Syndra.W": {
+      "aoe": true,
+      "evidence": "La esfera lanzada inflige daño y ralentiza a los enemigos de la zona."
+    },
+    "Talon.P": {
+      "aoe": false,
+      "evidence": "La hemorragia se aplica al objetivo con tres heridas."
+    },
+    "Taric.P": {
+      "aoe": false,
+      "evidence": "Los ataques potenciados golpean a un objetivo."
+    },
+    "Teemo.Q": {
+      "aoe": false,
+      "evidence": "El dardo ciega y daña a la unidad objetivo."
+    },
+    "Teemo.E": {
+      "aoe": false,
+      "evidence": "El veneno se aplica al objetivo de cada ataque."
+    },
+    "Thresh.R": {
+      "aoe": true,
+      "evidence": "La caja de muros daña y ralentiza a los campeones que la cruzan."
+    },
+    "Trundle.Q": {
+      "aoe": false,
+      "evidence": "El mordisco golpea a su oponente."
+    },
+    "TwistedFate.E": {
+      "aoe": false,
+      "evidence": "El cuarto ataque potenciado golpea a un objetivo."
+    },
+    "Twitch.P": {
+      "aoe": false,
+      "evidence": "El veneno se aplica al objetivo de los ataques básicos."
+    },
+    "Urgot.P": {
+      "aoe": true,
+      "evidence": "Las piernas disparan en línea y alcanzan a los enemigos de la trayectoria."
+    },
+    "Vayne.Q": {
+      "aoe": false,
+      "evidence": "El siguiente disparo golpea a un objetivo."
+    },
+    "Vex.Q": {
+      "aoe": true,
+      "evidence": "La oleada de niebla avanza y daña a los enemigos que atraviesa."
+    },
+    "Vi.W": {
+      "aoe": false,
+      "evidence": "El tercer ataque contra el mismo objetivo inflige daño adicional."
+    },
+    "Warwick.P": {
+      "aoe": false,
+      "evidence": "El daño mágico adicional se aplica al objetivo de los ataques básicos."
+    },
+    "Warwick.R": {
+      "aoe": false,
+      "evidence": "La supresión se aplica al primer campeón contra el que choca."
+    },
+    "Xayah.Q": {
+      "aoe": true,
+      "evidence": "Las dagas atraviesan y dañan a los objetivos posteriores al primero."
+    },
+    "Xerath.Q": {
+      "aoe": true,
+      "evidence": "El rayo inflige daño a todos los objetivos impactados."
+    },
+    "Xerath.R": {
+      "aoe": true,
+      "evidence": "La artillería dispara andanadas que dañan en un área."
+    },
+    "XinZhao.P": {
+      "aoe": false,
+      "evidence": "El tercer ataque potenciado golpea a un objetivo."
+    },
+    "XinZhao.Q": {
+      "aoe": false,
+      "evidence": "Los tres ataques potenciados golpean a un objetivo."
+    },
+    "Yunara.P": {
+      "aoe": false,
+      "evidence": "El daño mágico adicional se aplica al impacto crítico contra un objetivo."
+    },
+    "Yunara.R": {
+      "aoe": false,
+      "evidence": "La trascendencia potencia las habilidades básicas sin declarar daño en área."
+    },
+    "Zeri.P": {
+      "aoe": false,
+      "evidence": "El ataque cargado golpea a un objetivo."
+    },
+    "Ziggs.P": {
+      "aoe": false,
+      "evidence": "El siguiente ataque potenciado golpea a un objetivo."
+    },
+    "Zoe.P": {
+      "aoe": false,
+      "evidence": "El siguiente ataque potenciado golpea a un objetivo."
+    },
+    "Zoe.W": {
+      "aoe": false,
+      "evidence": "Los misiles se disparan al objetivo más cercano."
+    },
+    "Zyra.E": {
+      "aoe": true,
+      "evidence": "Las vides enraízan y dañan a los enemigos que alcanzan."
+    },
+    "Veigar.R": {
+      "aoe": false,
+      "evidence": "El rayo de magia primordial se lanza contra un campeón enemigo; la explosión es del impacto en ese objetivo."
+    },
+    "LeeSin.Q": {
+      "aoe": false,
+      "evidence": "La onda sónica golpea al primer enemigo alcanzado."
+    },
+    "Morgana.Q": {
+      "aoe": false,
+      "evidence": "El hechizo oscuro enraíza al primer enemigo alcanzado."
+    },
+    "Kled.Q": {
+      "aoe": false,
+      "evidence": "El arma se adhiere al primer campeón alcanzado y lo atrae."
+    },
+    "Nocturne.R": {
+      "aoe": false,
+      "evidence": "Paranoia se lanza contra un campeón enemigo cercano."
+    },
+    "Nunu.Q": {
+      "aoe": false,
+      "evidence": "Voracidad consume a un súbdito o monstruo."
+    },
+    "Naafiri.R": {
+      "aoe": false,
+      "evidence": "La persecución se lanza contra un campeón y las mandíbulas golpean a ese objetivo."
+    },
+    "Khazix.P": {
+      "aoe": false,
+      "evidence": "La amenaza invisible potencia el ataque contra un objetivo aislado."
+    },
+    "Kayn.R": {
+      "aoe": false,
+      "evidence": "La invasión sombría se introduce en un campeón enemigo y lo daña."
+    },
+    "KSante.R": {
+      "aoe": false,
+      "evidence": "El derribo agarra y golpea a un campeón contra la pared."
+    },
+    "Milio.P": {
+      "aoe": false,
+      "evidence": "La quemadura se aplica al objetivo de los ataques del aliado."
+    }
+  },
+  "cases": {
+    "Nidalee.R.cougar_takedown_min": {
+      "aoe": false,
+      "evidence": "El derribo felino golpea al objetivo marcado."
+    },
+    "Nidalee.R.cougar_pounce": {
+      "aoe": false,
+      "evidence": "El salto felino daña al objetivo alcanzado."
+    },
+    "Nidalee.R.cougar_swipe": {
+      "aoe": true,
+      "evidence": "El zarpazo golpea en un área frontal."
+    },
+    "MasterYi.Q.first_hit": {
+      "aoe": true,
+      "evidence": "El Golpe fulgurante puede alcanzar a varios enemigos."
+    },
+    "MasterYi.Q.subsequent": {
+      "aoe": true,
+      "evidence": "Los golpes posteriores pueden alcanzar a varios enemigos."
+    },
+    "MasterYi.Q.single_target": {
+      "aoe": false,
+      "evidence": "Caso explícito de un solo objetivo."
+    },
+    "MasterYi.Q.single_target_4_hits_crit": {
+      "aoe": false,
+      "evidence": "Caso explícito de un solo objetivo."
+    }
+  }
+}

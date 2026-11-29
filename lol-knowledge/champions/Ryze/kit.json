@@ -79,7 +79,7 @@
               "damage_type_source": "spell_ryzeqwrapper_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -246,7 +246,7 @@
               "damage_type_source": "spell_ryzee_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

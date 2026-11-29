@@ -292,7 +292,7 @@
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "six_missiles",
@@ -357,7 +357,7 @@
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "twelve_missiles_evolved",
@@ -422,7 +422,7 @@
               "damage_type_source": "spell_kaisaq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -488,7 +488,7 @@
               "damage_type_source": "spell_kaisaw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

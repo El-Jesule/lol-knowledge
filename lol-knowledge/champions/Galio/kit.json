@@ -79,7 +79,7 @@
               "damage_type_source": "spell_galiopassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -370,7 +370,7 @@
               "damage_type_source": "spell_galiow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -421,7 +421,7 @@
               "damage_type_source": "spell_galiow_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -805,7 +805,7 @@
               "damage_type_source": "spell_galior_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

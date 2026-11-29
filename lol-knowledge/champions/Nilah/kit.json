@@ -81,7 +81,7 @@
               "damage_type_source": "spell_nilahq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -207,7 +207,7 @@
               "damage_type_source": "spell_nilahe_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -266,7 +266,7 @@
               "damage_type_source": "spell_nilahr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "burst",
@@ -306,7 +306,7 @@
               "damage_type_source": "spell_nilahr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

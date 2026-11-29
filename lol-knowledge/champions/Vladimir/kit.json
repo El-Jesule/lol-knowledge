@@ -206,7 +206,7 @@
               "damage_type_source": "spell_vladimirsanguinepool_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -333,7 +333,7 @@
               "damage_type_source": "spell_vladimire_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -389,7 +389,7 @@
               "damage_type_source": "spell_vladimire_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -458,7 +458,7 @@
               "damage_type_source": "spell_vladimirhemoplague_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

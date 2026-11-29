@@ -115,7 +115,7 @@
               "damage_type_source": "spell_syndraq_damage_0 <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -167,7 +167,7 @@
               "damage_type_source": "spell_syndraw_damage1 <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "evolved",
@@ -281,7 +281,7 @@
               "damage_type_source": "spell_syndraw_damage1 <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -333,7 +333,7 @@
               "damage_type_source": "spell_syndrae_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

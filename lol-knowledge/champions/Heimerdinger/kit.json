@@ -82,7 +82,7 @@
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "turret_beam",
@@ -124,7 +124,7 @@
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -270,7 +270,7 @@
               "damage_type_source": "spell_heimerdingere_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -333,7 +333,7 @@
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "rq_beam",
@@ -373,7 +373,7 @@
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "rw_rocket",
@@ -413,7 +413,7 @@
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "rw_total",
@@ -453,7 +453,7 @@
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "re_bounce",
@@ -493,7 +493,7 @@
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

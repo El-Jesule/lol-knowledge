@@ -252,7 +252,7 @@
               "damage_type_source": "spell_sette_tooltip <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "center_max_grit",
@@ -323,7 +323,7 @@
               "damage_type_source": "spell_sette_tooltip <trueDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -406,7 +406,7 @@
               "damage_type_source": "spell_settq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -469,7 +469,7 @@
               "damage_type_source": "spell_settr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

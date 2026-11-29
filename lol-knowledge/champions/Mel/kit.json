@@ -136,7 +136,7 @@
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "subsequent",
@@ -178,7 +178,7 @@
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "total",
@@ -286,7 +286,7 @@
               "damage_type_source": "spell_melq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -338,7 +338,7 @@
               "damage_type_source": "spell_melw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "subsequent",
@@ -380,7 +380,7 @@
               "damage_type_source": "spell_melw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -505,7 +505,7 @@
               "damage_type_source": "spell_mele_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "area_dps",
@@ -547,7 +547,7 @@
               "damage_type_source": "spell_mele_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -616,7 +616,7 @@
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "ult_per_stack",
@@ -656,7 +656,7 @@
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "overwhelm_base",
@@ -696,7 +696,7 @@
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "overwhelm_per_stack",
@@ -736,7 +736,7 @@
               "damage_type_source": "spell_melr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

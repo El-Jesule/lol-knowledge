@@ -152,7 +152,7 @@
               "damage_type_source": "spell_tryndameree_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

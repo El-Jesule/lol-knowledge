@@ -65,7 +65,7 @@
               "damage_type_source": "spell_powerball_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -142,7 +142,7 @@
               "damage_type_source": "spell_defensiveballcurl_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -403,7 +403,7 @@
               "damage_type_source": "spell_tremors2_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

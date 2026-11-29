@@ -79,7 +79,7 @@
               "damage_type_source": "spell_wildcards_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -205,7 +205,7 @@
               "damage_type_source": "spell_pickacard_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "red_card",
@@ -323,7 +323,7 @@
               "damage_type_source": "spell_pickacard_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "gold_card",
@@ -441,7 +441,7 @@
               "damage_type_source": "spell_pickacard_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

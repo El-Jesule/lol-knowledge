@@ -100,7 +100,7 @@
               "damage_type_source": "spell_urgotpassive_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -258,7 +258,7 @@
               "damage_type_source": "spell_urgotq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -310,7 +310,7 @@
               "damage_type_source": "spell_urgotw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -362,7 +362,7 @@
               "damage_type_source": "spell_urgote_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -478,7 +478,7 @@
               "damage_type_source": "spell_urgotr_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

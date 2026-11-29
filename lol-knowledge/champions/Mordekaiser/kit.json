@@ -41,7 +41,7 @@
               "damage_type_source": "spell_mordekaiserpassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "aura_dps",
@@ -103,7 +103,7 @@
               "damage_type_source": "spell_mordekaiserpassive_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -254,7 +254,7 @@
               "damage_type_source": "spell_mordekaiserq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "isolated",
@@ -348,7 +348,7 @@
               "damage_type_source": "spell_mordekaiserq_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -450,7 +450,7 @@
               "damage_type_source": "spell_mordekaisere_circular_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [

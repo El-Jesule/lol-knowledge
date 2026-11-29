@@ -271,7 +271,7 @@
               "damage_type_source": "spell_tarice_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

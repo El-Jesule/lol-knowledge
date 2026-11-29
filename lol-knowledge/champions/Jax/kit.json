@@ -239,7 +239,7 @@
               "damage_type_source": "spell_jaxcounterstrike_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "max",
@@ -315,7 +315,7 @@
               "damage_type_source": "spell_jaxcounterstrike_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -406,7 +406,7 @@
               "damage_type_source": "spell_jaxrapexform_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "active",
@@ -446,7 +446,7 @@
               "damage_type_source": "spell_jaxrapexform_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

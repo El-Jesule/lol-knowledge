@@ -525,7 +525,7 @@
               "damage_type_source": "spell_briare_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "wall_hit",
@@ -581,7 +581,7 @@
               "damage_type_source": "spell_briare_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -691,7 +691,7 @@
               "damage_type_source": "spell_briarr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -20,7 +20,9 @@
             {
               "calculation": "GloomProcCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -38,7 +40,9 @@
             {
               "calculation": "QDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -53,7 +57,9 @@
             {
               "calculation": "WDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -82,7 +88,9 @@
             {
               "calculation": "EDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'zone' indica área"
         }
       ],
       "not_modelled": [
@@ -100,7 +108,9 @@
             {
               "calculation": "RDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast",
@@ -110,7 +120,9 @@
             {
               "calculation": "RecastDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "recast_window_seconds": 4,

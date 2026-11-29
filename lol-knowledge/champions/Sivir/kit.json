@@ -115,7 +115,7 @@
               "damage_type_source": "spell_sivirq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -158,7 +158,7 @@
               "damage_type_source": "spell_sivirw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

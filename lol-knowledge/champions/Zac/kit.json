@@ -195,7 +195,7 @@
               "damage_type_source": "spell_zacw_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -247,7 +247,7 @@
               "damage_type_source": "spell_zace_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -310,7 +310,7 @@
               "damage_type_source": "spell_zacr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "subsequent_bounce",
@@ -359,7 +359,7 @@
               "damage_type_source": "spell_zacr_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

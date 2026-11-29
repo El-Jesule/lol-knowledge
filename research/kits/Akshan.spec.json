@@ -20,7 +20,9 @@
             {
               "calculation": "SecondAutoDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "three_hit",
@@ -29,7 +31,9 @@
             {
               "calculation": "PassiveProcDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -75,7 +79,9 @@
             {
               "calculation": "FinalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -113,7 +119,9 @@
             {
               "calculation": "DamageToDeal"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -131,7 +139,9 @@
             {
               "calculation": "DamagePerBulletWithCrit"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "per_bullet_max",
@@ -140,7 +150,9 @@
             {
               "calculation": "MaxDamagePerBullet"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

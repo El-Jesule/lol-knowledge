@@ -315,7 +315,7 @@
               "damage_type_source": "spell_dariusq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "handle",
@@ -381,7 +381,7 @@
               "damage_type_source": "spell_dariusq_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

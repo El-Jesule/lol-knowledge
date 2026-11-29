@@ -65,7 +65,7 @@
               "damage_type_source": "spell_renektoncleave_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered",
@@ -107,7 +107,7 @@
               "damage_type_source": "spell_renektoncleave_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -339,7 +339,7 @@
               "damage_type_source": "spell_renektonsliceanddice_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered_dice",
@@ -381,7 +381,7 @@
               "damage_type_source": "spell_renektonsliceanddice_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -445,7 +445,7 @@
               "damage_type_source": "spell_renektonreignofthetyrant_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

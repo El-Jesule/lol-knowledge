@@ -123,7 +123,7 @@
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "empowered",
@@ -166,7 +166,7 @@
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "ally_on_hit",
@@ -209,7 +209,7 @@
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -369,7 +369,7 @@
               "damage_type_source": "spell_yuumir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

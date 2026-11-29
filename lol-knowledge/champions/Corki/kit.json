@@ -187,7 +187,7 @@
               "damage_type_source": "spell_phosphorusbomb_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -253,7 +253,7 @@
               "damage_type_source": "spell_carpetbomb_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -305,7 +305,7 @@
               "damage_type_source": "spell_ggun_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -355,7 +355,7 @@
               "damage_type_source": "spell_missilebarrage_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "big",
@@ -404,7 +404,7 @@
               "damage_type_source": "spell_missilebarrage_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],

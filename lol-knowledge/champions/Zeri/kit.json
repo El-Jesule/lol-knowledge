@@ -254,7 +254,7 @@
               "damage_type_source": "spell_zeriw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "wall_laser",
@@ -365,7 +365,7 @@
               "damage_type_source": "spell_zeriw_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -481,7 +481,7 @@
               "damage_type_source": "spell_zerir_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         },
         {
           "id": "chain",
@@ -508,7 +508,7 @@
               "damage_type_source": "spell_zerir_tooltip <physicalDamage>"
             }
           ],
-          "aoe": false
+          "aoe": true
         }
       ],
       "passive_stats": [],
