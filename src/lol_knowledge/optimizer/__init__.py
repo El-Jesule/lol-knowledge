@@ -29,6 +29,11 @@ from .models import (
     SearchStats,
 )
 from .report import format_text, to_dict
+from .resources import (
+    ResourceAutonomy,
+    check_min_cycles,
+    evaluate_resource_autonomy,
+)
 from .search import default_champion_rotation, load_candidate_pool, optimize_build
 from .thresholds import (
     EnemyCcLoad,
@@ -60,16 +65,19 @@ __all__ = [
     "PowerCurveStep",
     "PurchaseStep",
     "RecipeComponent",
+    "ResourceAutonomy",
     "SearchStats",
     "ThresholdEvaluation",
     "ThresholdOutcome",
     "ThresholdSpec",
     "VALID_PROFILES",
+    "check_min_cycles",
     "curve_rank_key",
     "default_champion_rotation",
     "effective_cc_seconds",
     "evaluate_back_smoothness",
     "evaluate_power_curve",
+    "evaluate_resource_autonomy",
     "evaluate_threshold",
     "format_text",
     "infer_combat_profile",
