@@ -29,7 +29,7 @@ from .duel_report import to_dict as duel_to_dict
 from .errors import DamageInputError, KitError, RotationError, StatsError
 from .kit import load_kit, passive_contributions
 from .loadout import LoadoutError, assemble_stat_sheet, resolve_crit_base
-from .optimizer import OptimizeConstraints, optimize_build
+from .optimizer import OBJECTIVES, VALID_PROFILES, OptimizeConstraints, optimize_build
 from .optimizer import to_dict as optimize_to_dict
 from .rotation import CritBase, evaluate_rotation, parse_steps
 from .rotation_report import to_dict as rotation_to_dict
@@ -1084,6 +1084,28 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     damage_mix = _optional_fraction(params, "damage_mix_physical")
     if damage_mix is None:
         damage_mix = Fraction(1, 2)
+    profile = str(params.get("profile", "auto") or "auto")
+    if profile != "auto" and profile not in VALID_PROFILES:
+        raise ContractInputError(
+            "invalid_input",
+            f"parameter 'profile' must be 'auto' or one of "
+            f"{sorted(VALID_PROFILES)}, got {profile!r}",
+        )
+    secondary_objective = params.get("secondary_objective")
+    if secondary_objective is not None and (
+        not isinstance(secondary_objective, str) or secondary_objective not in OBJECTIVES
+    ):
+        raise ContractInputError(
+            "invalid_input",
+            "parameter 'secondary_objective' must be one of "
+            f"{sorted(OBJECTIVES)}, got {secondary_objective!r}",
+        )
+    jobs: int | str = "auto" if params.get("jobs") is None else params["jobs"]
+    if jobs != "auto" and (isinstance(jobs, bool) or not isinstance(jobs, int) or jobs < 1):
+        raise ContractInputError(
+            "invalid_input",
+            f"parameter 'jobs' must be 'auto' or an integer >= 1, got {jobs!r}",
+        )
     constraints = OptimizeConstraints(
         budget=_optional_int(params, "budget"),
         slots=_optional_int(params, "slots", 6) or 6,
@@ -1102,6 +1124,12 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         purchase_curve=bool(params.get("purchase_curve", False)),
         gold_checkpoints=tuple(_int_list(params, "gold_checkpoints")),
         crit_mode=str(params.get("crit_mode", "expected")),
+        profile=profile,
+        min_stats=_parse_inputs_dict(params, "min_stats"),
+        max_stats=_parse_inputs_dict(params, "max_stats"),
+        secondary_objective=None if secondary_objective is None else str(secondary_objective),
+        pareto_with_identity=bool(params.get("pareto_with_identity", False)),
+        jobs=jobs,
     )
     runes = _int_list(params, "runes")
     shards = _int_list(params, "shards")

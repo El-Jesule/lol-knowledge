@@ -19,11 +19,16 @@ from typing import Any, TextIO
 from . import __version__
 from .cache import DEFAULT_CACHE
 from .contract import CONTRACT_SCHEMA, execute_request
+from .optimizer import OBJECTIVES, VALID_PROFILES
 
 LOGGER = logging.getLogger(__name__)
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "lol-knowledge"
+
+# Objective and profile enums shared by every tool schema that exposes them.
+_OBJECTIVE_ENUM = sorted(OBJECTIVES)
+_PROFILE_ENUM = ["auto", *sorted(VALID_PROFILES)]
 
 SERVER_INSTRUCTIONS = (
     "LoL-Knowledge deterministic League of Legends calculator (contract "
@@ -36,7 +41,10 @@ SERVER_INSTRUCTIONS = (
     "them explicitly as assumptions. "
     "(4) When explaining any result, ALWAYS report result_label, weakest_input_label "
     "(Oficial / Derivado / Pendiente de verificación), assumptions, and not_modelled, "
-    "and keep verified_builds strictly separate from pending_builds."
+    "and keep verified_builds strictly separate from pending_builds. "
+    "(5) For lol_optimize, keep pareto_builds separate from verified_builds/pending_builds "
+    "and report both axes (objective + secondary_objective) whenever pareto_builds is "
+    "non-empty; min_stats/max_stats only constrain complete builds."
 )
 
 _TARGET_SCHEMA: dict[str, Any] = {
@@ -341,7 +349,11 @@ TOOLS: tuple[dict[str, Any], ...] = (
         "name": "lol_optimize",
         "description": (
             "Search legal Summoner's Rift builds optimizing a measurable objective "
-            "(rotation_damage, dps, effective_health_*, time_to_die, healing, duel). "
+            "(rotation_damage, dps, effective_health_*, time_to_die, healing, duel, "
+            "move_speed, ability_haste, shield_and_heal_output). "
+            "Optional Pareto frontier over a secondary objective (secondary_objective / "
+            "pareto_with_identity), stat thresholds (min_stats / max_stats), combat profile "
+            "(profile) and worker count (jobs). "
             "Separates verified (Oficial/Derivado) builds from Pendiente de verificación builds."
         ),
         "inputSchema": {
@@ -352,16 +364,49 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "level": {"type": "integer", "minimum": 1, "maximum": 18},
                 "objective": {
                     "type": "string",
-                    "enum": [
-                        "rotation_damage",
-                        "dps",
-                        "effective_health_physical",
-                        "effective_health_magic",
-                        "effective_health_mixed",
-                        "time_to_die",
-                        "healing",
-                        "duel",
+                    "enum": _OBJECTIVE_ENUM,
+                },
+                "secondary_objective": {
+                    "type": "string",
+                    "enum": _OBJECTIVE_ENUM,
+                    "description": "Second axis of the Pareto frontier (OPT-07).",
+                },
+                "pareto_with_identity": {
+                    "type": "boolean",
+                    "description": (
+                        "Infer secondary_objective from the champion's combat profile when "
+                        "it is omitted (OPT-07)."
+                    ),
+                },
+                "profile": {
+                    "type": "string",
+                    "enum": _PROFILE_ENUM,
+                    "description": (
+                        "Combat profile used by identity inference (default: auto = inferred)."
+                    ),
+                },
+                "min_stats": {
+                    "type": "object",
+                    "additionalProperties": {"type": "number"},
+                    "description": (
+                        "Reject complete builds below these stat totals, e.g. "
+                        '{"crit_chance": 1} (OPT-07).'
+                    ),
+                },
+                "max_stats": {
+                    "type": "object",
+                    "additionalProperties": {"type": "number"},
+                    "description": (
+                        "Reject complete builds above these stat totals, e.g. "
+                        '{"move_speed": 340} (OPT-07).'
+                    ),
+                },
+                "jobs": {
+                    "anyOf": [
+                        {"type": "integer", "minimum": 1},
+                        {"type": "string", "enum": ["auto"]},
                     ],
+                    "description": "Worker processes for the search (default: auto).",
                 },
                 "budget": {"type": "integer", "minimum": 0},
                 "slots": {"type": "integer", "minimum": 1, "maximum": 6},
@@ -596,7 +641,10 @@ class MCPServer:
                 "- Llama primero a lol_lookup si necesitas confirmar IDs o casos de habilidad.\n"
                 "- Si faltan datos obligatorios (nivel, resistencias/vida del objetivo, rangos "
                 "aprendidos, rotación o presupuesto), pregunta al usuario o decláralos como "
-                "supuestos explícitos antes de llamar a la herramienta.\n\n"
+                "supuestos explícitos antes de llamar a la herramienta.\n"
+                "- Si piden varias métricas a la vez (por ejemplo «mejor build sin renunciar "
+                "al daño»), usa lol_optimize con secondary_objective o pareto_with_identity=true "
+                "y explica ambas dimensiones del resultado.\n\n"
                 f"Petición del usuario: {question}"
             )
             return _rpc_result(

@@ -19,6 +19,9 @@ OBJECTIVES = frozenset(
         "time_to_die",
         "healing",
         "duel",
+        "move_speed",
+        "ability_haste",
+        "shield_and_heal_output",
     }
 )
 
@@ -28,6 +31,7 @@ EHP_OBJECTIVES = frozenset(
 )
 DEFENSE_OBJECTIVES = frozenset({"time_to_die"})
 DUEL_OBJECTIVES = frozenset({"duel"})
+STAT_OBJECTIVES = frozenset({"move_speed", "ability_haste", "shield_and_heal_output"})
 TIERS = frozenset({"completed", "all"})
 
 
@@ -52,6 +56,20 @@ class OptimizeConstraints:
     purchase_curve: bool = False
     gold_checkpoints: tuple[int, ...] = ()
     crit_mode: str = "expected"
+    profile: str = "auto"
+    min_stats: Mapping[str, Fraction] = field(default_factory=dict)
+    max_stats: Mapping[str, Fraction] = field(default_factory=dict)
+    secondary_objective: str | None = None
+    pareto_with_identity: bool = False
+    jobs: int | str = "auto"
+
+    def __post_init__(self) -> None:
+        if self.jobs == "auto":
+            return
+        if isinstance(self.jobs, bool) or not isinstance(self.jobs, int):
+            raise ValueError(f"jobs must be 'auto' or an int >= 1, got {self.jobs!r}")
+        if self.jobs < 1:
+            raise ValueError(f"jobs must be >= 1, got {self.jobs}")
 
 
 @dataclass(frozen=True)
@@ -146,3 +164,6 @@ class OptimizeOutcome:
     purchase_curve: tuple[PurchaseStep, ...] = ()
     gold_checkpoints: tuple[GoldCheckpointResult, ...] = ()
     auto_steps: tuple[str, ...] = ()
+    pareto_builds: tuple[BuildResult, ...] = ()
+    verified_pareto: tuple[BuildResult, ...] = ()
+    pending_pareto: tuple[BuildResult, ...] = ()

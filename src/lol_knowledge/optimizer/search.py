@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from ..damage import DamageType
+from ..damage import DamageType, to_fraction
 from ..defense import IncomingHit, evaluate_defense
 from ..duel import (
     DEFAULT_DUEL_MAX_DURATION,
@@ -20,7 +20,9 @@ from ..duel import (
     evaluate_duel,
 )
 from ..errors import KitError, RotationError, StatsError
-from ..kit import Kit
+from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
+from ..kit import Kit, load_kit
+from ..loadout import resolve_crit_base
 from ..objects.legality import INVENTORY_SLOTS, ItemGroups, check_build, load_item_groups
 from ..passives import sheet_passive_effects
 from ..rotation import (
@@ -41,8 +43,9 @@ from ..runes import (
     needs_adaptive_stat,
     shard_contributions,
 )
-from ..scenario import Target
+from ..scenario import Target, target_from_values
 from ..stats import (
+    STATS,
     ChampionData,
     DerivedRecords,
     ItemData,
@@ -61,6 +64,7 @@ from ..summoners import (
     resolve_loadout,
     summoner_sheet_effects,
 )
+from ..survival import scale_healing, scale_shield
 from ..upgrades import (
     UpgradeEffect,
     eligible_ornn_items,
@@ -68,6 +72,7 @@ from ..upgrades import (
     ornn_eligible_stats,
     ornn_upgrade_contributions,
 )
+from .identity import VALID_PROFILES
 from .models import (
     DEFENSE_OBJECTIVES,
     DUEL_OBJECTIVES,
@@ -83,11 +88,31 @@ from .models import (
     PurchaseStep,
     SearchStats,
 )
+from .parallel import ParallelEvaluator, evaluate_many
 
 # Minimum gold for a non-boots item to count as "completed" when it has no upgrades in catalog.
 COMPLETED_MIN_GOLD = 800
+# Heal & shield power items preserved in subpool for shield_and_heal_output (OPT-07).
+_HSP_SYNERGY_ITEMS = frozenset({"2526", "3107", "3222", "3504", "6616", "6621"})
 # Synergy items kept in the pruned pool even when their standalone 1-item delta is modest.
-SYNERGY_ITEMS = frozenset({"3089", "3031", "3135", "3036", "3033", "3137", "3124", "3085"})
+SYNERGY_ITEMS = frozenset(
+    {
+        "3046",
+        "3085",
+        "3094",
+        "3087",
+        "3032",
+        "3508",
+        "3031",
+        "3089",
+        "3036",
+        "3033",
+        "3135",
+        "3137",
+        "4645",
+        "3124",
+    }
+)
 _ADAPTIVE_CROSS_CHAMPIONS = frozenset(
     {"Zeri", "Yasuo", "Yone", "Hecarim", "Jhin", "Vladimir", "Pyke", "Rammus"}
 )
@@ -302,6 +327,27 @@ def _validate_constraints(
         raise StatsError(f"beam_width must be >= 1, got {constraints.beam_width}")
     if not 0 <= constraints.damage_mix_physical <= 1:
         raise StatsError("damage_mix_physical must be between 0 and 1")
+    if constraints.jobs != "auto" and (
+        isinstance(constraints.jobs, bool)
+        or not isinstance(constraints.jobs, int)
+        or constraints.jobs < 1
+    ):
+        raise StatsError(f"jobs must be 'auto' or an int >= 1, got {constraints.jobs!r}")
+    if constraints.profile != "auto" and constraints.profile not in VALID_PROFILES:
+        raise StatsError(
+            f"profile must be 'auto' or one of {sorted(VALID_PROFILES)}, "
+            f"got {constraints.profile!r}"
+        )
+    unknown_stats = sorted((set(constraints.min_stats) | set(constraints.max_stats)) - set(STATS))
+    if unknown_stats:
+        raise StatsError(f"min_stats/max_stats contain unknown stat names: {unknown_stats}")
+    if constraints.secondary_objective is not None and (
+        constraints.secondary_objective not in OBJECTIVES
+    ):
+        raise StatsError(
+            f"secondary_objective must be one of {sorted(OBJECTIVES)}, "
+            f"got {constraints.secondary_objective!r}"
+        )
 
     req = tuple(str(i) for i in constraints.required_items)
     forbid = {str(i) for i in constraints.forbidden_items}
@@ -368,6 +414,38 @@ def _rank_key(build: BuildResult, objective: str) -> tuple[Any, ...]:
         -build.total_gold,
         tuple(-int(i) for i in build.items),
     )
+
+
+def _threshold_distance(build: BuildResult, constraints: OptimizeConstraints) -> Fraction:
+    """Exact ``Fraction`` normalized distance from a build to its min/max stat thresholds.
+
+    Used only to guide intermediate beam/subpool ranking when ``min_stats`` or
+    ``max_stats`` are set (OPT-07); final leaves are validated exactly in
+    ``_BuildEvaluator._score``. Returns ``Fraction(0)`` when no threshold is configured.
+    """
+    if not constraints.min_stats and not constraints.max_stats:
+        return Fraction(0)
+    total = Fraction(0)
+    one = Fraction(1)
+    for name, minimum in constraints.min_stats.items():
+        value = build.metrics.get(name)
+        if value is None:
+            total += one
+            continue
+        exact_val = value if isinstance(value, Fraction) else to_fraction(value, name)
+        gap = minimum - exact_val
+        if gap > 0:
+            total += gap / max(one, abs(minimum))
+    for name, maximum in constraints.max_stats.items():
+        value = build.metrics.get(name)
+        if value is None:
+            total += one
+            continue
+        exact_val = value if isinstance(value, Fraction) else to_fraction(value, name)
+        gap = exact_val - maximum
+        if gap > 0:
+            total += gap / max(one, abs(maximum))
+    return total
 
 
 class _BuildEvaluator:
@@ -698,6 +776,39 @@ class _BuildEvaluator:
         candidates: Sequence[CandidateItem],
         sheet: StatSheet,
     ) -> BuildResult | None:
+        """Score one build, enforcing min/max stat thresholds (OPT-07).
+
+        Complete leaves violating a threshold are rejected exactly (``Fraction``);
+        surviving builds carry the threshold stat values in ``metrics`` so the
+        beam search can rank intermediate depths by distance to the thresholds.
+        """
+        constraints = self.constraints
+        if not constraints.min_stats and not constraints.max_stats:
+            return self._score_impl(item_ids, names, total_gold, candidates, sheet)
+        values = {
+            name: sheet[name].total() for name in (*constraints.min_stats, *constraints.max_stats)
+        }
+        if len(item_ids) == constraints.slots:
+            for name, minimum in constraints.min_stats.items():
+                if values[name] < minimum:
+                    return None
+            for name, maximum in constraints.max_stats.items():
+                if values[name] > maximum:
+                    return None
+        result = self._score_impl(item_ids, names, total_gold, candidates, sheet)
+        if result is None:
+            return None
+        injected = {name: float(value) for name, value in values.items()}
+        return replace(result, metrics={**result.metrics, **injected})
+
+    def _score_impl(
+        self,
+        item_ids: tuple[str, ...],
+        names: tuple[str, ...],
+        total_gold: int,
+        candidates: Sequence[CandidateItem],
+        sheet: StatSheet,
+    ) -> BuildResult | None:
         obj = self.objective
         if obj in EHP_OBJECTIVES:
             ehp_p = effective_health(sheet, DamageType.PHYSICAL)
@@ -753,6 +864,32 @@ class _BuildEvaluator:
                     "magic_resist": float(sheet["magic_resist"].total()),
                 },
                 notes=tuple(notes),
+            )
+
+        if obj in ("move_speed", "ability_haste"):
+            stat_val = sheet[obj]
+            score = stat_val.total()
+            labels_stat = [stat_val.label, self.legality_label]
+            if sheet.pending_effects:
+                labels_stat.append(Label.PENDING)
+            return BuildResult(
+                items=item_ids,
+                item_names=names,
+                total_gold=total_gold,
+                score=score,
+                secondary_score=-Fraction(total_gold),
+                label=weakest(labels_stat),
+                metrics={
+                    "move_speed": float(sheet["move_speed"].total()),
+                    "ability_haste": float(sheet["ability_haste"].total()),
+                    "crit_chance": float(sheet["crit_chance"].total()),
+                },
+                notes=tuple(sheet.pending_effects),
+            )
+
+        if obj == "shield_and_heal_output":
+            return self._score_shield_and_heal_output(
+                item_ids, names, total_gold, candidates, sheet
             )
 
         if obj in ROTATION_OBJECTIVES:
@@ -975,6 +1112,130 @@ class _BuildEvaluator:
 
         raise StatsError(f"unknown objective {obj!r}")
 
+    def _score_shield_and_heal_output(
+        self,
+        item_ids: tuple[str, ...],
+        names: tuple[str, ...],
+        total_gold: int,
+        candidates: Sequence[CandidateItem],
+        sheet: StatSheet,
+    ) -> BuildResult | None:
+        """Exact sum of direct healing + shields over learned kit abilities (OPT-07)."""
+        if self.kit is None:
+            return None
+        notes: list[str] = list(sheet.pending_effects)
+        labels: list[Label] = [self.kit.label, self.legality_label]
+        if sheet.pending_effects:
+            labels.append(Label.PENDING)
+
+        unreviewed = [c.item.id for c in candidates if c.item.effect_review != "complete"]
+        if unreviewed:
+            labels.append(Label.PENDING)
+            notes.append(
+                f"items with incomplete effect review ({', '.join(unreviewed)}): "
+                "unmodelled effects may affect shield/heal output"
+            )
+
+        ranks_upper = {str(k).upper(): int(v) for k, v in self.ranks.items()}
+        rotation: list[tuple[str, int, str | None]] = []
+        ability_steps = [s for s in self.steps if s.slot is not None]
+        if ability_steps:
+            for step in ability_steps:
+                slot = str(step.slot).upper()
+                ab = self.kit.abilities.get(slot)
+                rank = ranks_upper.get(slot, 0)
+                if ab is None or rank < 1:
+                    continue
+                if rank > ab.max_rank:
+                    raise KitError(f"{slot}: rank {rank} exceeds max_rank {ab.max_rank}")
+                rotation.append((slot, rank, step.case))
+        else:
+            if not ranks_upper:
+                default_slots = ("Q", "W", "E", "R") if self.level >= 6 else ("Q", "W", "E")
+                ranks_upper = {slot: 1 for slot in default_slots if slot in self.kit.abilities}
+                notes.append(
+                    f"default ranks assumed ({', '.join(f'{s}=1' for s in default_slots)}) "
+                    "because --learned was omitted"
+                )
+            for slot in ("Q", "W", "E", "R"):
+                rank = ranks_upper.get(slot, 0)
+                ab = self.kit.abilities.get(slot)
+                if ab is None or rank < 1:
+                    continue
+                if rank > ab.max_rank:
+                    raise KitError(f"{slot}: rank {rank} exceeds max_rank {ab.max_rank}")
+                rotation.append((slot, rank, None))
+
+        stats_env, stat_origin = sheet.cached_sheet_stats()
+        max_hp = sheet["health"].total()
+        hsp_stat = sheet["heal_and_shield_power"]
+        hsp = hsp_stat.total()
+        env = dict(stats_env)
+        env["max_health"] = max_hp
+        cur_hp = self.inputs.get("current_health", max_hp)
+        env["current_health"] = cur_hp
+        env["missing_fraction_health"] = (
+            max(Fraction(0), max_hp - cur_hp) / max_hp if max_hp > 0 else Fraction(0)
+        )
+
+        total_heal = Fraction(0)
+        total_shield = Fraction(0)
+        for slot, rank, case_id in rotation:
+            ab = self.kit.abilities[slot]
+            for eff in ab.active_effects:
+                if eff.kind not in {"heal", "shield"}:
+                    continue
+                if case_id is not None and not eff.applies_to_case(case_id):
+                    continue
+                try:
+                    evaluated = evaluate_formula(
+                        eff.formula,
+                        env,
+                        rank=rank,
+                        level=sheet.level,
+                        inputs=self.inputs,
+                        ops=ABILITY_OPS,
+                    )
+                except FormulaError as exc:
+                    labels.append(Label.PENDING)
+                    notes.append(f"{slot}.{eff.id}: not evaluated ({exc})")
+                    continue
+                raw = evaluated.exact
+                if raw is None or raw <= 0:
+                    continue
+                labels.append(eff.label)
+                for dep_key in evaluated.dependencies:
+                    if dep_key in stat_origin:
+                        labels.append(stat_origin[dep_key][1])
+                eff_hsp = hsp if eff.uses_hsp else Fraction(0)
+                if eff_hsp != 0:
+                    labels.append(hsp_stat.label)
+                if eff.kind == "heal":
+                    total_heal += scale_healing(raw, hsp=eff_hsp, uses_hsp=eff.uses_hsp)
+                else:
+                    total_shield += scale_shield(raw, hsp=eff_hsp)
+
+        score = total_heal + total_shield
+        return BuildResult(
+            items=item_ids,
+            item_names=names,
+            total_gold=total_gold,
+            score=score,
+            secondary_score=-Fraction(total_gold),
+            label=weakest(labels),
+            metrics={
+                "shield_and_heal_output": float(score),
+                "healing_output": float(total_heal),
+                "shield_output": float(total_shield),
+                "heal_and_shield_power": float(hsp),
+                "ability_power": float(sheet["ability_power"].total()),
+                "ability_haste": float(sheet["ability_haste"].total()),
+                "move_speed": float(sheet["move_speed"].total()),
+                "crit_chance": float(sheet["crit_chance"].total()),
+            },
+            notes=tuple(notes),
+        )
+
 
 def _select_subpool(
     base_state: tuple[str, ...],
@@ -984,6 +1245,8 @@ def _select_subpool(
     item_groups: ItemGroups,
     constraints: OptimizeConstraints,
     objective: str,
+    *,
+    runner: ParallelEvaluator | None = None,
 ) -> tuple[list[CandidateItem], int, int]:
     """Stage 1 pruning: rank individual candidates by marginal objective gain over base_state."""
     pruned_illegal = 0
@@ -992,9 +1255,10 @@ def _select_subpool(
     baseline = evaluator.evaluate(base_state)
     base_key = _rank_key(baseline, objective) if baseline is not None else None
 
-    scored_non_boots: list[tuple[tuple[Any, ...], CandidateItem]] = []
-    boots_list: list[tuple[tuple[Any, ...], CandidateItem]] = []
+    scored_non_boots: list[tuple[tuple[Any, ...], Fraction, CandidateItem]] = []
+    boots_list: list[tuple[tuple[Any, ...], Fraction, CandidateItem]] = []
 
+    eval_keys: list[tuple[CandidateItem, tuple[str, ...]]] = []
     for cand in candidates:
         if not _can_add(base_state, cand, pool, item_groups):
             pruned_illegal += 1
@@ -1002,33 +1266,64 @@ def _select_subpool(
         if constraints.budget is not None and base_gold + cand.gold > constraints.budget:
             pruned_budget += 1
             continue
-        res = evaluator.evaluate((*base_state, cand.item.id))
+        eval_keys.append((cand, tuple(sorted((*base_state, cand.item.id), key=lambda x: int(x)))))
+
+    results_map = dict(
+        evaluate_many(
+            evaluator,
+            [k for _, k in eval_keys],
+            jobs=getattr(constraints, "jobs", 1),
+            context={
+                "objective": objective,
+                "slots": getattr(constraints, "slots", 6),
+                "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                "secondary_objective": getattr(constraints, "secondary_objective", None),
+            },
+            runner=runner,
+        )
+    )
+    for cand, key in eval_keys:
+        res = results_map.get(key)
+        if res is None and key not in results_map:
+            res = evaluator.evaluate(key)
         if res is None:
             continue
         rkey = _rank_key(res, objective)
+        dist = _threshold_distance(res, constraints)
         if cand.is_boots:
-            boots_list.append((rkey, cand))
+            boots_list.append((rkey, dist, cand))
         else:
-            scored_non_boots.append((rkey, cand))
+            scored_non_boots.append((rkey, dist, cand))
 
     scored_non_boots.sort(key=lambda pair: pair[0], reverse=True)
     boots_list.sort(key=lambda pair: pair[0], reverse=True)
+    if constraints.min_stats or constraints.max_stats:
+        # Threshold guidance (OPT-07): keep candidates closest to the thresholds
+        # first (stable, so objective rank still orders equal distances).
+        scored_non_boots.sort(key=lambda pair: pair[1])
+        boots_list.sort(key=lambda pair: pair[1])
 
     # Keep top pool_limit non-boots + any synergy multiplier items that fit + top boots.
     selected: list[CandidateItem] = []
     selected_ids: set[str] = set()
-    for rkey, cand in scored_non_boots[: constraints.pool_limit]:
+    for rkey, _dist, cand in scored_non_boots[: constraints.pool_limit]:
         # Even if a candidate doesn't beat baseline alone (e.g. survive already survived),
         # keep it if it's in the top pool_limit.
         _ = (rkey, base_key)
         selected.append(cand)
         selected_ids.add(cand.item.id)
-    for _, cand in scored_non_boots[constraints.pool_limit :]:
-        if cand.item.id in SYNERGY_ITEMS and cand.item.id not in selected_ids:
+    synergy_ids = (
+        SYNERGY_ITEMS | _HSP_SYNERGY_ITEMS
+        if objective == "shield_and_heal_output"
+        or constraints.secondary_objective == "shield_and_heal_output"
+        else SYNERGY_ITEMS
+    )
+    for _rkey, _dist, cand in scored_non_boots[constraints.pool_limit :]:
+        if cand.item.id in synergy_ids and cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
     boots_cap = len(boots_list) if constraints.require_boots else min(4, len(boots_list))
-    for _, cand in boots_list[:boots_cap]:
+    for _rkey, _dist, cand in boots_list[:boots_cap]:
         if cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
@@ -1044,6 +1339,8 @@ def _beam_search(
     item_groups: ItemGroups,
     constraints: OptimizeConstraints,
     objective: str,
+    *,
+    runner: ParallelEvaluator | None = None,
 ) -> tuple[list[BuildResult], int, int, int]:
     """Stage 2: slot-by-slot deterministic beam search + 1-swap local refinement."""
     pruned_illegal = 0
@@ -1067,6 +1364,8 @@ def _beam_search(
     for depth in range(1, remaining_slots + 1):
         must_pick_boots_now = constraints.require_boots and depth == remaining_slots
         next_candidates: dict[tuple[str, ...], BuildResult] = {}
+        pending_nxt: list[tuple[str, ...]] = []
+        pending_seen: set[tuple[str, ...]] = set()
         for state in beam:
             state_gold = sum(pool[i].gold for i in state)
             has_boots = item_groups.has_boots(state)
@@ -1081,13 +1380,33 @@ def _beam_search(
                     pruned_illegal += 1
                     continue
                 nxt = tuple(sorted((*state, cand.item.id), key=lambda x: int(x)))
-                if nxt in next_candidates:
+                if nxt in next_candidates or nxt in pending_seen:
                     continue
+                pending_seen.add(nxt)
+                pending_nxt.append(nxt)
+
+        beam_results = dict(
+            evaluate_many(
+                evaluator,
+                pending_nxt,
+                jobs=getattr(constraints, "jobs", 1),
+                context={
+                    "objective": objective,
+                    "slots": getattr(constraints, "slots", 6),
+                    "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                    "secondary_objective": getattr(constraints, "secondary_objective", None),
+                },
+                runner=runner,
+            )
+        )
+        for nxt in pending_nxt:
+            res = beam_results.get(nxt)
+            if res is None and nxt not in beam_results:
                 res = evaluator.evaluate(nxt)
-                if res is None:
-                    continue
-                next_candidates[nxt] = res
-                record_if_complete(nxt, res)
+            if res is None:
+                continue
+            next_candidates[nxt] = res
+            record_if_complete(nxt, res)
         if not next_candidates:
             break
         ranked = sorted(
@@ -1095,6 +1414,10 @@ def _beam_search(
             key=lambda b: _rank_key(b, objective),
             reverse=True,
         )
+        if constraints.min_stats or constraints.max_stats:
+            # Threshold guidance (OPT-07): feasibility first on intermediate
+            # depths (stable sort keeps the objective order within each tier).
+            ranked = sorted(ranked, key=lambda b: _threshold_distance(b, constraints))
         if len(ranked) > constraints.beam_width:
             pruned_beam += len(ranked) - constraints.beam_width
             ranked = ranked[: constraints.beam_width]
@@ -1114,6 +1437,8 @@ def _beam_search(
             improved = False
             best_local = current
             best_key = _rank_key(current, objective)
+            swapped_keys: list[tuple[str, ...]] = []
+            swapped_seen: set[tuple[str, ...]] = set()
             for idx, item_id in enumerate(current.items):
                 if item_id in required_set:
                     continue
@@ -1134,15 +1459,37 @@ def _beam_search(
                     swapped = tuple(sorted((*reduced, cand.item.id), key=lambda x: int(x)))
                     if constraints.require_boots and not item_groups.has_boots(swapped):
                         continue
-                    res = evaluator.evaluate(swapped)
-                    if res is None:
+                    if swapped in swapped_seen:
                         continue
-                    record_if_complete(swapped, res)
-                    rkey = _rank_key(res, objective)
-                    if rkey > best_key:
-                        best_local = res
-                        best_key = rkey
-                        improved = True
+                    swapped_seen.add(swapped)
+                    swapped_keys.append(swapped)
+
+            swap_results = dict(
+                evaluate_many(
+                    evaluator,
+                    swapped_keys,
+                    jobs=getattr(constraints, "jobs", 1),
+                    context={
+                        "objective": objective,
+                        "slots": getattr(constraints, "slots", 6),
+                        "ornn_upgrade": getattr(constraints, "ornn_upgrade", False),
+                        "secondary_objective": getattr(constraints, "secondary_objective", None),
+                    },
+                    runner=runner,
+                )
+            )
+            for swapped in swapped_keys:
+                res = swap_results.get(swapped)
+                if res is None and swapped not in swap_results:
+                    res = evaluator.evaluate(swapped)
+                if res is None:
+                    continue
+                record_if_complete(swapped, res)
+                rkey = _rank_key(res, objective)
+                if rkey > best_key:
+                    best_local = res
+                    best_key = rkey
+                    improved = True
             current = best_local
 
     return list(all_valid_results.values()), pruned_illegal, pruned_budget, pruned_beam
@@ -1250,6 +1597,13 @@ def optimize_build(
         raise StatsError("objective 'time_to_die' requires incoming hits or an enemy rotation")
     if objective in DUEL_OBJECTIVES and (kit is None or duel_enemy is None):
         raise StatsError("objective 'duel' requires a champion kit and an enemy fighter spec")
+    if objective == "shield_and_heal_output":
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        if kit is None:
+            raise StatsError(
+                f"objective 'shield_and_heal_output' requires a champion kit for {champion.id}"
+            )
 
     item_groups = load_item_groups(root)
     if item_groups is None:
@@ -1298,8 +1652,43 @@ def optimize_build(
     if summoner_data is None and (summoners or any(s.summoner_id is not None for s in steps)):
         summoner_data = load_summoner_spells(root)
 
-    evaluator = _BuildEvaluator(
-        objective=objective,
+    secondary_obj = search_cfg.secondary_objective
+    if secondary_obj is None and search_cfg.pareto_with_identity:
+        from .identity import infer_combat_profile
+
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        secondary_obj = infer_combat_profile(
+            champion, kit, derived, ranks or {}, profile=search_cfg.profile
+        ).primary_objective
+
+    auto_target_assumed = False
+    if secondary_obj == "shield_and_heal_output" and kit is None:
+        kit = load_kit(root, champion.id)
+    if secondary_obj in ROTATION_OBJECTIVES:
+        if kit is None:
+            kit = load_kit(root, champion.id)
+        if not steps and kit is not None:
+            steps = default_champion_rotation(kit, ranks or {})
+            if not auto_steps:
+                auto_steps = tuple(s.text for s in steps)
+        if target is None:
+            target = target_from_values(
+                Fraction(60),
+                Fraction(60),
+                max_health=Fraction(2000),
+                bonus_health=Fraction(0),
+                kind="champion",
+            )
+            auto_target_assumed = True
+        if crit_base is None:
+            crit_base = resolve_crit_base(champion.id, champion.patch, derived)
+        if holder_range is None:
+            atk_range = champion.stats.get("attackrange")
+            if atk_range is not None:
+                holder_range = "melee" if atk_range < 300 else "ranged"
+
+    _eval_kwargs = dict(
         champion=champion,
         level=level,
         pool=pool,
@@ -1321,7 +1710,7 @@ def optimize_build(
         runes=runes,
         shards=shards,
         rune_data=rune_data,
-        constraints=cfg,
+        constraints=search_cfg,
         summoners=summoners,
         summoner_data=summoner_data,
         defender_casts=defender_casts,
@@ -1331,97 +1720,243 @@ def optimize_build(
         duel_max_duration=duel_max_duration,
         duel_priority_slots=duel_priority_slots,
     )
+    is_pareto = secondary_obj is not None
+    if is_pareto:
+        from .pareto import _MultiEvaluator, pareto_frontier, pareto_search, select_pareto_subpool
+
+        search_cfg = replace(search_cfg, secondary_objective=secondary_obj)
+        _eval_kwargs["constraints"] = search_cfg
+        evaluator = _MultiEvaluator(
+            primary_objective=objective,
+            secondary_objective=secondary_obj,
+            **_eval_kwargs,
+        )
+    else:
+        evaluator = _BuildEvaluator(objective=objective, **_eval_kwargs)
+    cfg = search_cfg
 
     total_pruned_illegal = 0
     total_pruned_budget = 0
     total_pruned_beam = 0
     collected: dict[tuple[str, ...], BuildResult] = {}
+    parallel_ctx = {
+        "objective": objective,
+        "slots": cfg.slots,
+        "ornn_upgrade": cfg.ornn_upgrade,
+        "secondary_objective": cfg.secondary_objective,
+    }
 
-    # Pass A: Search verified-clean pool first so OPT-03 always finds optimal verified builds.
     v_subpool: list[CandidateItem] = []
-    if verified_eligible:
-        v_subpool, pi, pb = _select_subpool(
-            base_state, verified_eligible, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi
-        total_pruned_budget += pb
-        v_results, pi2, pb2, pbeam = _beam_search(
-            base_state, v_subpool, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi2
-        total_pruned_budget += pb2
-        total_pruned_beam += pbeam
-        for b in v_results:
-            collected[b.items] = b
-
-    # Pass B: Search full pool (unless --only-verified) to expose pending builds separately.
     f_subpool: list[CandidateItem] = []
-    if not cfg.only_verified and eligible:
-        f_subpool, pi, pb = _select_subpool(
-            base_state, eligible, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi
-        total_pruned_budget += pb
-        f_results, pi2, pb2, pbeam = _beam_search(
-            base_state, f_subpool, evaluator, pool, item_groups, search_cfg, objective
-        )
-        total_pruned_illegal += pi2
-        total_pruned_budget += pb2
-        total_pruned_beam += pbeam
-        for b in f_results:
-            collected[b.items] = b
+    with ParallelEvaluator(evaluator, jobs=cfg.jobs, context=parallel_ctx) as runner:
+        # Pass A: Search verified-clean pool first so OPT-03 always finds optimal verified builds.
+        if verified_eligible:
+            if is_pareto:
+                assert isinstance(evaluator, _MultiEvaluator)
+                v_subpool, pi, pb = select_pareto_subpool(
+                    base_state,
+                    verified_eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                v_results, pi2, pb2, pbeam = pareto_search(
+                    base_state,
+                    v_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+            else:
+                v_subpool, pi, pb = _select_subpool(
+                    base_state,
+                    verified_eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                v_results, pi2, pb2, pbeam = _beam_search(
+                    base_state,
+                    v_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+            total_pruned_illegal += pi2
+            total_pruned_budget += pb2
+            total_pruned_beam += pbeam
+            for b in v_results:
+                collected[b.items] = b
 
-    # Final legality verification (OBJ-13) on returned top builds.
-    ranked_all = sorted(
-        collected.values(),
-        key=lambda b: _rank_key(b, objective),
-        reverse=True,
-    )
-    verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
-    pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
-    all_builds = tuple(ranked_all[: cfg.top])
+        # Pass B: Search full pool (unless --only-verified) to expose pending builds separately.
+        if not cfg.only_verified and eligible:
+            if is_pareto:
+                assert isinstance(evaluator, _MultiEvaluator)
+                f_subpool, pi, pb = select_pareto_subpool(
+                    base_state,
+                    eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    eval_batch=runner.evaluate_many,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                if [c.item.id for c in f_subpool] != [c.item.id for c in v_subpool]:
+                    f_results, pi2, pb2, pbeam = pareto_search(
+                        base_state,
+                        f_subpool,
+                        evaluator,
+                        pool,
+                        item_groups,
+                        search_cfg,
+                        eval_batch=runner.evaluate_many,
+                    )
+                    total_pruned_illegal += pi2
+                    total_pruned_budget += pb2
+                    total_pruned_beam += pbeam
+                    for b in f_results:
+                        collected[b.items] = b
+            else:
+                f_subpool, pi, pb = _select_subpool(
+                    base_state,
+                    eligible,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+                total_pruned_illegal += pi
+                total_pruned_budget += pb
+                f_results, pi2, pb2, pbeam = _beam_search(
+                    base_state,
+                    f_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    search_cfg,
+                    objective,
+                    runner=runner,
+                )
+                total_pruned_illegal += pi2
+                total_pruned_budget += pb2
+                total_pruned_beam += pbeam
+                for b in f_results:
+                    collected[b.items] = b
 
-    for build in (*verified_builds, *pending_builds):
-        rep = check_build(build.items, item_groups, patch=champion.patch, champion=champion.id)
-        if not rep.legal:
-            raise StatsError(
-                f"internal optimizer legality error for {build.items}: "
-                + "; ".join(v.message for v in rep.violations)
+        # Final legality verification (OBJ-13) on returned top builds.
+        ranked_all = sorted(
+            collected.values(),
+            key=lambda b: _rank_key(b, objective),
+            reverse=True,
+        )
+        # OPT-07: with stat thresholds, only complete leaves that satisfy every
+        # threshold are deliverable (partial states only guide the search).
+        stat_limits = bool(search_cfg.min_stats or search_cfg.max_stats)
+        if stat_limits:
+            ranked_all = [b for b in ranked_all if len(b.items) == search_cfg.slots]
+        verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
+        pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
+        all_builds = tuple(ranked_all[: cfg.top])
+
+        pareto_builds: tuple[BuildResult, ...] = ()
+        verified_pareto: tuple[BuildResult, ...] = ()
+        pending_pareto: tuple[BuildResult, ...] = ()
+        if is_pareto:
+            pareto_candidates = list(collected.values())
+            if stat_limits:
+                pareto_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+            else:
+                # Exclude partial builds whenever complete builds exist for the requested slots.
+                complete_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+                if complete_candidates:
+                    pareto_candidates = complete_candidates
+            pf = pareto_frontier(pareto_candidates)
+            pareto_builds = pf
+            verified_pareto = tuple(b for b in pf if b.verified)
+            pending_pareto = tuple(b for b in pf if not b.verified)
+
+        for build in (*verified_builds, *pending_builds):
+            rep = check_build(build.items, item_groups, patch=champion.patch, champion=champion.id)
+            if not rep.legal:
+                raise StatsError(
+                    f"internal optimizer legality error for {build.items}: "
+                    + "; ".join(v.message for v in rep.violations)
+                )
+
+        # OPT-04: step-by-step purchase curve for the top build
+        purchase_curve: tuple[PurchaseStep, ...] = ()
+        if cfg.purchase_curve:
+            top_for_curve = (
+                verified_builds[0] if verified_builds else (all_builds[0] if all_builds else None)
             )
+            if top_for_curve is not None:
+                purchase_curve = _compute_purchase_curve(top_for_curve, evaluator, pool, objective)
 
-    # OPT-04: step-by-step purchase curve for the top build
-    purchase_curve: tuple[PurchaseStep, ...] = ()
-    if cfg.purchase_curve:
-        top_for_curve = (
-            verified_builds[0] if verified_builds else (all_builds[0] if all_builds else None)
-        )
-        if top_for_curve is not None:
-            purchase_curve = _compute_purchase_curve(top_for_curve, evaluator, pool, objective)
-
-    # OPT-04: best legal build per requested gold checkpoint
-    checkpoint_results: list[GoldCheckpointResult] = []
-    if cfg.gold_checkpoints:
-        active_subpool = v_subpool if (cfg.only_verified or not f_subpool) else f_subpool
-        for cp_gold in sorted({int(g) for g in cfg.gold_checkpoints if int(g) > 0}):
-            if elixir_gold > cp_gold:
-                checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
-                continue
-            cp_item_budget = cp_gold - elixir_gold
-            req_gold = sum(pool[i].gold for i in base_state)
-            if req_gold > cp_item_budget:
-                checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
-                continue
-            cp_cfg = replace(search_cfg, budget=cp_item_budget)
-            cp_found, _, _, _ = _beam_search(
-                base_state, active_subpool, evaluator, pool, item_groups, cp_cfg, objective
-            )
-            cands_cp = [
-                b
-                for b in (*cp_found, *collected.values())
-                if b.total_gold <= cp_gold and (not cfg.only_verified or b.verified)
-            ]
-            best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
-            checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
+        # OPT-04: best legal build per requested gold checkpoint
+        checkpoint_results: list[GoldCheckpointResult] = []
+        if cfg.gold_checkpoints:
+            active_subpool = v_subpool if (cfg.only_verified or not f_subpool) else f_subpool
+            for cp_gold in sorted({int(g) for g in cfg.gold_checkpoints if int(g) > 0}):
+                if elixir_gold > cp_gold:
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
+                    continue
+                cp_item_budget = cp_gold - elixir_gold
+                req_gold = sum(pool[i].gold for i in base_state)
+                if req_gold > cp_item_budget:
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, None))
+                    continue
+                if cfg.secondary_objective is not None:
+                    cands_cp = [
+                        b
+                        for b in (*collected.values(), *list(evaluator.visited.values()))
+                        if b is not None
+                        and b.total_gold <= cp_gold
+                        and (not cfg.only_verified or b.verified)
+                        and (not stat_limits or len(b.items) == cfg.slots)
+                    ]
+                    best_cp = (
+                        max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
+                    )
+                    checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
+                    continue
+                cp_cfg = replace(search_cfg, budget=cp_item_budget)
+                cp_found, _, _, _ = _beam_search(
+                    base_state,
+                    active_subpool,
+                    evaluator,
+                    pool,
+                    item_groups,
+                    cp_cfg,
+                    objective,
+                    runner=runner,
+                )
+                cands_cp = [
+                    b
+                    for b in (*cp_found, *collected.values())
+                    if b.total_gold <= cp_gold
+                    and (not cfg.only_verified or b.verified)
+                    and (not stat_limits or len(b.items) == cfg.slots)
+                ]
+                best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
+                checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     notes: list[str] = [
@@ -1434,6 +1969,11 @@ def optimize_build(
             f"auto_steps (OPT-05): synthesized standard rotation [{', '.join(auto_steps)}] "
             "because --steps was omitted"
         )
+    if auto_target_assumed:
+        notes.append(
+            "assumed default secondary target (scenario input: champion, armor=60, "
+            "magic_resist=60, max_health=2000, bonus_health=0) because no target was provided"
+        )
     if cfg.ornn_upgrade:
         notes.append(
             "ornn_upgrade=True (OBJ-12, DEC-03): max 1 completed non-boots item upgraded per "
@@ -1445,6 +1985,11 @@ def optimize_build(
         notes.append(
             "only_verified=True: items with pending effect review or excluded damage effects "
             "were excluded from the search space"
+        )
+    if stat_limits:
+        notes.append(
+            "min_stats/max_stats (OPT-07): only complete builds satisfying every threshold "
+            "are returned; intermediate beam depths are guided by distance to the thresholds"
         )
     if not verified_builds:
         notes.append(
@@ -1477,4 +2022,7 @@ def optimize_build(
         purchase_curve=purchase_curve,
         gold_checkpoints=tuple(checkpoint_results),
         auto_steps=auto_steps,
+        pareto_builds=pareto_builds,
+        verified_pareto=verified_pareto,
+        pending_pareto=pending_pareto,
     )
