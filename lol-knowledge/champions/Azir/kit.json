@@ -208,12 +208,18 @@
               "damage_type_source": "spell_azirw_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Soldado de Shurima",
+            "hits_input": "soldier_attacks",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo"
+        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo",
+        "Número de ataques de soldados declarado con --input soldier_attacks (1 por defecto)"
       ]
     },
     "E": {

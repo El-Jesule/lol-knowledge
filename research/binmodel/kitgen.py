@@ -618,6 +618,7 @@ def _compile_active_effect(
         "part_index",
         "input_name",
         "condition",
+        "target_kind",
     ):
         if key in effect_spec:
             compiled[key] = effect_spec[key]
@@ -788,6 +789,11 @@ def compile_kit(
             if not isinstance(aoe, bool):
                 raise KitGenError(f"{case_ctx}.aoe: must be true or false")
             generated["aoe"] = aoe
+            raw_pet = case.get("pet", entry.get("pet"))
+            if raw_pet is not None:
+                if not isinstance(raw_pet, Mapping):
+                    raise KitGenError(f"{case_ctx}.pet: must be an object")
+                generated["pet"] = dict(raw_pet)
             raw_max = case.get("max_targets", entry.get("max_targets"))
             if raw_max is not None:
                 resolved_max = _setting(ability, raw_max, f"{case_ctx}.max_targets")

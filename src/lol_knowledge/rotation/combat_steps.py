@@ -980,8 +980,24 @@ class _CombatStepsMixin:
         parts: list[Part] = []
         self._last_ability_case = case_spec
         self._last_ability_crit_prob = Fraction(0)
+        pet = case_spec.pet
+        pet_hits = 1
+        if pet is not None:
+            raw_hits = pet.default_hits
+            if pet.hits_input is not None:
+                raw_hits = self.inputs.get(pet.hits_input, pet.default_hits)
+            try:
+                pet_hits = int(Fraction(str(raw_hits)))
+            except (ValueError, ArithmeticError) as exc:
+                raise RotationError(
+                    f"step {step.text}: pet hits must be a number ({pet.name})"
+                ) from exc
+            if pet_hits < 1:
+                raise RotationError(f"step {step.text}: pet hits must be >= 1 ({pet.name})")
+            notes.append(f"{pet.name}: {pet_hits} pet hits")
         for part in raw_parts:
             part_spec = case_spec.parts[part.index]
+            pet_raw = part.raw * pet_hits
             part_can_crit = (
                 part_spec.can_crit if part_spec.can_crit is not None else case_spec.can_crit
             )
@@ -1011,7 +1027,7 @@ class _CombatStepsMixin:
                                 "ability",
                                 p_src,
                                 part.damage_type,
-                                part.raw * ab_mult,
+                                pet_raw * ab_mult,
                                 p_labels,
                                 True,
                                 target_stats,
@@ -1032,8 +1048,8 @@ class _CombatStepsMixin:
                                 "ability",
                                 p_src,
                                 part.damage_type,
-                                part.raw,
-                                part.raw * ab_mult,
+                                pet_raw,
+                                pet_raw * ab_mult,
                                 p_eff,
                                 p_labels,
                                 target_stats,
@@ -1050,7 +1066,7 @@ class _CombatStepsMixin:
                     "ability",
                     p_src,
                     part.damage_type,
-                    part.raw,
+                    pet_raw,
                     p_labels,
                     False,
                     target_stats,
@@ -1214,6 +1230,8 @@ class _CombatStepsMixin:
                 dur_txt = f" for {format_number(dur)} s" if dur is not None else ""
                 self.notes.append(f"{src}: {eff.stat} buff active{dur_txt}")
             elif eff.kind == "damage_dealt_heal":
+                if eff.target_kind == "champion" and self.target.kind != "champion":
+                    continue
                 if eff.part_index is not None:
                     dealt = (
                         ability_parts[eff.part_index].damage

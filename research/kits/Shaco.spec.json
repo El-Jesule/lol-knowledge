@@ -84,7 +84,12 @@
             }
           ],
           "aoe": false,
-          "aoe_evidence": "nombre de caso 'single' indica objetivo único"
+          "aoe_evidence": "nombre de caso 'single' indica objetivo único",
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         },
         {
           "id": "aoe",
@@ -95,11 +100,17 @@
             }
           ],
           "aoe": true,
-          "aoe_evidence": "nombre de caso 'aoe' indica área"
+          "aoe_evidence": "nombre de caso 'aoe' indica área",
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         }
       ],
       "not_modelled": [
-        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)"
+        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)",
+        "Procs de la caja con --input box_procs; ataques del clon no modelados"
       ],
       "cc_effects": [
         {

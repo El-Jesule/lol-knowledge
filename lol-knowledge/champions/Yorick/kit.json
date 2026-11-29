@@ -284,7 +284,12 @@
               "damage_type_source": "spell_yorickr_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Dama de la Niebla",
+            "hits_input": "maiden_attacks",
+            "default_hits": 1
+          }
         },
         {
           "id": "mark_proc",
@@ -320,12 +325,18 @@
               "damage_type_source": "spell_yorickr_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Marca de la Dama",
+            "hits_input": "maiden_mark_procs",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Estadísticas de la Dama (YorickBigGhoulHealth, YorickMaidenResists) e invocación continua de caminantes"
+        "Estadísticas de la Dama (YorickBigGhoulHealth, YorickMaidenResists) e invocación continua de caminantes",
+        "Ataques de la Dama con --input maiden_attacks; estadísticas de la Dama no modeladas"
       ]
     }
   }

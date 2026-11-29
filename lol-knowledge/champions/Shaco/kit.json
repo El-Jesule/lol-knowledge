@@ -238,7 +238,12 @@
               "damage_type_source": "spell_jackinthebox_tooltip <magicDamage>"
             }
           ],
-          "aoe": false
+          "aoe": false,
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         },
         {
           "id": "aoe",
@@ -280,12 +285,18 @@
               "damage_type_source": "spell_jackinthebox_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)"
+        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)",
+        "Procs de la caja con --input box_procs; ataques del clon no modelados"
       ],
       "cc_effects": [
         {

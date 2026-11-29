@@ -71,7 +71,7 @@ def sync_kit(champion: str, spec: Mapping[str, Any], kit: Mapping[str, Any]) -> 
                 else:
                     target.pop(key, None)
                     continue
-                if isinstance(value, Mapping):
+                if isinstance(value, Mapping) and "data_value" in value:
                     # A ``{"data_value": ...}`` reference is resolved by kitgen
                     # against the client bin; keep the already published value.
                     if key not in target:
@@ -81,6 +81,24 @@ def sync_kit(champion: str, spec: Mapping[str, Any], kit: Mapping[str, Any]) -> 
                         )
                     continue
                 target[key] = value
+        if "not_modelled" in ability:
+            published_ability["not_modelled"] = list(ability["not_modelled"])
+        spec_effects = {effect.get("id"): effect for effect in ability.get("active_effects") or ()}
+        for effect in published_ability.get("active_effects") or ():
+            spec_effect = spec_effects.get(effect.get("id"))
+            if spec_effect is None:
+                continue
+            if "name" in spec_effect:
+                effect["name"] = spec_effect["name"]
+            if "target_kind" in spec_effect:
+                effect["target_kind"] = spec_effect["target_kind"]
+            else:
+                effect.pop("target_kind", None)
+            note = spec_effect.get("source_note")
+            if note:
+                source = str(effect.get("source", ""))
+                if note not in source:
+                    effect["source"] = f"{source}; {note}" if source else note
     return synced
 
 

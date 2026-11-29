@@ -319,12 +319,18 @@
               "damage_type_source": "spell_ivernr_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Margarita",
+            "hits_input": "daisy_shockwaves",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Ataques básicos y estadísticas de Margarita (TotalDaisyHP, TotalDaisyAD, TotalBonusResists) y derribo"
+        "Ataques básicos y estadísticas de Margarita (TotalDaisyHP, TotalDaisyAD, TotalBonusResists) y derribo",
+        "Ataques básicos de Margarita no modelados; --input daisy_shockwaves para su onda"
       ],
       "cc_effects": [
         {

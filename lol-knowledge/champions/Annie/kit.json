@@ -311,7 +311,12 @@
               "damage_type_source": "spell_annier_tooltip <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Tibbers",
+            "hits_input": "tibbers_aura_ticks",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [
@@ -331,7 +336,8 @@
         }
       ],
       "not_modelled": [
-        "Ataques y estadísticas de la mascota Tibbers (TibbersAADamage, TibbersTotalHP, TibbersTotalResists)"
+        "Ataques y estadísticas de la mascota Tibbers (TibbersAADamage, TibbersTotalHP, TibbersTotalResists)",
+        "Ataques básicos de Tibbers no modelados; --input tibbers_aura_ticks para ticks del aura"
       ]
     }
   }

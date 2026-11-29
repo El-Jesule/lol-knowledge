@@ -147,7 +147,7 @@
       "passive_stats": [],
       "not_modelled": [
         "El daño del propio ataque básico: se suma aparte",
-        "Daño contra monstruos (MonsterDamagePercent) y curación"
+        "Daño contra monstruos (MonsterDamagePercent): Pendiente de verificación, el valor no consta en Data Dragon 16.23.1 ni en el kit publicado"
       ],
       "active_effects": [
         {
@@ -411,7 +411,7 @@
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico"
+        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico (Pendiente de verificación: valores del bin 16.23 no presentes en Data Dragon)"
       ]
     },
     "R": {
@@ -476,7 +476,7 @@
         }
       ],
       "not_modelled": [
-        "Reducción de daño durante el lanzamiento y curación"
+        "La curación de R solo cuenta el daño infligido a campeones enemigos (texto oficial); se declara con target_kind champion"
       ],
       "active_effects": [
         {
@@ -494,14 +494,15 @@
         },
         {
           "id": "r_damage_heal",
-          "name": "R (curación % daño infligido)",
+          "name": "R (curación % daño infligido a campeones)",
           "kind": "damage_dealt_heal",
           "formula": {
             "op": "constant",
             "value": 33
           },
           "label": "Derivado",
-          "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.DataValues.HealPercent (16.20.8248524+branch.releases-16-20.content.release)"
+          "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.DataValues.HealPercent (16.20.8248524+branch.releases-16-20.content.release); DataValues.HealPercent × daño a campeones (tooltip: restaura vida del daño infligido a campeones enemigos)",
+          "target_kind": "champion"
         }
       ]
     }

@@ -82,7 +82,12 @@
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_shots",
+            "default_hits": 1
+          }
         },
         {
           "id": "turret_beam",
@@ -124,12 +129,18 @@
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
           ],
-          "aoe": true
+          "aoe": true,
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_beams",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Vida/resistencias de la torreta y recarga de kits"
+        "Vida/resistencias de la torreta y recarga de kits",
+        "Cadencia de la torreta no modelada; --input turret_shots/turret_beams declara los impactos"
       ]
     },
     "W": {

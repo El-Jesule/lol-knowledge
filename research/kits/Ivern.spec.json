@@ -119,11 +119,17 @@
             }
           ],
           "aoe": true,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Margarita",
+            "hits_input": "daisy_shockwaves",
+            "default_hits": 1
+          }
         }
       ],
       "not_modelled": [
-        "Ataques básicos y estadísticas de Margarita (TotalDaisyHP, TotalDaisyAD, TotalBonusResists) y derribo"
+        "Ataques básicos y estadísticas de Margarita (TotalDaisyHP, TotalDaisyAD, TotalBonusResists) y derribo",
+        "Ataques básicos de Margarita no modelados; --input daisy_shockwaves para su onda"
       ],
       "cc_effects": [
         {

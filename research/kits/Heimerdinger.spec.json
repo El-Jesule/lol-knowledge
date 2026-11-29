@@ -32,7 +32,8 @@
       "name": "Torreta evolucionada H-28 G",
       "tooltip": "spell_heimerdingerq_tooltipextendedbelowline",
       "not_modelled": [
-        "Vida/resistencias de la torreta y recarga de kits"
+        "Vida/resistencias de la torreta y recarga de kits",
+        "Cadencia de la torreta no modelada; --input turret_shots/turret_beams declara los impactos"
       ],
       "cases": [
         {
@@ -44,7 +45,12 @@
             }
           ],
           "aoe": true,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_shots",
+            "default_hits": 1
+          }
         },
         {
           "id": "turret_beam",
@@ -55,7 +61,12 @@
             }
           ],
           "aoe": true,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_beams",
+            "default_hits": 1
+          }
         }
       ]
     },

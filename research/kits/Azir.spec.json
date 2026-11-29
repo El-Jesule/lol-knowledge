@@ -53,7 +53,8 @@
       "name": "¡Alzaos!",
       "tooltip": "spell_azirw_tooltip",
       "not_modelled": [
-        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo"
+        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo",
+        "Número de ataques de soldados declarado con --input soldier_attacks (1 por defecto)"
       ],
       "cases": [
         {
@@ -65,7 +66,12 @@
             }
           ],
           "aoe": true,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Soldado de Shurima",
+            "hits_input": "soldier_attacks",
+            "default_hits": 1
+          }
         }
       ]
     },

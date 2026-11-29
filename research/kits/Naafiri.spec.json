@@ -22,7 +22,12 @@
             }
           ],
           "aoe": false,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Miembro de la manada",
+            "hits_input": "packmate_attacks",
+            "default_hits": 1
+          }
         },
         {
           "id": "packmate_frenzy",
@@ -33,11 +38,17 @@
             }
           ],
           "aoe": false,
-          "aoe_evidence": "clasificación de la habilidad"
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Manada enfurecida",
+            "hits_input": "packmate_frenzy_hits",
+            "default_hits": 1
+          }
         }
       ],
       "not_modelled": [
-        "Límite de manada (PackmateCap), enfriamiento de aparición y reducción de daño en área"
+        "Límite de manada (PackmateCap), enfriamiento de aparición y reducción de daño en área",
+        "Ataques de la manada con --input packmate_attacks / packmate_frenzy_hits"
       ]
     },
     "Q": {

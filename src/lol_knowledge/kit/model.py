@@ -193,6 +193,8 @@ class ActiveEffectSpec:
     input_name: str | None = None
     condition: str = ""
     channel_duration: Fraction | None = None
+    # Optional target filter for damage-based effects (e.g. Zaahen R heals only champion damage).
+    target_kind: str | None = None
 
     def applies_to_case(self, case_id: str | None) -> bool:
         if not self.case_ids:
@@ -265,6 +267,23 @@ class DamagePartSpec:
 
 
 @dataclass(frozen=True)
+class PetSpec:
+    """Declarative periodic pet damage attached to one ability case.
+
+    ``hits_input`` names the scenario ``--input`` that sets how many pet hits
+    (attacks or ticks) the case resolves; ``default_hits`` is used when the input
+    is omitted. The case's per-hit formula is multiplied by that count. Interval
+    and duration are documented metadata only: they never invent an attack speed.
+    """
+
+    name: str
+    hits_input: str | None = None
+    default_hits: int = 1
+    interval_seconds: Fraction | None = None
+    duration_seconds: Fraction | None = None
+
+
+@dataclass(frozen=True)
 class CaseSpec:
     id: str
     name: str
@@ -286,6 +305,8 @@ class CaseSpec:
     crit_bonus_multiplier: Fraction = Fraction(1)
     casts_at_attack_speed: bool = False
     channel_duration: Fraction | None = None
+    # Declarative periodic pet damage (Azir soldiers, Tibbers, plants...).
+    pet: PetSpec | None = None
 
     def resolve_targets(self, target_count: int) -> tuple[int, Fraction, bool]:
         """Return ``(targets_hit, secondary_damage_ratio, unverified)`` for ``target_count``."""
@@ -755,6 +776,14 @@ def _active_effects(
         condition = entry.get("condition", "")
         if not isinstance(condition, str):
             raise KitError(f"{entry_ctx}: condition must be a string")
+        target_kind: str | None = None
+        raw_target_kind = entry.get("target_kind")
+        if raw_target_kind is not None:
+            if raw_target_kind not in PASSIVE_TARGET_KINDS:
+                raise KitError(
+                    f"{entry_ctx}: target_kind must be one of {sorted(PASSIVE_TARGET_KINDS)}"
+                )
+            target_kind = str(raw_target_kind)
         over_duration = entry.get("over_duration", False)
         if not isinstance(over_duration, bool):
             raise KitError(f"{entry_ctx}: over_duration must be a boolean")
@@ -825,6 +854,7 @@ def _active_effects(
                 input_name=input_name,
                 condition=condition,
                 channel_duration=channel_duration,
+                target_kind=target_kind,
             )
         )
     return tuple(effects)
@@ -898,6 +928,27 @@ def _cc_effects(
             )
         )
     return tuple(effects)
+
+
+def _pet(record: Mapping[str, Any], context: str) -> PetSpec | None:
+    """Parse a case's declarative ``pet`` metadata, if any."""
+    raw = record.get("pet")
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise KitError(f"{context}: pet must be an object")
+    pet_context = f"{context}.pet"
+    name = _text(raw, "name", pet_context)
+    hits_input: str | None = None
+    raw_input = raw.get("hits_input")
+    if raw_input is not None:
+        if not isinstance(raw_input, str) or not raw_input.strip():
+            raise KitError(f"{pet_context}: hits_input must be a non-empty string")
+        hits_input = raw_input
+    default_hits = _optional_positive_int(raw, "default_hits", pet_context, minimum=1) or 1
+    interval = _optional_positive_fraction(raw, "interval_seconds", pet_context)
+    duration = _optional_positive_fraction(raw, "duration_seconds", pet_context)
+    return PetSpec(name, hits_input, default_hits, interval, duration)
 
 
 def _ability(slot: str, record: Any) -> AbilitySpec:
@@ -997,6 +1048,7 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
                 crit_bonus_multiplier=crit_bonus_mult,
                 casts_at_attack_speed=casts_at_as,
                 channel_duration=channel_dur,
+                pet=_pet(case, case_context),
             )
         )
     passive_stats = []
