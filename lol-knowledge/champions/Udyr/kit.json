@@ -103,7 +103,8 @@
               "source": "Characters/Udyr/Spells/UdyrQAbility/UdyrQ.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "two_hits_pct",
@@ -156,7 +157,8 @@
               "source": "Characters/Udyr/Spells/UdyrQAbility/UdyrQ · mSpellCalculations.MaxHPOnHit1 × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "awakened_pct",
@@ -228,7 +230,8 @@
               "source": "Characters/Udyr/Spells/UdyrQAbility/UdyrQ · mSpellCalculations.Q2TotalOnHitHPDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrtigerstance_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "awakened_lightning_isolated",
@@ -311,7 +314,8 @@
               "source": "Characters/Udyr/Spells/UdyrQAbility/UdyrQ · mSpellCalculations.EmpoweredLightningBonusMax × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrtigerstance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -534,7 +538,8 @@
               "source": "Characters/Udyr/Spells/UdyrRAbility/UdyrR.mSpellCalculations.StormDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "pulse",
@@ -570,7 +575,8 @@
               "source": "Characters/Udyr/Spells/UdyrRAbility/UdyrR.mSpellCalculations.PulseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "awakened_storm",
@@ -617,7 +623,8 @@
               "source": "Characters/Udyr/Spells/UdyrRAbility/UdyrR · mSpellCalculations.PercentHPBlast × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_udyrphoenixstance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

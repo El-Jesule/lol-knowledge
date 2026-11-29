@@ -23,7 +23,9 @@
             {
               "calculation": "OnHitBonus"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "passive_effects": [
@@ -68,7 +70,9 @@
             {
               "calculation": "ChampionDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -94,7 +98,9 @@
             {
               "calculation": "MinDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "max",
@@ -103,7 +109,9 @@
             {
               "calculation": "MaxDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -145,7 +153,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -171,7 +181,9 @@
             {
               "calculation": "MissileDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "wall",
@@ -180,7 +192,9 @@
             {
               "calculation": "ZoneDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

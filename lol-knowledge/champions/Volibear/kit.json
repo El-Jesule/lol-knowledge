@@ -82,7 +82,8 @@
               "source": "Characters/Volibear/Spells/VolibearPAbility/VolibearP.mSpellCalculations.ChainLightningDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearp_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -260,7 +261,8 @@
               "source": "Characters/Volibear/Spells/VolibearQAbility/VolibearQ.mSpellCalculations.CalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -360,7 +362,8 @@
               "source": "Characters/Volibear/Spells/VolibearWAbility/VolibearW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "wounded",
@@ -443,7 +446,8 @@
               "source": "Characters/Volibear/Spells/VolibearWAbility/VolibearW.mSpellCalculations.EmpoweredDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -576,7 +580,8 @@
               "source": "Characters/Volibear/Spells/VolibearEAbility/VolibearE · DataValues.PercentDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibeare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -682,7 +687,8 @@
               "source": "Characters/Volibear/Spells/VolibearRAbility/VolibearR.mSpellCalculations.SweetSpotDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "tower",
@@ -735,7 +741,8 @@
               "source": "Characters/Volibear/Spells/VolibearRAbility/VolibearR.mSpellCalculations.TowerDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_volibearr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

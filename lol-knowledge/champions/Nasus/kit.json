@@ -111,7 +111,8 @@
               "source": "Characters/Nasus/Spells/NasusQAbility/NasusQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nasusq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "crit",
@@ -199,7 +200,8 @@
               "source": "Characters/Nasus/Spells/NasusQAbility/NasusQ.mSpellCalculations.CritDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nasusq_tooltipextendedbelowline <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -259,7 +261,8 @@
               "source": "Characters/Nasus/Spells/NasusEAbility/NasusE.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nasuse_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "dot_total",
@@ -300,7 +303,8 @@
               "source": "Characters/Nasus/Spells/NasusEAbility/NasusE.mSpellCalculations.TotalDotDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nasuse_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -360,7 +364,8 @@
               "source": "Characters/Nasus/Spells/NasusRAbility/NasusR · mSpellCalculations.DamageCalc × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nasusr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

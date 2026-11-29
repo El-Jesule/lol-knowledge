@@ -50,7 +50,8 @@
               "source": "Characters/Velkoz/Spells/VelkozPassiveAbility/VelkozPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozpassive_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -135,7 +136,8 @@
               "source": "Characters/Velkoz/Spells/VelkozQAbility/VelkozQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -186,7 +188,8 @@
               "source": "Characters/Velkoz/Spells/VelkozWAbility/VelkozW.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "detonate",
@@ -227,7 +230,8 @@
               "source": "Characters/Velkoz/Spells/VelkozWAbility/VelkozW.mSpellCalculations.SecondaryDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "both",
@@ -303,7 +307,8 @@
               "source": "Characters/Velkoz/Spells/VelkozWAbility/VelkozW.mSpellCalculations.SecondaryDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -354,7 +359,8 @@
               "source": "Characters/Velkoz/Spells/VelkozEAbility/VelkozE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkoze_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -416,7 +422,8 @@
               "source": "Characters/Velkoz/Spells/VelkozRAbility/VelkozR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_velkozr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

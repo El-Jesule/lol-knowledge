@@ -57,7 +57,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "crit",
@@ -69,7 +71,9 @@
             {
               "calculation": "TotalDamageCrit"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -160,7 +164,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -212,7 +218,9 @@
               "calculation": "TooltipDamage",
               "damage_type": "magic"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

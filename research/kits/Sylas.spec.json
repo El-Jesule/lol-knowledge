@@ -20,7 +20,9 @@
             {
               "calculation": "PassiveDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'primary' indica objetivo único"
         },
         {
           "id": "aoe",
@@ -29,7 +31,9 @@
             {
               "calculation": "PassiveAoEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'aoe' indica área"
         }
       ],
       "not_modelled": [
@@ -63,7 +67,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "detonate",
@@ -72,7 +78,9 @@
             {
               "calculation": "ExplosionDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "both",
@@ -84,7 +92,9 @@
             {
               "calculation": "ExplosionDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -102,7 +112,9 @@
             {
               "calculation": "MinDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -128,7 +140,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

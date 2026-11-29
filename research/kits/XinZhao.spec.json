@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -57,7 +59,9 @@
             {
               "calculation": "BonusDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "all_three",
@@ -72,7 +76,9 @@
             {
               "calculation": "BonusDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -101,7 +107,9 @@
             {
               "calculation": "SlashDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "thrust",
@@ -110,7 +118,9 @@
             {
               "calculation": "ThrustDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "both",
@@ -122,7 +132,9 @@
             {
               "calculation": "ThrustDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -140,7 +152,9 @@
             {
               "calculation": "ChargeDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -192,7 +206,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

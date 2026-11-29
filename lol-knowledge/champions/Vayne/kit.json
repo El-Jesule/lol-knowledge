@@ -91,7 +91,8 @@
               "source": "Characters/Vayne/Spells/VayneTumbleAbility/VayneTumble.mSpellCalculations.ADRatioBonus (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vayneq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -134,7 +135,8 @@
               "source": "Characters/Vayne/Spells/VayneSilveredBoltsAbility/VayneSilveredBolts · TotalDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vayne_w_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -185,7 +187,8 @@
               "source": "Characters/Vayne/Spells/VayneCondemnAbility/VayneCondemn.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vaynee_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "wall_stun",
@@ -270,7 +273,8 @@
               "source": "Characters/Vayne/Spells/VayneCondemnAbility/VayneCondemn.mSpellCalculations.EmpoweredDamageTT (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vaynee_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

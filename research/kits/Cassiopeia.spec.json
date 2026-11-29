@@ -26,7 +26,9 @@
             {
               "calculation": "TooltipTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -58,7 +60,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -76,7 +80,9 @@
             {
               "calculation": "BasicDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "poisoned",
@@ -88,7 +94,9 @@
             {
               "calculation": "BonusPoisonedDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -114,7 +122,9 @@
             {
               "calculation": "RDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

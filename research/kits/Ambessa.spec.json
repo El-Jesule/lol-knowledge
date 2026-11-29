@@ -20,7 +20,9 @@
             {
               "calculation": "Calc_OnHit_Damage_Flat"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -89,7 +91,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "slam_first",
@@ -119,7 +123,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -138,7 +144,9 @@
             {
               "calculation": "Calc_Damage_Low"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "blocked",
@@ -147,7 +155,9 @@
             {
               "calculation": "Calc_Damage_High"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -176,7 +186,9 @@
             {
               "calculation": "Calc_Damage_Flat"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -201,7 +213,9 @@
             {
               "calculation": "Calc_Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

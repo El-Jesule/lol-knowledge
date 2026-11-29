@@ -40,7 +40,8 @@
               "source": "Characters/Mordekaiser/Spells/MordekaiserPassiveAbility/MordekaiserPassive.mSpellCalculations.BonusAPAuto (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mordekaiserpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "aura_dps",
@@ -101,7 +102,8 @@
               "source": "Characters/Mordekaiser/Spells/MordekaiserPassiveAbility/MordekaiserPassive · mSpellCalculations.PercentHealthForAura % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mordekaiserpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -251,7 +253,8 @@
               "source": "Characters/Mordekaiser/Spells/MordekaiserQAbility/MordekaiserQ.mSpellCalculations.QDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mordekaiserq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "isolated",
@@ -344,7 +347,8 @@
               "source": "Characters/Mordekaiser/Spells/MordekaiserQAbility/MordekaiserQ.mSpellCalculations.EmpoweredDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mordekaiserq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -445,7 +449,8 @@
               "source": "Characters/Mordekaiser/Spells/MordekaiserEAbility/MordekaiserE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_mordekaisere_circular_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [

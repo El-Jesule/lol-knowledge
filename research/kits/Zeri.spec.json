@@ -67,7 +67,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "full_charge_zap",
@@ -98,7 +100,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -117,7 +121,9 @@
             {
               "calculation": "ActiveDamageThatCanCrit"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": []
@@ -133,7 +139,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "wall_laser",
@@ -142,7 +150,9 @@
             {
               "calculation": "WallDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -160,7 +170,9 @@
             {
               "calculation": "BonusDamageTotal"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -178,7 +190,9 @@
             {
               "calculation": "TotalActiveDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "chain",
@@ -187,7 +201,9 @@
             {
               "calculation": "ChainPhysicalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

@@ -68,7 +68,8 @@
               "source": "Characters/Nautilus/Spells/NautilusPassiveAbility/NautilusPassive.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautiluspassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -154,7 +155,8 @@
               "source": "Characters/Nautilus/Spells/NautilusAnchorDragAbility/NautilusAnchorDrag.mSpellCalculations.QDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautilusanchordrag_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -205,7 +207,8 @@
               "source": "Characters/Nautilus/Spells/NautilusPiercingGazeAbility/NautilusPiercingGaze.mSpellCalculations.DotDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautiluspiercinggaze_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -301,7 +304,8 @@
               "source": "Characters/Nautilus/Spells/NautilusSplashZoneAbility/NautilusSplashZone.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautilussplashzone_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -350,7 +354,8 @@
               "source": "Characters/Nautilus/Spells/NautilusGrandLineAbility/NautilusGrandLine.mSpellCalculations.PrimaryTargetDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautilusgrandline_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "secondary",
@@ -389,7 +394,8 @@
               "source": "Characters/Nautilus/Spells/NautilusGrandLineAbility/NautilusGrandLine.mSpellCalculations.SecondaryTargetDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nautilusgrandline_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

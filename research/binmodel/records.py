@@ -24,6 +24,7 @@ import re
 import struct
 import sys
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,7 @@ from .wad import WadError, read_entry
 SCHEMA = "lol-derived-champion-records/1"
 CONTENT_VERSION = re.compile(r"(\d+)\.(\d+)\.\d+\+.+")
 BASE_VALUE = fnv1a32("baseValue")
+PRIMARY_ABILITY_RESOURCE = fnv1a32("primaryAbilityResource")
 
 # Bin field name -> Data Dragon stats key. "attackspeedratio", "critdamagemultiplier" and
 # "adaptiveforceapweight" (which stat adaptive force favours, runes.md) have no Data Dragon twin.
@@ -55,6 +57,37 @@ FIELD_MAP: dict[str, str] = {
     "mAdaptiveForceToAbilityPowerWeight": "adaptiveforceapweight",
 }
 FIELD_HASHES = {fnv1a32(name): name for name in FIELD_MAP}
+
+# Health regeneration lives in ``CharacterRecords/Root`` and is stored per second.
+REGEN_FIELD_MAP: dict[str, str] = {
+    "baseStaticHPRegenModifiable": "base_hp_regen_per_5s",
+    "hpRegenPerLevelModifiable": "hp_regen_per_level_per_5s",
+}
+REGEN_HASHES = {fnv1a32(name): name for name in REGEN_FIELD_MAP}
+
+# ``Root.primaryAbilityResource`` (AbilityResourceSlotInfo) holds the mana/energy pool.
+# CommunityDragon's hash list does not name these fields, so the FNV-1a hashes below are
+# taken from the 16.23 bins and their meaning is proven by the Data Dragon cross-check:
+# ``base_mana``/``mana_per_level`` and the two per-second regeneration values.
+PAR_FIELD_MAP: dict[int, str] = {
+    0x726EE5CD: "base_mana",
+    0x6216BF7B: "mana_per_level",
+    0xC4AB3550: "base_mana_regen_per_5s",
+    0x3A509002: "mana_regen_per_level_per_5s",
+}
+PAR_PER_SECOND = frozenset({"base_mana_regen_per_5s", "mana_regen_per_level_per_5s"})
+
+# Fields the class omits and whose default is confirmed by evidence outside the bin. The
+# value is published as ``Derivado`` and the evidence travels with the champion record.
+CONFIRMED_ABSENT: dict[str, dict[str, int | float]] = {
+    "Senna": {"attackdamageperlevel": 0},
+}
+CONFIRMED_ABSENT_EVIDENCE: dict[str, str] = {
+    "Senna.attackdamageperlevel": (
+        "0 native AD growth: Absolution replaces level growth with +0.75 AD per Mist stack "
+        "(SennaPassive.DataValues.ADPerStack, client 16.23); the bin omits the field"
+    ),
+}
 
 
 class RecordError(Exception):
@@ -83,7 +116,18 @@ def _scalar(node: Any, name: str) -> float:
     raise RecordError(f"{name}: unsupported value {type(node).__name__}")
 
 
-def extract_record(bin_data: bytes, champion_id: str) -> tuple[dict[str, float], list[str]]:
+def per_5s(value: float) -> int | float:
+    """A per-second float32 as the exact per-5-seconds value.
+
+    The bin stores these values per second; Data Dragon publishes them per 5 s.
+    Multiplying the shortest float32 decimal by 5 as a ``Fraction`` avoids the
+    binary drift of a float multiplication (2.3 -> 11.5, never 11.499999…).
+    """
+    exact = Fraction(repr(f32_decimal(value))) * 5
+    return int(exact) if exact.denominator == 1 else float(exact)
+
+
+def extract_record(bin_data: bytes, champion_id: str) -> tuple[dict[str, float | int], list[str]]:
     """Return ``(fields, absent)`` for one champion's ``CharacterRecords/Root``."""
     try:
         prop = parse_prop(bin_data)
@@ -92,15 +136,31 @@ def extract_record(bin_data: bytes, champion_id: str) -> tuple[dict[str, float],
     entry = prop.entries.get(fnv1a32(f"Characters/{champion_id}/CharacterRecords/Root"))
     if entry is None:
         raise RecordError("CharacterRecords/Root not found")
-    fields: dict[str, float] = {}
+    fields: dict[str, float | int] = {}
+    absent: list[str] = []
     for hashed, name in FIELD_HASHES.items():
         node = entry.fields.get(hashed)
-        if node is not None:
-            fields[FIELD_MAP[name]] = f32_decimal(_scalar(node, name))
-    absent = sorted(
-        FIELD_MAP[name] for hashed, name in FIELD_HASHES.items() if hashed not in entry.fields
-    )
-    return dict(sorted(fields.items())), absent
+        if node is None:
+            absent.append(FIELD_MAP[name])
+            continue
+        fields[FIELD_MAP[name]] = f32_decimal(_scalar(node, name))
+    for hashed, name in REGEN_HASHES.items():
+        node = entry.fields.get(hashed)
+        if node is None:
+            absent.append(REGEN_FIELD_MAP[name])
+            continue
+        fields[REGEN_FIELD_MAP[name]] = per_5s(_scalar(node, name))
+    resource = entry.fields.get(PRIMARY_ABILITY_RESOURCE)
+    if resource is not None and not isinstance(resource, ObjectValue):
+        raise RecordError("primaryAbilityResource: unsupported value")
+    for hashed, key in PAR_FIELD_MAP.items():
+        node = resource.fields.get(hashed) if isinstance(resource, ObjectValue) else None
+        if node is None:
+            absent.append(key)
+            continue
+        value = _scalar(node, key)
+        fields[key] = per_5s(value) if key in PAR_PER_SECOND else f32_decimal(value)
+    return dict(sorted(fields.items())), sorted(absent)
 
 
 def _wad_files(wad_dir: Path) -> dict[str, Path]:
@@ -131,13 +191,27 @@ def extract_all(
         except (WadError, RecordError, OSError) as exc:
             failures[champion_id] = str(exc)
             continue
-        champions[champion_id] = {
+        confirmed = {
+            key: value
+            for key, value in CONFIRMED_ABSENT.get(champion_id, {}).items()
+            if key in absent
+        }
+        for key, value in confirmed.items():
+            fields[key] = value
+            absent.remove(key)
+        record: dict[str, Any] = {
             "wad": wad.name,
             "bin": entry,
             "bin_sha256": hashlib.sha256(data).hexdigest(),
-            "fields": fields,
+            "fields": dict(sorted(fields.items())),
             "absent": absent,
         }
+        if confirmed:
+            record["confirmed"] = {
+                f"{champion_id}.{key}": CONFIRMED_ABSENT_EVIDENCE[f"{champion_id}.{key}"]
+                for key in sorted(confirmed)
+            }
+        champions[champion_id] = record
     return champions, failures
 
 
@@ -163,9 +237,15 @@ def build_document(
         ),
         "method": (
             "research/binmodel/records.py: lector PROP estricto; float32 escrito como el "
-            "decimal más corto equivalente; campos ausentes no se rellenan"
+            "decimal más corto equivalente; regeneraciones per second convertidas a per 5 s "
+            "con Fraction exacto; campos ausentes no se rellenan salvo los confirmados con "
+            "evidencia externa (ver 'confirmed' por campeón)"
         ),
-        "field_map": FIELD_MAP,
+        "field_map": {
+            **FIELD_MAP,
+            **REGEN_FIELD_MAP,
+            **{f"{{{hashed:08x}}}": key for hashed, key in PAR_FIELD_MAP.items()},
+        },
         "champions": dict(sorted(champions.items())),
         "failures": dict(sorted(failures.items())),
     }
@@ -206,7 +286,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print(f"champions: {len(champions)}  failures: {len(failures)}  -> {args.output}")
     return 0

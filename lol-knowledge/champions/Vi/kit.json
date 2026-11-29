@@ -112,7 +112,8 @@
               "source": "Characters/Vi/Spells/ViQAbility/ViQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -162,7 +163,8 @@
               "source": "Characters/Vi/Spells/ViQAbility/ViQ.mSpellCalculations.MaxDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -228,7 +230,8 @@
               "source": "Characters/Vi/Spells/ViWAbility/ViW · (TotalDamageTooltip %) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_viw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -315,7 +318,8 @@
               "source": "Characters/Vi/Spells/ViEAbility/ViE.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -364,7 +368,8 @@
               "source": "Characters/Vi/Spells/ViRAbility/ViR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vir_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

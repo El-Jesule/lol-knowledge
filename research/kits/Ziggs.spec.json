@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "structure",
@@ -29,7 +31,9 @@
             {
               "calculation": "StructureDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -58,7 +62,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -73,7 +79,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -91,7 +99,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -109,7 +119,9 @@
             {
               "calculation": "EmpoweredDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "outer",
@@ -118,7 +130,9 @@
             {
               "calculation": "BlastDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     }

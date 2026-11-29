@@ -81,7 +81,8 @@
               "source": "Characters/Neeko/Spells/NeekoQAbility/NeekoQ.mSpellCalculations.ExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "extra_bloom",
@@ -122,7 +123,8 @@
               "source": "Characters/Neeko/Spells/NeekoQAbility/NeekoQ.mSpellCalculations.SecondDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "all_three",
@@ -233,7 +235,8 @@
               "source": "Characters/Neeko/Spells/NeekoQAbility/NeekoQ.mSpellCalculations.SecondDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekoq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -282,7 +285,8 @@
               "source": "Characters/Neeko/Spells/NeekoWAbility/NeekoW.mSpellCalculations.PassiveBonusDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekow_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -355,7 +359,8 @@
               "source": "Characters/Neeko/Spells/NeekoEAbility/NeekoE.mSpellCalculations.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -423,7 +428,8 @@
               "source": "Characters/Neeko/Spells/NeekoRAbility/NeekoR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_neekor_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

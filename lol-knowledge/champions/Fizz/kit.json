@@ -120,7 +120,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         },
         {
           "id": "physical_part",
@@ -146,7 +147,8 @@
               "source": "Characters/Fizz/Spells/FizzQAbility/FizzQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -195,7 +197,8 @@
               "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.DoTDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "active",
@@ -238,7 +241,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         },
         {
           "id": "on_hit",
@@ -279,7 +283,8 @@
               "source": "Characters/Fizz/Spells/FizzWAbility/FizzW.mSpellCalculations.OnHitBuffDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -330,7 +335,8 @@
               "source": "Characters/Fizz/Spells/FizzEAbility/FizzE.mSpellCalculations.EDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizze_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -379,7 +385,8 @@
               "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.SmallSharkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "big",
@@ -427,7 +434,8 @@
               "source": "Characters/Fizz/Spells/FizzRAbility/FizzR.mSpellCalculations.BigSharkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fizzr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

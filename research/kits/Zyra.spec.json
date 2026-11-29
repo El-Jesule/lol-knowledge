@@ -20,11 +20,19 @@
             {
               "calculation": "PlantDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Planta",
+            "hits_input": "plant_attacks",
+            "default_hits": 1
+          }
         }
       ],
       "not_modelled": [
-        "Generación de semillas (SeedCooldown), daño reducido por plantas múltiples y bonificación a monstruos"
+        "Generación de semillas (SeedCooldown), daño reducido por plantas múltiples y bonificación a monstruos",
+        "Número de ataques de plantas con --input plant_attacks (1 por defecto)"
       ]
     },
     "Q": {
@@ -38,7 +46,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -63,7 +73,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -89,7 +101,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

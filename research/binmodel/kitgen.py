@@ -537,6 +537,7 @@ def _compile_passive_effect(
         "trigger",
         "damage_type",
         "input_name",
+        "input_default",
         "condition",
         "shield_type",
         "resource",
@@ -617,6 +618,7 @@ def _compile_active_effect(
         "part_index",
         "input_name",
         "condition",
+        "target_kind",
     ):
         if key in effect_spec:
             compiled[key] = effect_spec[key]
@@ -702,6 +704,32 @@ def compile_kit(
     for slot, entry in spec["abilities"].items():
         context = f"{spec['champion']} {slot}"
         ability = by_slot.get(entry.get("ability") or slot)
+        entry_aoe = entry.get("aoe")
+        if entry_aoe is not None and not isinstance(entry_aoe, bool):
+            raise KitGenError(f"{context}.aoe: must be true or false")
+        entry_max = entry.get("max_targets")
+        if (
+            entry_max is not None
+            and not isinstance(entry_max, Mapping)
+            and (
+                isinstance(entry_max, bool)
+                or not isinstance(entry_max, (int, float))
+                or int(entry_max) != entry_max
+                or int(entry_max) < 1
+            )
+        ):
+            raise KitGenError(f"{context}.max_targets: must be an integer >= 1")
+        entry_sec = entry.get("secondary_damage_ratio")
+        if (
+            entry_sec is not None
+            and not isinstance(entry_sec, Mapping)
+            and (
+                isinstance(entry_sec, bool)
+                or not isinstance(entry_sec, (int, float))
+                or not (0 < float(entry_sec) <= 1)
+            )
+        ):
+            raise KitGenError(f"{context}.secondary_damage_ratio: must be a number in (0, 1]")
         tooltip_key = entry.get("tooltip")
         tooltip = _resolve_tooltip(tooltips, tooltip_key)
         cases = []
@@ -754,10 +782,18 @@ def compile_kit(
                 generated["recast"] = True
             case_ctx = f"{context}.{case['id']}"
             aoe = case.get("aoe", entry.get("aoe"))
-            if aoe is not None:
-                if not isinstance(aoe, bool):
-                    raise KitGenError(f"{case_ctx}.aoe: must be true or false")
-                generated["aoe"] = aoe
+            if aoe is None:
+                raise KitGenError(
+                    f"{case_ctx}.aoe: missing; declare true or false from the official tooltip"
+                )
+            if not isinstance(aoe, bool):
+                raise KitGenError(f"{case_ctx}.aoe: must be true or false")
+            generated["aoe"] = aoe
+            raw_pet = case.get("pet", entry.get("pet"))
+            if raw_pet is not None:
+                if not isinstance(raw_pet, Mapping):
+                    raise KitGenError(f"{case_ctx}.pet: must be an object")
+                generated["pet"] = dict(raw_pet)
             raw_max = case.get("max_targets", entry.get("max_targets"))
             if raw_max is not None:
                 resolved_max = _setting(ability, raw_max, f"{case_ctx}.max_targets")
@@ -896,7 +932,14 @@ def compile_kit(
                 )
                 for effect_spec in entry["cc_effects"]
             ]
-        for key in ("recast_window_seconds", "max_recasts", "recast_interval_seconds"):
+        for key in (
+            "recast_window_seconds",
+            "max_recasts",
+            "max_recasts_input",
+            "max_recasts_input_default",
+            "max_recasts_per_input",
+            "recast_interval_seconds",
+        ):
             if key in entry:
                 abilities[slot][key] = _setting(ability, entry[key], f"{context}.{key}")
     return {

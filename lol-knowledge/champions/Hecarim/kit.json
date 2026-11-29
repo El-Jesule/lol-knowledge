@@ -64,7 +64,8 @@
               "source": "Characters/Hecarim/Spells/HecarimRapidSlashAbility/HecarimRapidSlash.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hecarimrapidslash_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -115,7 +116,8 @@
               "source": "Characters/Hecarim/Spells/HecarimWAbility/HecarimW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hecarimw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -219,7 +221,8 @@
               "source": "Characters/Hecarim/Spells/HecarimRampAbility/HecarimRamp.mSpellCalculations.MinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hecarimramp_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -269,7 +272,8 @@
               "source": "Characters/Hecarim/Spells/HecarimRampAbility/HecarimRamp.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hecarimramp_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -334,7 +338,8 @@
               "source": "Characters/Hecarim/Spells/HecarimUltAbility/HecarimUlt.mSpellCalculations.DamageDone (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hecarimult_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

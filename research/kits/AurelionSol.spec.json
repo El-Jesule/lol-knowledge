@@ -27,7 +27,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "burst",
@@ -62,7 +64,9 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -87,7 +91,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -105,7 +111,9 @@
             {
               "calculation": "MaxDamageTooltip"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "skies_descend",
@@ -114,7 +122,9 @@
             {
               "calculation": "R2Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "shockwave",
@@ -123,7 +133,9 @@
             {
               "calculation": "ShockwaveDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

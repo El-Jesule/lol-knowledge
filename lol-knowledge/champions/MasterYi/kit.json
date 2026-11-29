@@ -40,7 +40,8 @@
               "source": "Characters/MasterYi/Spells/MasterYiPassiveAbility/MasterYiPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "passive_masteryipassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -121,7 +122,8 @@
           "applies_on_hit": true,
           "can_crit": true,
           "on_hit_effectiveness": 0.75,
-          "crit_bonus_multiplier": 1
+          "crit_bonus_multiplier": 1,
+          "aoe": true
         },
         {
           "id": "subsequent",
@@ -166,7 +168,8 @@
           "applies_on_hit": true,
           "can_crit": true,
           "on_hit_effectiveness": 0.1875,
-          "crit_bonus_multiplier": 1
+          "crit_bonus_multiplier": 1,
+          "aoe": true
         },
         {
           "id": "single_target",
@@ -247,7 +250,8 @@
           "applies_on_hit": true,
           "can_crit": true,
           "on_hit_effectiveness": 0.75,
-          "crit_bonus_multiplier": 1
+          "crit_bonus_multiplier": 1,
+          "aoe": false
         },
         {
           "id": "single_target_4_hits_crit",
@@ -328,7 +332,8 @@
           "applies_on_hit": true,
           "can_crit": true,
           "on_hit_effectiveness": 0.75,
-          "crit_bonus_multiplier": 1
+          "crit_bonus_multiplier": 1,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -449,7 +454,8 @@
               "source": "Characters/MasterYi/Spells/WujuStyleAbility/WujuStyle.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_wujustyle_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

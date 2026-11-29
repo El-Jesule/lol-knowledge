@@ -45,7 +45,8 @@
               "source": "Characters/Brand/Spells/BrandPassiveAbility/BrandPassive · DataValues.PercentHealthDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "explosion",
@@ -96,7 +97,8 @@
               "source": "Characters/Brand/Spells/BrandPassiveAbility/BrandPassive · (ExplosionDamage %) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -258,7 +260,8 @@
               "source": "Characters/Brand/Spells/BrandQAbility/BrandQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -322,7 +325,8 @@
               "source": "Characters/Brand/Spells/BrandWAbility/BrandW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "ablaze",
@@ -372,7 +376,8 @@
               "source": "Characters/Brand/Spells/BrandWAbility/BrandW.mSpellCalculations.EmpoweredDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -421,7 +426,8 @@
               "source": "Characters/Brand/Spells/BrandEAbility/BrandE.mSpellCalculations.EDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brande_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -470,7 +476,8 @@
               "source": "Characters/Brand/Spells/BrandRAbility/BrandR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_brandr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

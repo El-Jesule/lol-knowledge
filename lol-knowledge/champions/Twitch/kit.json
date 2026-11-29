@@ -68,7 +68,8 @@
               "source": "Characters/Twitch/Spells/TwitchDeadlyVenomMarkerAbility/TwitchDeadlyVenomMarker.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_twitchdeadlyvenommarker_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -225,7 +226,8 @@
               "source": "Characters/Twitch/Spells/TwitchExpungeAbility/TwitchExpunge · DataValues.BaseDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_twitchexpunge_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "per_stack",
@@ -286,7 +288,8 @@
               "source": "Characters/Twitch/Spells/TwitchExpungeAbility/TwitchExpunge.mSpellCalculations.MagicDamagePerStack (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_twitchexpunge_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max_stacks",
@@ -384,7 +387,8 @@
               "source": "Characters/Twitch/Spells/TwitchExpungeAbility/TwitchExpunge.mSpellCalculations.MaxMagicDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_twitchexpunge_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

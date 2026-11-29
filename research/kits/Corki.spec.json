@@ -20,7 +20,9 @@
             {
               "calculation": "BasicAttackTOOLTIP"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "true_bonus_crit",
@@ -29,7 +31,9 @@
             {
               "calculation": "CriticalStrikeTOOLTIP"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -57,7 +61,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -75,7 +81,9 @@
             {
               "calculation": "MaximumDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'zone_max' indica área"
         }
       ],
       "not_modelled": [
@@ -93,7 +101,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -111,7 +121,9 @@
             {
               "calculation": "RSmallMissileDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "big",
@@ -120,7 +132,9 @@
             {
               "calculation": "RBigMissileDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

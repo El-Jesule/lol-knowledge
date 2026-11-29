@@ -193,6 +193,8 @@ class ActiveEffectSpec:
     input_name: str | None = None
     condition: str = ""
     channel_duration: Fraction | None = None
+    # Optional target filter for damage-based effects (e.g. Zaahen R heals only champion damage).
+    target_kind: str | None = None
 
     def applies_to_case(self, case_id: str | None) -> bool:
         if not self.case_ids:
@@ -236,6 +238,8 @@ class PassiveEffectSpec:
     target_kind: str | None = None
     # Optional scenario --input name (e.g. determination_stacks, essence_fragments).
     input_name: str | None = None
+    # Stacks applied when the scenario input is omitted (0 for Senna's mist_stacks).
+    input_default: int | None = None
     condition: str = ""
 
 
@@ -263,6 +267,23 @@ class DamagePartSpec:
 
 
 @dataclass(frozen=True)
+class PetSpec:
+    """Declarative periodic pet damage attached to one ability case.
+
+    ``hits_input`` names the scenario ``--input`` that sets how many pet hits
+    (attacks or ticks) the case resolves; ``default_hits`` is used when the input
+    is omitted. The case's per-hit formula is multiplied by that count. Interval
+    and duration are documented metadata only: they never invent an attack speed.
+    """
+
+    name: str
+    hits_input: str | None = None
+    default_hits: int = 1
+    interval_seconds: Fraction | None = None
+    duration_seconds: Fraction | None = None
+
+
+@dataclass(frozen=True)
 class CaseSpec:
     id: str
     name: str
@@ -284,6 +305,8 @@ class CaseSpec:
     crit_bonus_multiplier: Fraction = Fraction(1)
     casts_at_attack_speed: bool = False
     channel_duration: Fraction | None = None
+    # Declarative periodic pet damage (Azir soldiers, Tibbers, plants...).
+    pet: PetSpec | None = None
 
     def resolve_targets(self, target_count: int) -> tuple[int, Fraction, bool]:
         """Return ``(targets_hit, secondary_damage_ratio, unverified)`` for ``target_count``."""
@@ -323,6 +346,9 @@ class AbilitySpec:
     # Recasts allowed per cast (Ahri's R: 2), and the least time between two casts.
     max_recasts: int = 1
     recast_interval: Fraction | None = None
+    max_recasts_input: str | None = None
+    max_recasts_input_default: int = 0
+    max_recasts_per_input: int = 1
     cost: CostSpec | None = None
     passive_effects: tuple[PassiveEffectSpec, ...] = ()
     active_effects: tuple[ActiveEffectSpec, ...] = ()
@@ -461,6 +487,14 @@ def _passive_effects(
         raw_input = entry.get("input_name")
         if raw_input is not None and (not isinstance(raw_input, str) or not raw_input.strip()):
             raise KitError(f"{entry_ctx}: input_name must be a non-empty string")
+        input_default: int | None = None
+        raw_default = entry.get("input_default")
+        if raw_default is not None:
+            if raw_input is None:
+                raise KitError(f"{entry_ctx}: input_default requires input_name")
+            if isinstance(raw_default, bool) or not isinstance(raw_default, int) or raw_default < 0:
+                raise KitError(f"{entry_ctx}: input_default must be an integer >= 0")
+            input_default = raw_default
         condition = entry.get("condition", "")
         if not isinstance(condition, str):
             raise KitError(f"{entry_ctx}: condition must be a string")
@@ -636,6 +670,8 @@ def _passive_effects(
                 if every is None:
                     raise KitError(f"{entry_ctx}: {trigger} requires every >= 2")
 
+        if input_default is not None and max_stacks is not None and input_default > max_stacks:
+            raise KitError(f"{entry_ctx}: input_default exceeds max_stacks")
         effects.append(
             PassiveEffectSpec(
                 id=effect_id,
@@ -665,6 +701,7 @@ def _passive_effects(
                 resource=resource,
                 target_kind=target_kind,
                 input_name=raw_input,
+                input_default=input_default,
                 condition=condition,
             )
         )
@@ -739,6 +776,14 @@ def _active_effects(
         condition = entry.get("condition", "")
         if not isinstance(condition, str):
             raise KitError(f"{entry_ctx}: condition must be a string")
+        target_kind: str | None = None
+        raw_target_kind = entry.get("target_kind")
+        if raw_target_kind is not None:
+            if raw_target_kind not in PASSIVE_TARGET_KINDS:
+                raise KitError(
+                    f"{entry_ctx}: target_kind must be one of {sorted(PASSIVE_TARGET_KINDS)}"
+                )
+            target_kind = str(raw_target_kind)
         over_duration = entry.get("over_duration", False)
         if not isinstance(over_duration, bool):
             raise KitError(f"{entry_ctx}: over_duration must be a boolean")
@@ -809,6 +854,7 @@ def _active_effects(
                 input_name=input_name,
                 condition=condition,
                 channel_duration=channel_duration,
+                target_kind=target_kind,
             )
         )
     return tuple(effects)
@@ -882,6 +928,27 @@ def _cc_effects(
             )
         )
     return tuple(effects)
+
+
+def _pet(record: Mapping[str, Any], context: str) -> PetSpec | None:
+    """Parse a case's declarative ``pet`` metadata, if any."""
+    raw = record.get("pet")
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise KitError(f"{context}: pet must be an object")
+    pet_context = f"{context}.pet"
+    name = _text(raw, "name", pet_context)
+    hits_input: str | None = None
+    raw_input = raw.get("hits_input")
+    if raw_input is not None:
+        if not isinstance(raw_input, str) or not raw_input.strip():
+            raise KitError(f"{pet_context}: hits_input must be a non-empty string")
+        hits_input = raw_input
+    default_hits = _optional_positive_int(raw, "default_hits", pet_context, minimum=1) or 1
+    interval = _optional_positive_fraction(raw, "interval_seconds", pet_context)
+    duration = _optional_positive_fraction(raw, "duration_seconds", pet_context)
+    return PetSpec(name, hits_input, default_hits, interval, duration)
 
 
 def _ability(slot: str, record: Any) -> AbilitySpec:
@@ -981,6 +1048,7 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
                 crit_bonus_multiplier=crit_bonus_mult,
                 casts_at_attack_speed=casts_at_as,
                 channel_duration=channel_dur,
+                pet=_pet(case, case_context),
             )
         )
     passive_stats = []
@@ -1020,6 +1088,24 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
     ):
         raise KitError(f"{context}: recast_interval_seconds must be a positive number")
     recasts = "max_recasts" in record or interval is not None
+    max_recasts_input: str | None = None
+    raw_mri = record.get("max_recasts_input")
+    if raw_mri is not None:
+        if not isinstance(raw_mri, str) or not raw_mri.strip():
+            raise KitError(f"{context}: max_recasts_input must be a non-empty string")
+        max_recasts_input = raw_mri
+    max_recasts_input_default = 0
+    raw_mrid = record.get("max_recasts_input_default")
+    if raw_mrid is not None:
+        if isinstance(raw_mrid, bool) or not isinstance(raw_mrid, int) or raw_mrid < 0:
+            raise KitError(f"{context}: max_recasts_input_default must be an integer >= 0")
+        max_recasts_input_default = raw_mrid
+    max_recasts_per_input = 1
+    raw_mrpi = record.get("max_recasts_per_input")
+    if raw_mrpi is not None:
+        if isinstance(raw_mrpi, bool) or not isinstance(raw_mrpi, int) or raw_mrpi < 1:
+            raise KitError(f"{context}: max_recasts_per_input must be an integer >= 1")
+        max_recasts_per_input = raw_mrpi
     if recasts and not any(case.recast for case in cases):
         raise KitError(f"{context}: max_recasts and recast_interval_seconds need a recast case")
     return AbilitySpec(
@@ -1032,6 +1118,9 @@ def _ability(slot: str, record: Any) -> AbilitySpec:
         None if window is None else Fraction(str(window)),
         max_recasts,
         None if interval is None else Fraction(str(interval)),
+        max_recasts_input,
+        max_recasts_input_default,
+        max_recasts_per_input,
         _cost(record, max_rank, context),
         _passive_effects(record, max_rank, context),
         _active_effects(record, max_rank, {case.id for case in cases}, context),

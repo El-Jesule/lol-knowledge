@@ -129,7 +129,8 @@
               "source": "Characters/Chogath/Spells/RuptureAbility/Rupture.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rupture_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -193,7 +194,8 @@
               "source": "Characters/Chogath/Spells/FeralScreamAbility/FeralScream.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_feralscream_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -313,7 +315,8 @@
               "source": "Characters/Chogath/Spells/VorpalSpikesAbility/VorpalSpikes · mSpellCalculations.MaxHealthPercentCalc × 0,01 × vida máxima del objetivo (--input feast_stacks) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_vorpalspikes_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -376,7 +379,8 @@
               "source": "Characters/Chogath/Spells/FeastAbility/Feast.mSpellCalculations.RDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_feast_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "monster",
@@ -425,7 +429,8 @@
               "source": "Characters/Chogath/Spells/FeastAbility/Feast.mSpellCalculations.RMonsterDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_feast_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

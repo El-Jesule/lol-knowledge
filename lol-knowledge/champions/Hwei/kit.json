@@ -50,7 +50,8 @@
               "source": "Characters/Hwei/Spells/HweiPassiveAbility/HweiPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweipassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -169,7 +170,8 @@
               "source": "Characters/Hwei/Spells/HweiQAbility/HweiQ · DataValues.Tooltip_QQBonusDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "qw_base",
@@ -210,7 +212,8 @@
               "source": "Characters/Hwei/Spells/HweiQAbility/HweiQ.mSpellCalculations.Tooltip_QWDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "qw_isolated_max",
@@ -266,7 +269,8 @@
               "source": "Characters/Hwei/Spells/HweiQAbility/HweiQ.mSpellCalculations.Tooltip_QWBonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "qe_initial",
@@ -307,7 +311,8 @@
               "source": "Characters/Hwei/Spells/HweiQAbility/HweiQ.mSpellCalculations.Tooltip_QEDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "qe_dps",
@@ -348,7 +353,8 @@
               "source": "Characters/Hwei/Spells/HweiQAbility/HweiQ.mSpellCalculations.Tooltip_QEDamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -399,7 +405,8 @@
               "source": "Characters/Hwei/Spells/HweiWAbility/HweiW.mSpellCalculations.Tooltip_WEOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweiw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -555,7 +562,8 @@
               "source": "Characters/Hwei/Spells/HweiEAbility/HweiE.mSpellCalculations.Tooltip_EQDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "ew",
@@ -596,7 +604,8 @@
               "source": "Characters/Hwei/Spells/HweiEAbility/HweiE.mSpellCalculations.Tooltip_EWDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "ee",
@@ -637,7 +646,8 @@
               "source": "Characters/Hwei/Spells/HweiEAbility/HweiE.mSpellCalculations.Tooltip_EEDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -728,7 +738,8 @@
               "source": "Characters/Hwei/Spells/HweiRAbility/HweiR.mSpellCalculations.DamageOverTime (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "shatter",
@@ -767,7 +778,8 @@
               "source": "Characters/Hwei/Spells/HweiRAbility/HweiR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_hweir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

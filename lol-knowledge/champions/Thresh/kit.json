@@ -94,7 +94,8 @@
               "source": "Characters/Thresh/Spells/ThreshQAbility/ThreshQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_threshq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -206,7 +207,8 @@
               "source": "Characters/Thresh/Spells/ThreshEAbility/ThreshE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_threshe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "passive_max",
@@ -257,7 +259,8 @@
               "source": "Characters/Thresh/Spells/ThreshEAbility/ThreshE.mSpellCalculations.PAttackDamageMax (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_threshe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -306,7 +309,8 @@
               "source": "Characters/Thresh/Spells/ThreshRPentaAbility/ThreshRPenta.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_threshrpenta_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

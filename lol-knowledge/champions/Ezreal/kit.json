@@ -99,7 +99,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -164,7 +165,8 @@
               "source": "Characters/Ezreal/Spells/EzrealWAbility/EzrealW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ezrealw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -229,7 +231,8 @@
               "source": "Characters/Ezreal/Spells/EzrealEAbility/EzrealE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ezrealarcaneshift_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -290,7 +293,8 @@
               "source": "Characters/Ezreal/Spells/EzrealRAbility/EzrealR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ezrealtrueshotbarrage_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "minion_monster",
@@ -343,7 +347,8 @@
               "source": "Characters/Ezreal/Spells/EzrealRAbility/EzrealR.mSpellCalculations.DamageMinionMonster (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ezrealtrueshotbarrage_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

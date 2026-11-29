@@ -69,7 +69,8 @@
               "source": "Characters/Lillia/Spells/LilliaPAbility/LilliaP · DotPercentTooltip × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -233,7 +234,8 @@
               "source": "Characters/Lillia/Spells/LilliaQAbility/LilliaQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "outer",
@@ -309,7 +311,8 @@
               "source": "Characters/Lillia/Spells/LilliaQAbility/LilliaQ.mSpellCalculations.BonusTrueDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliaq_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -360,7 +363,8 @@
               "source": "Characters/Lillia/Spells/LilliaWAbility/LilliaW.mSpellCalculations.FlatDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "center",
@@ -401,7 +405,8 @@
               "source": "Characters/Lillia/Spells/LilliaWAbility/LilliaW.mSpellCalculations.FlatDamageSweetSpot (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -450,7 +455,8 @@
               "source": "Characters/Lillia/Spells/LilliaEAbility/LilliaE.mSpellCalculations.ImpactDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -499,7 +505,8 @@
               "source": "Characters/Lillia/Spells/LilliaRAbility/LilliaR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_lilliar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

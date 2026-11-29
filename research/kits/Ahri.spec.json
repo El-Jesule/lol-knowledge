@@ -50,7 +50,9 @@
               "calculation": "TotalDamage",
               "damage_type": "magic"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "back",
@@ -60,7 +62,9 @@
               "calculation": "TotalDamage",
               "damage_type": "true"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "both",
@@ -74,7 +78,9 @@
               "calculation": "TotalDamage",
               "damage_type": "true"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -94,7 +100,9 @@
             {
               "calculation": "SingleFireDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "all",
@@ -110,7 +118,9 @@
             {
               "calculation": "MultiFireDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -144,7 +154,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -174,7 +186,9 @@
             {
               "calculation": "RCalculatedDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast",
@@ -184,13 +198,16 @@
             {
               "calculation": "RCalculatedDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "recast_window_seconds": {
         "data_value": "RRecastWindow"
       },
       "max_recasts": 2,
+      "max_recasts_input": "champion_takedowns",
       "recast_interval_seconds": {
         "data_value": "RDashCooldown"
       },

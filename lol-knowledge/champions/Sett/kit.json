@@ -68,7 +68,8 @@
               "source": "Characters/Sett/Spells/SettPassiveAbility/SettPassive.mSpellCalculations.RightPunchBonus (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_settpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -200,7 +201,8 @@
               "source": "Characters/Sett/Spells/SettQAbility/SettQ · DataValues.BaseDamage + MaxHealthDamageCalc × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_settw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -249,7 +251,8 @@
               "source": "Characters/Sett/Spells/SettWAbility/SettW.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sette_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "center_max_grit",
@@ -319,7 +322,8 @@
               "source": "Characters/Sett/Spells/SettWAbility/SettW · MaxGrit × DamageConversion (coraje máximo = 50 % vida máxima) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sette_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -401,7 +405,8 @@
               "source": "Characters/Sett/Spells/SettEAbility/SettE.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_settq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -463,7 +468,8 @@
               "source": "Characters/Sett/Spells/SettRAbility/SettR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_settr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

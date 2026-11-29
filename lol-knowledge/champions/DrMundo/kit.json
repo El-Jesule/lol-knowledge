@@ -103,7 +103,8 @@
               "source": "Characters/DrMundo/Spells/DrMundoQAbility/DrMundoQ · DataValues.CurrentHealthDamage × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_drmundoq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -187,7 +188,8 @@
               "source": "Characters/DrMundo/Spells/DrMundoWAbility/DrMundoW · DataValues.DamagePerTick × 4 pulsos/s (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_drmundow_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "detonate",
@@ -228,7 +230,8 @@
               "source": "Characters/DrMundo/Spells/DrMundoWAbility/DrMundoW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_drmundow_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -295,7 +298,8 @@
               "source": "Characters/DrMundo/Spells/DrMundoEAbility/DrMundoE.mSpellCalculations.AdditionalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_drmundoe_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

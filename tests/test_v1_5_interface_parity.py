@@ -118,8 +118,8 @@ def _doctor_cli(*extra: str) -> list[str]:
 
 
 # --- version and public API --------------------------------------------------
-def test_version_is_1_5_0() -> None:
-    assert __version__ == "1.5.0"
+def test_version_is_1_6_0() -> None:
+    assert __version__ == "1.6.0"
 
 
 def test_optimizer_reexports_v15_public_api() -> None:

@@ -40,7 +40,8 @@
               "source": "Characters/Nocturne/Spells/NocturnePAbility/NocturneP.mSpellCalculations.TotalDamageNoCrit (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nocturnep_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -150,7 +151,8 @@
               "source": "Characters/Nocturne/Spells/NocturneDuskbringerAbility/NocturneDuskbringer.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nocturneq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -284,7 +286,8 @@
               "source": "Characters/Nocturne/Spells/NocturneUnspeakableHorrorAbility/NocturneUnspeakableHorror.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nocturnee_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -352,7 +355,8 @@
               "source": "Characters/Nocturne/Spells/NocturneParanoiaAbility/NocturneParanoia.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nocturner_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

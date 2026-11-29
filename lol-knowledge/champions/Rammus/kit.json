@@ -64,7 +64,8 @@
               "source": "Characters/Rammus/Spells/PowerBallAbility/PowerBall.mSpellCalculations.PowerBallDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_powerball_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -140,7 +141,8 @@
               "source": "Characters/Rammus/Spells/DefensiveBallCurlAbility/DefensiveBallCurl.mSpellCalculations.ReturnDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_defensiveballcurl_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -331,7 +333,8 @@
               "source": "Characters/Rammus/Spells/PuncturingTauntAbility/PuncturingTaunt.mSpellCalculations.MonsterDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_puncturingtaunt_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -399,7 +402,8 @@
               "source": "Characters/Rammus/Spells/Tremors2Ability/Tremors2.mSpellCalculations.InitialDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tremors2_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

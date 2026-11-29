@@ -437,6 +437,7 @@ def test_kitgen_custom_calculation_scaled_passive_stat_and_percent_guard(zaahen_
                     {
                         "id": "proc",
                         "name": "Impacto",
+                        "aoe": False,
                         "parts": [
                             {
                                 "tooltip_reference": "PctDmg",

@@ -113,7 +113,9 @@ def test_project_records_cover_the_snapshot():
     assert project is not None
     assert project.game_version == "16.23"
     assert project.value("Zaahen", "attackdamageperlevel") == 4
-    assert project.value("Senna", "attackdamageperlevel") is None
+    assert project.value("Senna", "attackdamageperlevel") == 0
+    assert project.value("Senna", "base_mana") == 350
+    assert project.value("Senna", "base_mana_regen_per_5s") == F(23, 2)
     assert len(project.champions) == 173
 
 

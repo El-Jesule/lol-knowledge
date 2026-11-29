@@ -90,7 +90,9 @@
             {
               "calculation": "MaxDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'explosion' indica área"
         }
       ],
       "not_modelled": [

@@ -64,7 +64,8 @@
               "source": "Characters/Leblanc/Spells/LeblancQAbility/LeblancQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "mark",
@@ -105,7 +106,8 @@
               "source": "Characters/Leblanc/Spells/LeblancQAbility/LeblancQ.mSpellCalculations.MarkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "both",
@@ -181,7 +183,8 @@
               "source": "Characters/Leblanc/Spells/LeblancQAbility/LeblancQ.mSpellCalculations.MarkDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -232,7 +235,8 @@
               "source": "Characters/Leblanc/Spells/LeblancWAbility/LeblancW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -283,7 +287,8 @@
               "source": "Characters/Leblanc/Spells/LeblancEAbility/LeblancE.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "snare",
@@ -324,7 +329,8 @@
               "source": "Characters/Leblanc/Spells/LeblancEAbility/LeblancE.mSpellCalculations.DelayedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "both",
@@ -400,7 +406,8 @@
               "source": "Characters/Leblanc/Spells/LeblancEAbility/LeblancE.mSpellCalculations.DelayedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblance_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -462,7 +469,8 @@
               "source": "Characters/Leblanc/Spells/LeblancRAbility/LeblancR.mSpellCalculations.RQ1Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "rq_both",
@@ -534,7 +542,8 @@
               "source": "Characters/Leblanc/Spells/LeblancRAbility/LeblancR.mSpellCalculations.RQ2Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "rw",
@@ -573,7 +582,8 @@
               "source": "Characters/Leblanc/Spells/LeblancRAbility/LeblancR.mSpellCalculations.RWDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "re_both",
@@ -645,7 +655,8 @@
               "source": "Characters/Leblanc/Spells/LeblancRAbility/LeblancR.mSpellCalculations.RE2Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_leblancr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

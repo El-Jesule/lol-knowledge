@@ -64,7 +64,8 @@
               "source": "Characters/Zilean/Spells/ZileanQAbility/ZileanQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zileanq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

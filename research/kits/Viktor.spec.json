@@ -26,7 +26,9 @@
             {
               "calculation": "TotalMissileDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "attack",
@@ -35,7 +37,9 @@
             {
               "calculation": "AttackTotalDMG"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "full",
@@ -47,7 +51,9 @@
             {
               "calculation": "AttackTotalDMG"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -103,7 +109,9 @@
             {
               "calculation": "LaserDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "aftershock",
@@ -112,7 +120,9 @@
             {
               "calculation": "AftershockDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "evolved_both",
@@ -124,7 +134,9 @@
             {
               "calculation": "AftershockDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -139,7 +151,9 @@
             {
               "calculation": "InitialBurstDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "per_second",
@@ -148,7 +162,9 @@
             {
               "calculation": "SubsequentBurstDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

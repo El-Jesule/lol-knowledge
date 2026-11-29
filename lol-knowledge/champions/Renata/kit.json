@@ -79,7 +79,8 @@
               "source": "Characters/Renata/Spells/RenataPassiveAbility/RenataPassive · mSpellCalculations.PercentAmpCalcSelf × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renatapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "mark_detonate",
@@ -144,7 +145,8 @@
               "source": "Characters/Renata/Spells/RenataPassiveAbility/RenataPassive · mSpellCalculations.PercentAmpCalc × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renatapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -259,7 +261,8 @@
               "source": "Characters/Renata/Spells/RenataQAbility/RenataQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renataq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -421,7 +424,8 @@
               "source": "Characters/Renata/Spells/RenataEAbility/RenataE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_renatae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

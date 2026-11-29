@@ -39,7 +39,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -57,7 +59,9 @@
             {
               "calculation": "BounceDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'bounce' indica área"
         }
       ],
       "not_modelled": [

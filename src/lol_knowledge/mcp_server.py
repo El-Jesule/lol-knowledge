@@ -19,6 +19,7 @@ from typing import Any, TextIO
 from . import __version__
 from .cache import DEFAULT_CACHE
 from .contract import CONTRACT_SCHEMA, execute_request
+from .map_buffs import BUFF_IDS
 from .optimizer import OBJECTIVES, SCENARIOS, THRESHOLD_ARCHETYPES, VALID_PROFILES
 
 LOGGER = logging.getLogger(__name__)
@@ -51,8 +52,36 @@ SERVER_INSTRUCTIONS = (
     "(7) In lol_optimize, a threshold is a requirement, not a maximization target: report "
     "threshold_met with the exact deficit or avoided overkill. Report curve_metrics / "
     "back_smoothness, min_cycles mana autonomy, game_state branches and reliability "
-    "separately, and never present a Pendiente de verificación value as verified."
+    "separately, and never present a Pendiente de verificación value as verified. "
+    "(8) Neutral Rift buffs (MEC-32: elemental dragons, souls, Elder, Baron, blue/red buff) "
+    "are declared through `buffs` in lol_stats, lol_ability, lol_rotation, lol_survive, "
+    "lol_duel (shared by both fighters) and lol_optimize. Every declared buff is echoed with "
+    "applied=false and effect_status=not_applied because the patch 16.23 amplifier is "
+    "Pendiente de verificación: report the declaration and the limitation, never a bonus."
 )
+
+_BUFFS_SCHEMA: dict[str, Any] = {
+    "type": "array",
+    "description": (
+        "Declared neutral Rift buffs (MEC-32) as 'id[=stacks]' strings or {id, stacks} "
+        "objects. Elemental accumulations accept 0..4 stacks; souls, Elder, Baron, blue_buff "
+        "and red_buff accept 0..1. The buff is validated and echoed with applied=false "
+        "because its patch 16.23 amplifier is Pendiente de verificación."
+    ),
+    "items": {
+        "anyOf": [
+            {"type": "string"},
+            {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                    "id": {"type": "string", "enum": list(BUFF_IDS)},
+                    "stacks": {"type": "integer", "minimum": 0, "maximum": 4},
+                },
+            },
+        ]
+    },
+}
 
 _THRESHOLD_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -235,6 +264,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "inputs": {"type": "object", "additionalProperties": {"type": "number"}},
                 "assume": {"type": "object", "additionalProperties": {"type": "string"}},
                 "allow_illegal_build": {"type": "boolean"},
+                "buffs": _BUFFS_SCHEMA,
             },
         },
     },
@@ -275,6 +305,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "items": {"type": "number"},
                     "description": "Percent resistance reduction shares (0..1) before penetration.",
                 },
+                "buffs": _BUFFS_SCHEMA,
             },
         },
     },
@@ -317,6 +348,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "attacker_resource": {"type": "number"},
                 "allow_insufficient_resource": {"type": "boolean"},
                 "crit_mode": {"type": "string", "enum": ["explicit", "expected"]},
+                "buffs": _BUFFS_SCHEMA,
             },
         },
     },
@@ -358,6 +390,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "inputs": {"type": "object", "additionalProperties": {"type": "number"}},
                 "assume": {"type": "object", "additionalProperties": {"type": "string"}},
                 "allow_illegal_build": {"type": "boolean"},
+                "buffs": _BUFFS_SCHEMA,
             },
         },
     },
@@ -386,6 +419,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "max_duration": {"type": "number"},
                 "crit_mode": {"type": "string", "enum": ["explicit", "expected"]},
                 "allow_illegal_build": {"type": "boolean"},
+                "buffs": _BUFFS_SCHEMA,
             },
         },
     },
@@ -508,6 +542,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "inputs": {"type": "object", "additionalProperties": {"type": "number"}},
                 "assume": {"type": "object", "additionalProperties": {"type": "string"}},
                 "allow_illegal_build": {"type": "boolean"},
+                "buffs": _BUFFS_SCHEMA,
                 "threshold": _THRESHOLD_SCHEMA,
                 "optimize_curve": {
                     "type": "boolean",
@@ -780,7 +815,10 @@ class MCPServer:
                 "lol_optimize y reporta threshold_met con el déficit exacto; si piden curva de "
                 "poder, autonomía de maná, escenarios ahead/even/behind o fiabilidad de "
                 "skillshots, usa optimize_curve, min_cycles, scenario y miss_slots/"
-                "skillshot_reliability y reporta cada sección por separado.\n\n"
+                "skillshot_reliability y reporta cada sección por separado.\n"
+                "- Si el usuario menciona dragones, almas, Anciano, Barón o mejoras azul/roja, "
+                "declara `buffs` en la herramienta correspondiente y reporta applied=false y "
+                "Pendiente de verificación en vez de inventar el amplificador.\n\n"
                 f"Petición del usuario: {question}"
             )
             return _rpc_result(

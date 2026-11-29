@@ -64,7 +64,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolQAbility/AurelionSolQ.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsolq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "burst",
@@ -135,7 +136,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolQAbility/AurelionSolQ · mSpellCalculations.BurstDamage + mSpellCalculations.BurstBonusTrueDamageToChamps × vida máxima del objetivo (--input stardust_stacks) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsolq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -201,7 +203,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolEAbility/AurelionSolE.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsole_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -250,7 +253,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolRAbility/AurelionSolR.mSpellCalculations.MaxDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "skies_descend",
@@ -298,7 +302,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolRAbility/AurelionSolR.mSpellCalculations.R2Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "shockwave",
@@ -346,7 +351,8 @@
               "source": "Characters/AurelionSol/Spells/AurelionSolRAbility/AurelionSolR.mSpellCalculations.ShockwaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_aurelionsolr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

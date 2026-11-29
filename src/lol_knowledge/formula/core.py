@@ -2,7 +2,8 @@
 
 Operations: ``constant``, ``stat``, ``percent_of``, ``add``, ``mul``, ``min``,
 ``by_holder_range``, ``unknown`` and ``unsupported`` (items and kits), plus
-``by_rank``, ``by_level`` and ``input`` (kits only, see ``ABILITY_OPS``).
+``by_rank``, ``by_level``, ``input``, ``max`` and ``floor_div`` (kits only, see
+``ABILITY_OPS``).
 
 ``unknown`` means the data is absent; ``unsupported`` means the mechanic is
 not modelled. Neither is ever replaced by zero. A rank, level, holder range or
@@ -78,6 +79,8 @@ _ALLOWED_FORMULA_KEYS = {
     "add": {"op", "operands"},
     "mul": {"op", "operands"},
     "min": {"op", "operands"},
+    "max": {"op", "operands"},
+    "floor_div": {"op", "operands"},
     "by_holder_range": {"op", "melee", "ranged"},
     "by_rank": {"op", "values"},
     "by_level": {"op", "values"},
@@ -166,10 +169,12 @@ def _formula_issues(formula: Any, depth: int, ops: frozenset[str]) -> list[str]:
                 for message in _formula_issues(formula[branch], depth + 1, ops)
             )
         return problems
-    if operation in {"add", "mul", "min"}:
+    if operation in {"add", "mul", "min", "max", "floor_div"}:
         operands = formula.get("operands")
         if not isinstance(operands, Sequence) or isinstance(operands, (str, bytes)) or not operands:
             return [f"{operation} formula needs a non-empty operands list"]
+        if operation == "floor_div" and len(operands) != 2:
+            return ["floor_div formula needs exactly two operands"]
         problems = []
         for index, operand in enumerate(operands):
             problems.extend(
@@ -206,7 +211,7 @@ def _walk_reasons(formula: Any) -> tuple[list[str], list[str]]:
         unknowns.append(str(formula.get("reason") or "unknown input"))
     elif operation == "unsupported":
         unsupported.append(str(formula.get("reason") or "unsupported mechanic"))
-    elif operation in {"add", "mul", "min"}:
+    elif operation in {"add", "mul", "min", "max", "floor_div"}:
         operands = formula.get("operands")
         if isinstance(operands, Sequence) and not isinstance(operands, (str, bytes)):
             for operand in operands:
@@ -398,7 +403,7 @@ def _compile_node(formula: Mapping[str, Any]) -> Any:
         has_default = "default" in formula
         default_val = _exact(formula["default"]) if has_default else None
         return _InputNode(name, f"input:{name}", has_default, default_val, formula)
-    if operation in {"add", "mul", "min"}:
+    if operation in {"add", "mul", "min", "max", "floor_div"}:
         children = tuple(_compile_node(operand) for operand in formula["operands"])
         return _AggNode(operation, children)
     if operation == "by_holder_range":
@@ -535,6 +540,14 @@ def _eval_compiled(node: Any, ctx: _Context) -> tuple[Fraction, list[str]]:
                 return v0 + v1, deps
             if node.op == "min":
                 return (v0 if v0 <= v1 else v1), deps
+            if node.op == "max":
+                return (v0 if v0 >= v1 else v1), deps
+            if node.op == "floor_div":
+                if v1 == 0:
+                    raise FormulaError(
+                        "floor_div divisor is zero", code="division_by_zero", node=node
+                    )
+                return Fraction(v0 // v1), deps
             return v0 * v1, deps
         dependencies: list[str] = []
         values: list[Fraction] = []
@@ -551,6 +564,8 @@ def _eval_compiled(node: Any, ctx: _Context) -> tuple[Fraction, list[str]]:
             return total, dependencies
         if node.op == "min":
             return min(values), dependencies
+        if node.op == "max":
+            return max(values), dependencies
         prod = _ONE
         for v in values:
             prod *= v

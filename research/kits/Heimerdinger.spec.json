@@ -32,7 +32,8 @@
       "name": "Torreta evolucionada H-28 G",
       "tooltip": "spell_heimerdingerq_tooltipextendedbelowline",
       "not_modelled": [
-        "Vida/resistencias de la torreta y recarga de kits"
+        "Vida/resistencias de la torreta y recarga de kits",
+        "Cadencia de la torreta no modelada; --input turret_shots/turret_beams declara los impactos"
       ],
       "cases": [
         {
@@ -42,7 +43,14 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_shots",
+            "default_hits": 1
+          }
         },
         {
           "id": "turret_beam",
@@ -51,7 +59,14 @@
             {
               "calculation": "DamageBeam"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad",
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_beams",
+            "default_hits": 1
+          }
         }
       ]
     },
@@ -66,7 +81,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "all_rockets",
@@ -75,7 +92,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -93,7 +112,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -119,7 +140,9 @@
             {
               "calculation": "QUltDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "rq_beam",
@@ -128,7 +151,9 @@
             {
               "calculation": "QUltDamageBeam"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "rw_rocket",
@@ -137,7 +162,9 @@
             {
               "calculation": "WUltDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "rw_total",
@@ -146,7 +173,9 @@
             {
               "calculation": "WUltTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "re_bounce",
@@ -155,7 +184,9 @@
             {
               "calculation": "EUltDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 're_bounce' indica área"
         }
       ],
       "not_modelled": [

@@ -70,7 +70,8 @@
           ],
           "applies_on_hit": true,
           "triggers_spellblade": true,
-          "can_crit": true
+          "can_crit": true,
+          "aoe": true
         },
         {
           "id": "crit",
@@ -132,7 +133,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -250,7 +252,8 @@
               "source": "Characters/Yone/Spells/YoneWAbility/YoneW · 0,5 × (DataValues.BaseDamage + DataValues.MaxHealthDamage × vida máxima del objetivo) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yonew_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -409,7 +412,8 @@
               "source": "Characters/Yone/Spells/YoneRAbility/YoneR.mSpellCalculations.TooltipDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yoner_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

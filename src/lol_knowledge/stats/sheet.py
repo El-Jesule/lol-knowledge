@@ -39,6 +39,7 @@ CHAMPION_FIELDS: tuple[tuple[str, str, str | None], ...] = (
     ("health_regen", "hpregen", "hpregenperlevel"),
     ("mana_regen", "mpregen", "mpregenperlevel"),
     ("move_speed", "movespeed", None),
+    ("attack_range", "attackrange", None),
     # Attack speed growth is bonus attack speed (see _attack_speed_growth).
     ("attack_speed", "attackspeed", None),
 )
@@ -1574,6 +1575,11 @@ def build_stat_sheet(
                 )
                 continue
             if base_field not in champion.stats:
+                if stat_id == "attack_range":
+                    # Optional field: synthetic or older records may omit it; a missing
+                    # range is blocked, never guessed as zero.
+                    blocked[stat_id] = f"{champion.id}: stats.{base_field} is missing"
+                    continue
                 raise StatsError(f"{champion.id}: stats.{base_field} is missing")
             contributions[stat_id].append(
                 Contribution(

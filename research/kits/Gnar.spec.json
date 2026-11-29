@@ -73,7 +73,9 @@
             {
               "calculation": "MiniTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "mega",
@@ -83,7 +85,9 @@
             {
               "calculation": "MegaTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -123,7 +127,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe_evidence": "declaración explícita del caso en la especificación"
         },
         {
           "id": "mega",
@@ -134,7 +139,8 @@
             {
               "calculation": "MegaTotalDamage"
             }
-          ]
+          ],
+          "aoe_evidence": "declaración explícita del caso en la especificación"
         }
       ],
       "not_modelled": [
@@ -153,7 +159,9 @@
             {
               "calculation": "MiniTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "mega",
@@ -163,7 +171,9 @@
             {
               "calculation": "MegaTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -182,7 +192,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "wall_slam",
@@ -191,7 +203,9 @@
             {
               "calculation": "WallDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

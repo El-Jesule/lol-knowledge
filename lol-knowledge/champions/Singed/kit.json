@@ -81,7 +81,8 @@
               "source": "Characters/Singed/Spells/PoisonTrailAbility/PoisonTrail.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poisontrail_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -172,7 +173,8 @@
               "source": "Characters/Singed/Spells/FlingAbility/Fling · DataValues.MaxHPDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_fling_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

@@ -31,7 +31,8 @@
               "source": "Characters/Poppy/Spells/PoppyPassiveAbility/PoppyPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppypassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -199,7 +200,8 @@
               "source": "Characters/Poppy/Spells/PoppyQAbility/PoppyQ · DataValues.HealthDamagePercent % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppyq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "both",
@@ -337,7 +339,8 @@
               "source": "Characters/Poppy/Spells/PoppyQAbility/PoppyQ · DataValues.HealthDamagePercent % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppyq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -388,7 +391,8 @@
               "source": "Characters/Poppy/Spells/PoppyWAbility/PoppyW.mSpellCalculations.InterruptDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppyw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -455,7 +459,8 @@
               "source": "Characters/Poppy/Spells/PoppyEAbility/PoppyE.mSpellCalculations.TackleDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppye_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "wall_stun",
@@ -531,7 +536,8 @@
               "source": "Characters/Poppy/Spells/PoppyEAbility/PoppyE.mSpellCalculations.TackleDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppye_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -611,7 +617,8 @@
               "source": "Characters/Poppy/Spells/PoppyRAbility/PoppyR.mSpellCalculations.HalfDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppyr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "charged",
@@ -650,7 +657,8 @@
               "source": "Characters/Poppy/Spells/PoppyRAbility/PoppyR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_poppyr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

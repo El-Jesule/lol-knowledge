@@ -20,7 +20,9 @@
             {
               "calculation": "DamagePerSecond"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -95,7 +97,9 @@
                 "name": "BaseDamage"
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "per_stack",
@@ -107,7 +111,9 @@
             {
               "calculation": "MagicDamagePerStack"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "max_stacks",
@@ -119,7 +125,9 @@
             {
               "calculation": "MaxMagicDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": []

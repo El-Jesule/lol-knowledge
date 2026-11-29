@@ -109,7 +109,8 @@
               "source": "Characters/Xerath/Spells/XerathArcanopulseChargeUpAbility/XerathArcanopulseChargeUp.mSpellCalculations.TooltipTotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xeratharcanopulsechargeup_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -160,7 +161,8 @@
               "source": "Characters/Xerath/Spells/XerathArcaneBarrage2Ability/XerathArcaneBarrage2.mSpellCalculations.TotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xeratharcanebarrage2_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "center",
@@ -210,7 +212,8 @@
               "source": "Characters/Xerath/Spells/XerathArcaneBarrage2Ability/XerathArcaneBarrage2.mSpellCalculations.SweetSpotTotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xeratharcanebarrage2_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -261,7 +264,8 @@
               "source": "Characters/Xerath/Spells/XerathMageSpearAbility/XerathMageSpear.mSpellCalculations.TooltipTotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xerathmagespear_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -310,7 +314,8 @@
               "source": "Characters/Xerath/Spells/XerathLocusOfPower2Ability/XerathLocusOfPower2.mSpellCalculations.TooltipTotalDamage (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xerathlocusofpower2_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "ramp_bonus",
@@ -349,7 +354,8 @@
               "source": "Characters/Xerath/Spells/XerathLocusOfPower2Ability/XerathLocusOfPower2.mSpellCalculations.RampDamageCalc (16.23.8406595+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_xerathlocusofpower2_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

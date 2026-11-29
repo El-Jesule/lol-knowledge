@@ -114,7 +114,8 @@
               "source": "Characters/Syndra/Spells/SyndraQAbility/SyndraQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndraq_damage_0 <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -165,7 +166,8 @@
               "source": "Characters/Syndra/Spells/SyndraWAbility/SyndraW.mSpellCalculations.ThrowDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndraw_damage1 <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "evolved",
@@ -278,7 +280,8 @@
               "source": "Characters/Syndra/Spells/SyndraWAbility/SyndraW.mSpellCalculations.PassiveBonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndraw_damage1 <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -329,7 +332,8 @@
               "source": "Characters/Syndra/Spells/SyndraEAbility/SyndraE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndrae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -391,7 +395,8 @@
               "source": "Characters/Syndra/Spells/SyndraRAbility/SyndraR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndrar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "min_3_spheres",
@@ -496,7 +501,8 @@
               "source": "Characters/Syndra/Spells/SyndraRAbility/SyndraR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndrar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max_7_spheres",
@@ -544,7 +550,8 @@
               "source": "Characters/Syndra/Spells/SyndraRAbility/SyndraR.mSpellCalculations.MaxDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_syndrar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

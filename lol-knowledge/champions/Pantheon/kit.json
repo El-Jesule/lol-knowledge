@@ -382,7 +382,8 @@
               "source": "Characters/Pantheon/Spells/PantheonEAbility/PantheonE.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "slam",
@@ -423,7 +424,8 @@
               "source": "Characters/Pantheon/Spells/PantheonEAbility/PantheonE.mSpellCalculations.ShieldDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "full",
@@ -484,7 +486,8 @@
               "source": "Characters/Pantheon/Spells/PantheonEAbility/PantheonE.mSpellCalculations.ShieldDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pantheone_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -635,7 +638,8 @@
               "source": "Characters/Pantheon/Spells/PantheonRAbility/PantheonR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_pantheonrjump_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [

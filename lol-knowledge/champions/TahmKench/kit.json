@@ -101,7 +101,8 @@
               "source": "Characters/TahmKench/Spells/TahmKenchPassiveAbility/TahmKenchPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tahmkenchpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -238,7 +239,8 @@
               "source": "Characters/TahmKench/Spells/TahmKenchQAbility/TahmKenchQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tahmkenchq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -356,7 +358,8 @@
               "source": "Characters/TahmKench/Spells/TahmKenchWAbility/TahmKenchW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tahmkenchw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -468,7 +471,8 @@
               "source": "Characters/TahmKench/Spells/TahmKenchRWrapperAbility/TahmKenchRWrapper · DataValues.BaseDamage + PercentHPDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_tahmkenchr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

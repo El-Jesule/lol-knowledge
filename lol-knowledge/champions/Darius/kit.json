@@ -50,7 +50,8 @@
               "source": "Characters/Darius/Spells/DariusHemoMarkerAbility/DariusHemoMarker.mSpellCalculations.BleedDamagePerStack (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariushemomarker_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "bleed_max",
@@ -206,7 +207,8 @@
               "source": "Characters/Darius/Spells/DariusHemoMarkerAbility/DariusHemoMarker.mSpellCalculations.BleedDamagePerStack (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariushemomarker_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -312,7 +314,8 @@
               "source": "Characters/Darius/Spells/DariusCleaveAbility/DariusCleave.mSpellCalculations.BladeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariusq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "handle",
@@ -377,7 +380,8 @@
               "source": "Characters/Darius/Spells/DariusCleaveAbility/DariusCleave.mSpellCalculations.HandleDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariusq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -457,7 +461,8 @@
               "source": "Characters/Darius/Spells/DariusNoxianTacticsONHAbility/DariusNoxianTacticsONH.mSpellCalculations.EmpoweredAttackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariusw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -532,7 +537,8 @@
               "source": "Characters/Darius/Spells/DariusExecuteAbility/DariusExecute.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariusr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max_stacks",
@@ -580,7 +586,8 @@
               "source": "Characters/Darius/Spells/DariusExecuteAbility/DariusExecute.mSpellCalculations.MaximumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dariusr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -620,7 +627,8 @@
               "damage_type_source": "spell_dariusr_tooltip <trueDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "recast_max",
@@ -669,7 +677,8 @@
               "damage_type_source": "spell_dariusr_tooltip <trueDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

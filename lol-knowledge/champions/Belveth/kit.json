@@ -102,7 +102,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -153,7 +154,8 @@
               "source": "Characters/Belveth/Spells/BelvethWAbility/BelvethW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -226,7 +228,8 @@
           ],
           "applies_on_hit": true,
           "on_hit_effectiveness": 0.12,
-          "channel_duration": 1.5
+          "channel_duration": 1.5,
+          "aoe": false
         },
         {
           "id": "per_slash_max",
@@ -279,7 +282,8 @@
           ],
           "applies_on_hit": true,
           "on_hit_effectiveness": 0.24,
-          "channel_duration": 1.5
+          "channel_duration": 1.5,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -371,7 +375,8 @@
               "source": "Characters/Belveth/Spells/BelvethRAbility/BelvethR.mSpellCalculations.FinalOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "explosion",
@@ -437,7 +442,8 @@
               "source": "Characters/Belveth/Spells/BelvethRAbility/BelvethR · DataValues.MissingHealthDamage × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_belvethr_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

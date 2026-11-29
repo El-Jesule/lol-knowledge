@@ -64,7 +64,8 @@
               "source": "Characters/Kayn/Spells/KaynQAbility/KaynQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "game_spell_kayn_q_main_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "darkin_hit",
@@ -134,7 +135,8 @@
               "source": "Characters/Kayn/Spells/KaynQAbility/KaynQ · mSpellCalculations.DarkinPercentDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "game_spell_kayn_q_main_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -185,7 +187,8 @@
               "source": "Characters/Kayn/Spells/KaynWAbility/KaynW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "game_spell_kayn_w_maintext_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -256,7 +259,8 @@
               "source": "Characters/Kayn/Spells/KaynRAbility/KaynR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kayn_r_main_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "darkin",
@@ -302,7 +306,8 @@
               "source": "Characters/Kayn/Spells/KaynRAbility/KaynR · mSpellCalculations.SlayerDamage × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_kayn_r_main_0 <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

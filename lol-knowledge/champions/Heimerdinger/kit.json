@@ -81,7 +81,13 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerQAbility/HeimerdingerQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true,
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_shots",
+            "default_hits": 1
+          }
         },
         {
           "id": "turret_beam",
@@ -122,12 +128,19 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerQAbility/HeimerdingerQ.mSpellCalculations.DamageBeam (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerq_tooltipextendedbelowline <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true,
+          "pet": {
+            "name": "Torreta H-28 G",
+            "hits_input": "turret_beams",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Vida/resistencias de la torreta y recarga de kits"
+        "Vida/resistencias de la torreta y recarga de kits",
+        "Cadencia de la torreta no modelada; --input turret_shots/turret_beams declara los impactos"
       ]
     },
     "W": {
@@ -173,7 +186,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerWAbility/HeimerdingerW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "all_rockets",
@@ -214,7 +228,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerWAbility/HeimerdingerW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -265,7 +280,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerEAbility/HeimerdingerE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingere_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -327,7 +343,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerRAbility/HeimerdingerR.mSpellCalculations.QUltDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "rq_beam",
@@ -366,7 +383,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerRAbility/HeimerdingerR.mSpellCalculations.QUltDamageBeam (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "rw_rocket",
@@ -405,7 +423,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerRAbility/HeimerdingerR.mSpellCalculations.WUltDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "rw_total",
@@ -444,7 +463,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerRAbility/HeimerdingerR.mSpellCalculations.WUltTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "re_bounce",
@@ -483,7 +503,8 @@
               "source": "Characters/Heimerdinger/Spells/HeimerdingerRAbility/HeimerdingerR.mSpellCalculations.EUltDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_heimerdingerr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

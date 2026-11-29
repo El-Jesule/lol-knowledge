@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -32,6 +33,16 @@ KIT = load_kit(ROOT, "Zaahen")
 RANKS = {"Q": 5, "W": 1, "E": 5, "R": 3}
 CRIT = CritBase(F(2), Label.DERIVED, "test record")
 BORK = load_items(ROOT, ["3153"])[0]
+
+
+def with_undeclared_case(kit, slot, case_id):
+    """Copy of ``kit`` whose case drops ``aoe``/``max_targets`` (legacy metadata)."""
+    ability = kit.ability(slot)
+    cases = tuple(
+        replace(case, aoe=None, max_targets=None) if case.id == case_id else case
+        for case in ability.cases
+    )
+    return replace(kit, abilities={**kit.abilities, slot: replace(ability, cases=cases)})
 
 
 def vamp(stat_id, value, label=Label.OFFICIAL):
@@ -207,8 +218,18 @@ def test_the_life_steal_label_reaches_the_healing():
 
 @pytest.mark.parametrize("kind", ["minion", "monster"])
 def test_omnivamp_on_abilities_against_minions_and_monsters_is_pending(kind):
+    # A kit that still omits aoe/max_targets cannot resolve the 33% rule: heal at 100% and mark it.
+    kit = with_undeclared_case(KIT, "R", "slam")
     sheet = attacker((), [vamp("omnivamp", "0.1")])
-    outcome = run(sheet, "attack, R", target(kind))
+    outcome = evaluate_rotation(
+        kit,
+        sheet,
+        RANKS,
+        target(kind),
+        parse_steps("attack, R"),
+        CRIT,
+        holder_range="melee",
+    )
     attack, ability = outcome.steps[0].parts[0], outcome.steps[1].parts[0]
     assert attack.healing.label is Label.DERIVED and attack.healing.notes == ()
     assert ability.healing.amount == ability.damage * F("0.1")
@@ -217,6 +238,18 @@ def test_omnivamp_on_abilities_against_minions_and_monsters_is_pending(kind):
         f"omnivamp against a {kind} is 33% for pets, damage over time and area spells; "
         "the kit does not say which, healed at 100%",
     )
+
+
+@pytest.mark.parametrize("kind", ["minion", "monster"])
+def test_omnivamp_on_declared_single_target_abilities_is_resolved(kind):
+    # MEC-17 declares Zaahen Q.first_hit as aoe=false, so no 33% ambiguity remains.
+    sheet = attacker((), [vamp("omnivamp", "0.1")])
+    outcome = run(sheet, "attack, Q.first_hit", target(kind))
+    ability = outcome.steps[1].parts[0]
+    assert ability.aoe is False
+    assert ability.healing.amount == ability.damage * F("0.1")
+    assert ability.healing.label is Label.DERIVED
+    assert ability.healing.notes == ()
 
 
 def test_omnivamp_on_abilities_needs_the_target_kind():

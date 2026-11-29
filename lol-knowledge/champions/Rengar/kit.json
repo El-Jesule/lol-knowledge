@@ -114,7 +114,8 @@
               "source": "Characters/Rengar/Spells/RengarQAbility/RengarQ.mSpellCalculations.QTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengarq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered",
@@ -182,7 +183,8 @@
               "source": "Characters/Rengar/Spells/RengarQAbility/RengarQ.mSpellCalculations.EmpoweredQTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengarq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -249,7 +251,8 @@
               "source": "Characters/Rengar/Spells/RengarWAbility/RengarW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengarw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "empowered",
@@ -303,7 +306,8 @@
               "source": "Characters/Rengar/Spells/RengarWAbility/RengarW.mSpellCalculations.TotalDamageEmpowered (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengarw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -383,7 +387,8 @@
               "source": "Characters/Rengar/Spells/RengarEAbility/RengarE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengare_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered",
@@ -437,7 +442,8 @@
               "source": "Characters/Rengar/Spells/RengarEAbility/RengarE.mSpellCalculations.TotalEmpoweredDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengare_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -489,7 +495,8 @@
               "source": "Characters/Rengar/Spells/RengarRAbility/RengarR.mSpellCalculations.BonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rengarr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

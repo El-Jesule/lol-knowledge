@@ -50,12 +50,19 @@
               "source": "Characters/Zyra/Spells/ZyraPAbility/ZyraP.mSpellCalculations.PlantDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "game_buff_tooltip_zyrap <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true,
+          "pet": {
+            "name": "Planta",
+            "hits_input": "plant_attacks",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Generación de semillas (SeedCooldown), daño reducido por plantas múltiples y bonificación a monstruos"
+        "Generación de semillas (SeedCooldown), daño reducido por plantas múltiples y bonificación a monstruos",
+        "Número de ataques de plantas con --input plant_attacks (1 por defecto)"
       ]
     },
     "Q": {
@@ -101,7 +108,8 @@
               "source": "Characters/Zyra/Spells/ZyraQAbility/ZyraQ.mSpellCalculations.InitialDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zyraq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -161,7 +169,8 @@
               "source": "Characters/Zyra/Spells/ZyraEAbility/ZyraE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zyrae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -229,7 +238,8 @@
               "source": "Characters/Zyra/Spells/ZyraRAbility/ZyraR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zyrar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

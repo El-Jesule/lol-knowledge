@@ -30,6 +30,7 @@ from .duel_report import to_dict as duel_to_dict
 from .errors import DamageInputError, KitError, RotationError, StatsError
 from .kit import load_kit, passive_contributions
 from .loadout import LoadoutError, assemble_stat_sheet, resolve_crit_base
+from .map_buffs import ResolvedBuff, buff_notes, buffs_to_dict, parse_buffs
 from .optimizer import (
     OBJECTIVES,
     SCENARIOS,
@@ -207,6 +208,43 @@ def _parse_assumptions_dict(params: Mapping[str, Any]) -> dict[str, str]:
     if not isinstance(raw, Mapping):
         raise ContractInputError("invalid_input", "parameter 'assume' must be a JSON object")
     return {str(k): str(v) for k, v in raw.items()}
+
+
+def _parse_buffs_param(params: Mapping[str, Any]) -> tuple[ResolvedBuff, ...]:
+    """Validate the optional ``buffs`` list (``"id[=stacks]"`` strings or ``{id, stacks}``)."""
+    raw = params.get("buffs")
+    if raw is None:
+        return ()
+    if isinstance(raw, (str, bytes)) or not isinstance(raw, Sequence):
+        raise ContractInputError("invalid_input", "parameter 'buffs' must be a JSON array")
+    tokens: list[str] = []
+    for index, item in enumerate(raw):
+        if isinstance(item, str):
+            tokens.append(item)
+            continue
+        if isinstance(item, Mapping):
+            buff_id = item.get("id")
+            if not isinstance(buff_id, str) or not buff_id.strip():
+                raise ContractInputError(
+                    "invalid_input", f"buffs[{index}].id must be a non-empty string"
+                )
+            stacks = item.get("stacks")
+            if stacks is None:
+                tokens.append(buff_id)
+                continue
+            if isinstance(stacks, bool) or not isinstance(stacks, int):
+                raise ContractInputError(
+                    "invalid_input", f"buffs[{index}].stacks must be an integer"
+                )
+            tokens.append(f"{buff_id}={stacks}")
+            continue
+        raise ContractInputError(
+            "invalid_input", f"buffs[{index}] must be a string or an object with 'id'"
+        )
+    try:
+        return parse_buffs(tokens)
+    except StatsError as exc:
+        raise ContractInputError("invalid_input", f"buffs: {exc}") from exc
 
 
 def _build_sheet_for_contract(
@@ -557,6 +595,7 @@ def _handle_stats(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     ranks = _parse_ranks_dict(params)
     inputs = _parse_inputs_dict(params)
     assumptions_map = _parse_assumptions_dict(params)
+    buffs = _parse_buffs_param(params)
     issues = load_issues(root)
     derived = load_records(root)
     kit = load_kit(root, champ.id)
@@ -589,8 +628,9 @@ def _handle_stats(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": weakest_lbl.value,
         "assumptions": [f"{k}={v}" for k, v in assumptions_map.items()],
-        "not_modelled": [*sheet.pending_effects, *warnings],
+        "not_modelled": [*sheet.pending_effects, *warnings, *buff_notes(buffs)],
         "result": payload,
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -609,6 +649,7 @@ def _handle_ability(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     inputs = _parse_inputs_dict(params)
     assumptions_map = _parse_assumptions_dict(params)
     target_count = _optional_int(params, "target_count", 1) or 1
+    buffs = _parse_buffs_param(params)
     issues = load_issues(root)
     derived = load_records(root)
     kit = load_kit(root, champ.id)
@@ -661,8 +702,9 @@ def _handle_ability(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": outcome.label.value,
         "assumptions": [f"{k}={v}" for k, v in assumptions_map.items()],
-        "not_modelled": [*outcome.not_modelled, *warnings],
+        "not_modelled": [*outcome.not_modelled, *warnings, *buff_notes(buffs)],
         "result": payload,
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -681,6 +723,7 @@ def _handle_rotation(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     timeline = bool(params.get("timeline", False))
     target_count = _optional_int(params, "target_count", 1) or 1
     crit_mode = str(params.get("crit_mode", "explicit"))
+    buffs = _parse_buffs_param(params)
     holder_range, inferred_assumptions = _infer_holder_range(champ, params.get("attacker_range"))
     issues = load_issues(root)
     derived = load_records(root)
@@ -764,8 +807,9 @@ def _handle_rotation(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": outcome.label.value,
         "assumptions": [*inferred_assumptions, *(f"{k}={v}" for k, v in assumptions_map.items())],
-        "not_modelled": [*outcome.notes, *warnings],
+        "not_modelled": [*outcome.notes, *warnings, *buff_notes(buffs)],
         "result": payload,
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -856,6 +900,7 @@ def _handle_survive(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     assumptions_map = _parse_assumptions_dict(params)
     timeline = bool(params.get("timeline", False))
     allow_illegal = bool(params.get("allow_illegal_build", False))
+    buffs = _parse_buffs_param(params)
     issues = load_issues(root)
     derived = load_records(root)
     kit = load_kit(root, champ.id)
@@ -937,8 +982,9 @@ def _handle_survive(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": outcome.label.value,
         "assumptions": [f"{k}={v}" for k, v in assumptions_map.items()],
-        "not_modelled": [*outcome.notes, *warnings],
+        "not_modelled": [*outcome.notes, *warnings, *buff_notes(buffs)],
         "result": payload,
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -1046,6 +1092,7 @@ def _handle_duel(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
             missing_fields=missing,
         )
     allow_illegal = bool(params.get("allow_illegal_build", False))
+    buffs = _parse_buffs_param(params)
     mode = str(params.get("mode", DEFAULT_DUEL_MODE))
     tie_break = str(params.get("tie_break", DEFAULT_DUEL_TIE_BREAK))
     crit_mode = str(params.get("crit_mode", "explicit"))
@@ -1081,8 +1128,9 @@ def _handle_duel(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": outcome.label.value,
         "assumptions": [*assump_a, *assump_b],
-        "not_modelled": [*outcome.notes, *warn_a, *warn_b],
+        "not_modelled": [*outcome.notes, *warn_a, *warn_b, *buff_notes(buffs)],
         "result": duel_to_dict(outcome),
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -1250,6 +1298,7 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
     issues = load_issues(root)
     derived = load_records(root)
     assumptions_map = _parse_assumptions_dict(params)
+    buffs = _parse_buffs_param(params)
     inputs = _parse_inputs_dict(params)
     allow_illegal = bool(params.get("allow_illegal_build", False))
     damage_mix = _optional_fraction(params, "damage_mix_physical")
@@ -1447,8 +1496,9 @@ def _handle_optimize(params: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "result_label": "Calculado",
         "weakest_input_label": outcome.label.value,
         "assumptions": [*inferred_assumptions, *(f"{k}={v}" for k, v in assumptions_map.items())],
-        "not_modelled": [*outcome.notes, *extra_warnings],
+        "not_modelled": [*outcome.notes, *extra_warnings, *buff_notes(buffs)],
         "result": payload,
+        "buffs": buffs_to_dict(buffs),
     }
 
 
@@ -1543,6 +1593,7 @@ def execute_request(request: Mapping[str, Any], root: Path) -> dict[str, Any]:
         "inputs": dict(params),
         "assumptions": data["assumptions"],
         "not_modelled": data["not_modelled"],
+        "buffs": list(data.get("buffs") or []),
         "result": data["result"],
         "explanation_contract": dict(EXPLANATION_CONTRACT),
     }

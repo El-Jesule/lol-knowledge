@@ -20,7 +20,9 @@
             {
               "calculation": "BasicAttackDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "backstab_e",
@@ -29,7 +31,9 @@
             {
               "calculation": "ShivDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "backstab_e_execute",
@@ -38,7 +42,9 @@
             {
               "calculation": "ShivDamageExecute"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -56,7 +62,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -74,7 +82,14 @@
             {
               "calculation": "STDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'single' indica objetivo único",
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         },
         {
           "id": "aoe",
@@ -83,11 +98,19 @@
             {
               "calculation": "AoEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'aoe' indica área",
+          "pet": {
+            "name": "Caja sorpresa",
+            "hits_input": "box_procs",
+            "default_hits": 1
+          }
         }
       ],
       "not_modelled": [
-        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)"
+        "Miedo en área, daño adicional a monstruos (MonsterBonusDamage) y duración de trampa (TrapDuration)",
+        "Procs de la caja con --input box_procs; ataques del clon no modelados"
       ],
       "cc_effects": [
         {
@@ -109,7 +132,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "execute",
@@ -118,7 +143,9 @@
             {
               "calculation": "TotalExecuteDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -136,7 +163,9 @@
             {
               "calculation": "ExplosionTotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'explosion' indica área"
         },
         {
           "id": "box_single",
@@ -145,7 +174,9 @@
             {
               "calculation": "STDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'box_single' indica objetivo único"
         },
         {
           "id": "box_aoe",
@@ -154,7 +185,9 @@
             {
               "calculation": "AoEDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'box_aoe' indica área"
         }
       ],
       "not_modelled": [

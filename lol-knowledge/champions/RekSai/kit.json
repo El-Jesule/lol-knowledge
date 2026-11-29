@@ -81,7 +81,8 @@
               "source": "Characters/RekSai/Spells/RekSaiQAbility/RekSaiQ.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksaiq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "burrowed",
@@ -136,7 +137,8 @@
               "source": "Characters/RekSai/Spells/RekSaiQAbility/RekSaiQ.mSpellCalculations.BurrowDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksaiqburrowed_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -203,7 +205,8 @@
               "source": "Characters/RekSai/Spells/RekSaiWAbility/RekSaiW.mSpellCalculations.UnburrowDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksaiwburrowed_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -267,7 +270,8 @@
               "source": "Characters/RekSai/Spells/RekSaiEAbility/RekSaiE.mSpellCalculations.BaseDamageCalculation (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksaie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "bite_max_fury",
@@ -317,7 +321,8 @@
               "source": "Characters/RekSai/Spells/RekSaiEAbility/RekSaiE.mSpellCalculations.EmpoweredDamageCalculation (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksaie_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -395,7 +400,8 @@
               "source": "Characters/RekSai/Spells/RekSaiRAbility/RekSaiR · DataValues.PercentHealthDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_reksair_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

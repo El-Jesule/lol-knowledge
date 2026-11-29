@@ -144,7 +144,8 @@
               "source": "Characters/Shen/Spells/ShenQAbility/ShenQ · mSpellCalculations.BasePercentHealth % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shenq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "empowered_hit",
@@ -229,7 +230,8 @@
               "source": "Characters/Shen/Spells/ShenQAbility/ShenQ · mSpellCalculations.EmpPercentHealth % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shenq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -319,7 +321,8 @@
               "source": "Characters/Shen/Spells/ShenEAbility/ShenE.mSpellCalculations.TauntDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_shene_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

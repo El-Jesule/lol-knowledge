@@ -68,7 +68,8 @@
               "source": "Characters/Diana/Spells/DianaPassiveAbility/DianaPassive.mSpellCalculations.CleaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -188,7 +189,8 @@
               "source": "Characters/Diana/Spells/DianaQAbility/DianaQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -239,7 +241,8 @@
               "source": "Characters/Diana/Spells/DianaOrbsAbility/DianaOrbs.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianaorbs_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "all_orbs",
@@ -289,7 +292,8 @@
               "source": "Characters/Diana/Spells/DianaOrbsAbility/DianaOrbs.mSpellCalculations.TotalMaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianaorbs_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -393,7 +397,8 @@
               "source": "Characters/Diana/Spells/DianaTeleportAbility/DianaTeleport.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianateleport_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -442,7 +447,8 @@
               "source": "Characters/Diana/Spells/DianaRAbility/DianaR.mSpellCalculations.RExplosionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "extra_champ",
@@ -481,7 +487,8 @@
               "source": "Characters/Diana/Spells/DianaRAbility/DianaR.mSpellCalculations.RMultihitAmplification (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max_champs",
@@ -529,7 +536,8 @@
               "source": "Characters/Diana/Spells/DianaRAbility/DianaR.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_dianar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

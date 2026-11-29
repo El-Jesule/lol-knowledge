@@ -20,7 +20,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -50,7 +52,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -89,7 +93,9 @@
             {
               "calculation": "E1Damage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "dash",
@@ -99,7 +105,9 @@
             {
               "calculation": "E2DamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -117,7 +125,9 @@
             {
               "calculation": "Cast1Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast_min",
@@ -127,7 +137,9 @@
             {
               "calculation": "Cast2DamageMin"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast_max",
@@ -137,7 +149,9 @@
             {
               "calculation": "Cast2DamageMax"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "recast_interval_seconds": {

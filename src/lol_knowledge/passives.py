@@ -145,19 +145,28 @@ def sheet_passive_effects(
             assert effect.stat is not None
             stacks = 1
             note = effect.condition
+            defaulted = False
             if effect.input_name is not None:
                 given = int_input(scenario, effect.input_name, minimum=0, maximum=effect.max_stacks)
                 if given is None:
-                    bound = f"0..{effect.max_stacks}" if effect.max_stacks is not None else ">=0"
-                    notes.append(
-                        f"passive P {effect.name}: pass --input {effect.input_name}=<{bound}> "
-                        "to include in stats"
-                    )
-                    continue
+                    if effect.input_default is None:
+                        bound = (
+                            f"0..{effect.max_stacks}" if effect.max_stacks is not None else ">=0"
+                        )
+                        notes.append(
+                            f"passive P {effect.name}: pass --input "
+                            f"{effect.input_name}=<{bound}> to include in stats"
+                        )
+                        continue
+                    given = effect.input_default
+                    defaulted = True
+                    note = f"scenario: {effect.input_name}={given} (default)"
+                else:
+                    note = f"scenario: {effect.input_name}={given}"
                 stacks = given
-                note = f"scenario: {effect.input_name}={stacks}"
             if stacks == 0:
-                notes.append(f"passive P {effect.name}: 0 stacks ({effect.input_name}=0)")
+                suffix = ", default" if defaulted else ""
+                notes.append(f"passive P {effect.name}: 0 stacks ({effect.input_name}=0){suffix}")
                 continue
             try:
                 per_unit = evaluate_formula(
@@ -201,11 +210,13 @@ def sheet_passive_effects(
                 continue
             given = int_input(scenario, effect.input_name, minimum=0, maximum=effect.max_stacks)
             if given is None:
-                notes.append(
-                    f"passive P {effect.name}: combat stacking (pass --input "
-                    f"{effect.input_name}=0..{effect.max_stacks} to include in stats)"
-                )
-                continue
+                if effect.input_default is None:
+                    notes.append(
+                        f"passive P {effect.name}: combat stacking (pass --input "
+                        f"{effect.input_name}=0..{effect.max_stacks} to include in stats)"
+                    )
+                    continue
+                given = effect.input_default
             if given == 0:
                 notes.append(f"passive P {effect.name}: 0 stacks ({effect.input_name}=0)")
                 continue

@@ -122,7 +122,8 @@
               "source": "Characters/Yuumi/Spells/YuumiQAbility/YuumiQ.mSpellCalculations.TotalMissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "empowered",
@@ -164,7 +165,8 @@
               "source": "Characters/Yuumi/Spells/YuumiQAbility/YuumiQ.mSpellCalculations.TotalMissileDamageEmpowered (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "ally_on_hit",
@@ -206,7 +208,8 @@
               "source": "Characters/Yuumi/Spells/YuumiQAbility/YuumiQ.mSpellCalculations.OnHitDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yuumimagicmissile_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -365,7 +368,8 @@
               "source": "Characters/Yuumi/Spells/YuumiRAbility/YuumiR.mSpellCalculations.TotalMissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_yuumir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

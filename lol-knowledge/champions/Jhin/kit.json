@@ -66,7 +66,8 @@
               "source": "Characters/Jhin/Spells/JhinPassiveAbility/JhinPassive · mSpellCalculations.FourthShotExecutePercent × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "fourth_shot_total",
@@ -151,7 +152,8 @@
               "source": "Characters/Jhin/Spells/JhinPassiveAbility/JhinPassive · 0,75 × (2 + crit_damage_bonus) × DA total + mSpellCalculations.FourthShotExecutePercent × vida faltante (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -222,7 +224,8 @@
               "source": "Characters/Jhin/Spells/JhinQAbility/JhinQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -273,7 +276,8 @@
               "source": "Characters/Jhin/Spells/JhinWAbility/JhinW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -357,7 +361,8 @@
               "source": "Characters/Jhin/Spells/JhinEAbility/JhinE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhine_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -406,7 +411,8 @@
               "source": "Characters/Jhin/Spells/JhinRAbility/JhinR.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "shot_max",
@@ -463,7 +469,8 @@
               "source": "Characters/Jhin/Spells/JhinRAbility/JhinR.mSpellCalculations.MaxIncreaseCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jhinr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

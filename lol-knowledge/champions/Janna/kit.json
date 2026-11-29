@@ -89,7 +89,8 @@
               "source": "Characters/Janna/Spells/HowlingGaleAbility/HowlingGale.mSpellCalculations.MinimumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_howlinggale_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -168,7 +169,8 @@
               "source": "Characters/Janna/Spells/HowlingGaleAbility/HowlingGale.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_howlinggale_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -251,7 +253,8 @@
               "source": "Characters/Janna/Spells/SowTheWindAbility/SowTheWind · mSpellCalculations.TotalDamage + 30 % velocidad de movimiento adicional (Empuje) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sowthewind_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

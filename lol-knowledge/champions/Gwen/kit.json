@@ -69,7 +69,8 @@
               "source": "Characters/Gwen/Spells/GwenPAbility/GwenP · PercentHealth1000Cuts × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwenp_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -174,7 +175,8 @@
               "source": "Characters/Gwen/Spells/GwenQAbility/GwenQ.mSpellCalculations.MiniSwipeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwenq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "final_snip",
@@ -215,7 +217,8 @@
               "source": "Characters/Gwen/Spells/GwenQAbility/GwenQ.mSpellCalculations.FinalSwipeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwenq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "full_4_stacks",
@@ -396,7 +399,8 @@
               "source": "Characters/Gwen/Spells/GwenQAbility/GwenQ.mSpellCalculations.FinalSwipeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwenq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -450,7 +454,8 @@
               "source": "Characters/Gwen/Spells/GwenEAbility/GwenE.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwene_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -521,7 +526,8 @@
               "source": "Characters/Gwen/Spells/GwenRAbility/GwenR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gwenr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "cast2",
@@ -570,7 +576,8 @@
               "damage_type_source": "spell_gwenr_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         },
         {
           "id": "cast3",
@@ -619,7 +626,8 @@
               "damage_type_source": "spell_gwenr_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],

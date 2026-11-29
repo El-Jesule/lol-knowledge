@@ -20,7 +20,9 @@
             {
               "calculation": "PassiveBonusMissileDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -58,7 +60,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "subsequent",
@@ -67,7 +71,9 @@
             {
               "calculation": "SubsequentDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "total",
@@ -76,7 +82,9 @@
             {
               "calculation": "TotalDamageTT"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -94,7 +102,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "subsequent",
@@ -103,7 +113,9 @@
             {
               "calculation": "SubsequentDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -143,7 +155,9 @@
             {
               "calculation": "Damage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "area_dps",
@@ -152,7 +166,9 @@
             {
               "calculation": "AreaDamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'area_dps' indica área"
         }
       ],
       "not_modelled": [
@@ -178,7 +194,9 @@
             {
               "calculation": "UltFlatDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "ult_per_stack",
@@ -187,7 +205,9 @@
             {
               "calculation": "UltStackDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "overwhelm_base",
@@ -196,7 +216,9 @@
             {
               "calculation": "PassiveFlatDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "overwhelm_per_stack",
@@ -205,7 +227,9 @@
             {
               "calculation": "PassiveStackDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

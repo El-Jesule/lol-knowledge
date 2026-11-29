@@ -111,7 +111,8 @@
               "source": "Characters/Jax/Spells/JaxQAbility/JaxQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxleapstrike_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -160,7 +161,8 @@
               "source": "Characters/Jax/Spells/JaxWAbility/JaxW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxempowertwo_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -236,7 +238,8 @@
               "source": "Characters/Jax/Spells/JaxEAbility/JaxE · DataValues.PercentHealthDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxcounterstrike_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -311,7 +314,8 @@
               "source": "Characters/Jax/Spells/JaxEAbility/JaxE · MaxPercentHealthDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxcounterstrike_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -401,7 +405,8 @@
               "source": "Characters/Jax/Spells/JaxRAbility/JaxR.mSpellCalculations.OnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxrapexform_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "active",
@@ -440,7 +445,8 @@
               "source": "Characters/Jax/Spells/JaxRAbility/JaxR.mSpellCalculations.SwingDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_jaxrapexform_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

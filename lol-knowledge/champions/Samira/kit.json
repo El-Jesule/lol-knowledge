@@ -69,7 +69,8 @@
               "source": "Characters/Samira/Spells/SamiraPassiveAbility/SamiraPassive.mSpellCalculations.BonusMeleeDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samirapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "melee_max",
@@ -133,7 +134,8 @@
               "source": "Characters/Samira/Spells/SamiraPassiveAbility/SamiraPassive.mSpellCalculations.EmpoweredMeleeDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samirapassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -222,7 +224,8 @@
             }
           ],
           "can_crit": true,
-          "crit_bonus_multiplier": 0.5
+          "crit_bonus_multiplier": 0.5,
+          "aoe": true
         },
         {
           "id": "crit",
@@ -318,7 +321,8 @@
               "source": "Characters/Samira/Spells/SamiraQAbility/SamiraQ.mSpellCalculations.CriticalDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samiraq_tooltipextendedbelowline <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -369,7 +373,8 @@
               "source": "Characters/Samira/Spells/SamiraWAbility/SamiraW.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samiraw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "both_slashes",
@@ -445,7 +450,8 @@
               "source": "Characters/Samira/Spells/SamiraWAbility/SamiraW.mSpellCalculations.DamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samiraw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -496,7 +502,8 @@
               "source": "Characters/Samira/Spells/SamiraEAbility/SamiraE.mSpellCalculations.DashDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_samirae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -568,7 +575,8 @@
               "damage_type_source": "spell_samirar_tooltip <physicalDamage>"
             }
           ],
-          "can_crit": true
+          "can_crit": true,
+          "aoe": true
         },
         {
           "id": "full_10_shots",
@@ -906,7 +914,8 @@
             }
           ],
           "can_crit": true,
-          "channel_duration": 2
+          "channel_duration": 2,
+          "aoe": true
         }
       ],
       "passive_stats": [],

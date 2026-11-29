@@ -91,7 +91,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenQAbility/ZaahenQ.mSpellCalculations.InitialDamage (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -139,13 +140,14 @@
               "damage_type_source": "spell_zaahenq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
       "not_modelled": [
         "El daño del propio ataque básico: se suma aparte",
-        "Daño contra monstruos (MonsterDamagePercent) y curación"
+        "Daño contra monstruos (MonsterDamagePercent): Pendiente de verificación, el valor no consta en Data Dragon 16.23.1 ni en el kit publicado"
       ],
       "active_effects": [
         {
@@ -275,7 +277,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenWAbility/ZaahenW.mSpellCalculations.SecondaryDamage (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -324,7 +327,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenEAbility/ZaahenE.mSpellCalculations.BaseDamageCalc (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahene_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "edge",
@@ -401,12 +405,13 @@
               "source": "Characters/Zaahen/Spells/ZaahenEAbility/ZaahenE · DataValues.PercentHPDamage × vida máxima del objetivo (texto del tooltip) (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahene_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico"
+        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico (Pendiente de verificación: valores del bin 16.23 no presentes en Data Dragon)"
       ]
     },
     "R": {
@@ -450,7 +455,8 @@
               "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.mSpellCalculations.DamageEndCalc (16.20.8248524+branch.releases-16-20.content.release)",
               "damage_type_source": "spell_zaahenr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [
@@ -470,7 +476,7 @@
         }
       ],
       "not_modelled": [
-        "Reducción de daño durante el lanzamiento y curación"
+        "La curación de R solo cuenta el daño infligido a campeones enemigos (texto oficial); se declara con target_kind champion"
       ],
       "active_effects": [
         {
@@ -488,14 +494,15 @@
         },
         {
           "id": "r_damage_heal",
-          "name": "R (curación % daño infligido)",
+          "name": "R (curación % daño infligido a campeones)",
           "kind": "damage_dealt_heal",
           "formula": {
             "op": "constant",
             "value": 33
           },
           "label": "Derivado",
-          "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.DataValues.HealPercent (16.20.8248524+branch.releases-16-20.content.release)"
+          "source": "Characters/Zaahen/Spells/ZaahenRAbility/ZaahenR.DataValues.HealPercent (16.20.8248524+branch.releases-16-20.content.release); DataValues.HealPercent × daño a campeones (tooltip: restaura vida del daño infligido a campeones enemigos)",
+          "target_kind": "champion"
         }
       ]
     }

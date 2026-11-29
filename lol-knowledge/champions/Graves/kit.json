@@ -59,7 +59,8 @@
               "source": "Characters/Graves/Spells/GravesPassiveAbility/GravesPassive.mSpellCalculations.SingleBulletDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravespassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "four_pellets",
@@ -160,7 +161,8 @@
               "source": "Characters/Graves/Spells/GravesPassiveAbility/GravesPassive · mSpellCalculations.SingleBulletDamage + 3 × mSpellCalculations.MultiBulletDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravespassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "six_pellets_crit",
@@ -316,7 +318,8 @@
               "source": "Characters/Graves/Spells/GravesPassiveAbility/GravesPassive · (SingleBulletDamage + 5 × MultiBulletDamage) × (1 + CritDamageMult) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravespassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -367,7 +370,8 @@
               "source": "Characters/Graves/Spells/GravesQLineSpellAbility/GravesQLineSpell.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravesqlinespell_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "detonation",
@@ -414,7 +418,8 @@
               "source": "Characters/Graves/Spells/GravesQLineSpellAbility/GravesQLineSpell.mSpellCalculations.TotalDetonationDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravesqlinespell_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -465,7 +470,8 @@
               "source": "Characters/Graves/Spells/GravesSmokeGrenadeAbility/GravesSmokeGrenade.mSpellCalculations.ImpactDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gravessmokegrenade_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -565,7 +571,8 @@
               "source": "Characters/Graves/Spells/GravesChargeShotAbility/GravesChargeShot.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_graveschargeshot_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "cone",
@@ -604,7 +611,8 @@
               "source": "Characters/Graves/Spells/GravesChargeShotAbility/GravesChargeShot.mSpellCalculations.FalloffDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_graveschargeshot_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

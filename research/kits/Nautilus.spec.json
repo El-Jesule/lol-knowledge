@@ -20,7 +20,9 @@
             {
               "calculation": "TotalDamageTooltip"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -51,7 +53,9 @@
             {
               "calculation": "QDamageCalc"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -69,7 +73,9 @@
             {
               "calculation": "DotDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -98,7 +104,9 @@
             {
               "calculation": "DamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -116,7 +124,9 @@
             {
               "calculation": "PrimaryTargetDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "nombre de caso 'primary' indica objetivo único"
         },
         {
           "id": "secondary",
@@ -125,7 +135,9 @@
             {
               "calculation": "SecondaryTargetDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

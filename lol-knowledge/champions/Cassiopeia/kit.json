@@ -64,7 +64,8 @@
               "source": "Characters/Cassiopeia/Spells/CassiopeiaQAbility/CassiopeiaQ.mSpellCalculations.TooltipTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_cassiopeiaq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -137,7 +138,8 @@
               "source": "Characters/Cassiopeia/Spells/CassiopeiaWAbility/CassiopeiaW.mSpellCalculations.DamagePerSecond (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_cassiopeiaw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -201,7 +203,8 @@
               "source": "Characters/Cassiopeia/Spells/CassiopeiaEAbility/CassiopeiaE.mSpellCalculations.BasicDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_cassiopeiae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "poisoned",
@@ -290,7 +293,8 @@
               "source": "Characters/Cassiopeia/Spells/CassiopeiaEAbility/CassiopeiaE.mSpellCalculations.BonusPoisonedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_cassiopeiae_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -368,7 +372,8 @@
               "source": "Characters/Cassiopeia/Spells/CassiopeiaRAbility/CassiopeiaR.mSpellCalculations.RDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_cassiopeiar_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

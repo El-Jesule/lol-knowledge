@@ -39,6 +39,7 @@ from .errors import (
 )
 from .kit import load_kit, passive_contributions
 from .loadout import assemble_stat_sheet, check_item_legality, resolve_crit_base
+from .map_buffs import ResolvedBuff, buff_notes, buffs_to_dict, parse_buffs
 from .mcp_server import MCPServer
 from .optimizer import (
     OBJECTIVES,
@@ -192,6 +193,7 @@ def _add_stats_parser(subparsers: argparse._SubParsersAction) -> None:
         help="Scenario input for conditional or stacking runes (e.g. game_minutes=20).",
     )
     _add_build_option(stats)
+    _add_buff_option(stats)
     stats.add_argument(
         "--root", type=Path, default=Path("."), help="Project root (default: current directory)."
     )
@@ -246,8 +248,35 @@ def _add_ability_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     _add_target_options(ability)
     _add_build_option(ability)
+    _add_buff_option(ability)
     ability.add_argument("--root", type=Path, default=Path("."))
     ability.add_argument("--json", action="store_true", help="Print a JSON report.")
+
+
+def _add_buff_option(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--buff",
+        action="append",
+        default=[],
+        metavar="ID[=STACKS]",
+        help=(
+            "Declared neutral Rift buff (MEC-32), repeatable: infernal, mountain, ocean, cloud, "
+            "hextech, chemtech, infernal_soul, mountain_soul, ocean_soul, cloud_soul, "
+            "hextech_soul, chemtech_soul, elder, baron, blue_buff or red_buff, optionally "
+            "with stacks (e.g. --buff infernal=2). Patch 16.23 amplifiers are Pendiente de "
+            "verificación: the buff is validated and reported, not applied."
+        ),
+    )
+
+
+def _parse_buff_args(args: argparse.Namespace) -> tuple[ResolvedBuff, ...]:
+    return parse_buffs(getattr(args, "buff", []))
+
+
+def _report_buffs(buffs: tuple[ResolvedBuff, ...]) -> None:
+    """Print the declaration notes to stderr (the JSON report carries ``buffs``)."""
+    for note in buff_notes(buffs):
+        print(f"note: {note}", file=sys.stderr)
 
 
 def _add_target_options(command: argparse.ArgumentParser) -> None:
@@ -525,6 +554,7 @@ def _add_rotation_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     _add_target_options(rotation)
     _add_build_option(rotation)
+    _add_buff_option(rotation)
     rotation.add_argument("--root", type=Path, default=Path("."))
     rotation.add_argument("--json", action="store_true", help="Print a JSON report.")
 
@@ -603,6 +633,7 @@ def _add_survive_parser(subparsers: argparse._SubParsersAction) -> None:
         "--input", action="append", default=[], metavar="NAME=VALUE", help="Scenario input."
     )
     _add_build_option(survive)
+    _add_buff_option(survive)
     survive.add_argument("--root", type=Path, default=Path("."))
     survive.add_argument("--json", action="store_true", help="Print a JSON report.")
 
@@ -702,6 +733,7 @@ def _add_duel_parser(subparsers: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Calculate even if a build breaks item legality or rune-page rules.",
     )
+    _add_buff_option(duel)
     duel.add_argument("--root", type=Path, default=Path("."))
     duel.add_argument("--json", action="store_true", help="Print a JSON report.")
 
@@ -1015,6 +1047,7 @@ def _add_optimize_parser(subparsers: argparse._SubParsersAction) -> None:
         ),
     )
     _add_build_option(opt)
+    _add_buff_option(opt)
     opt.add_argument("--root", type=Path, default=Path("."))
     opt.add_argument("--json", action="store_true", help="Print a JSON report.")
 
@@ -1414,6 +1447,7 @@ def _run_ability(args: argparse.Namespace) -> int:
         if slot in ranks and ranks[slot] != args.rank:
             raise StatsError(f"--learned {slot}={ranks[slot]} contradicts --rank {args.rank}")
         ranks[slot] = args.rank
+        buffs = _parse_buff_args(args)
         assumptions = _parse_assume(args.assume)
         inputs = {
             key: _number(value, f"--input {key}")
@@ -1465,9 +1499,12 @@ def _run_ability(args: argparse.Namespace) -> int:
         return 2
 
     if args.json:
-        print(json.dumps(ability_to_dict(outcome, sheet, target), indent=2, ensure_ascii=False))
+        report = ability_to_dict(outcome, sheet, target)
+        report["buffs"] = buffs_to_dict(buffs)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_ability_text(outcome, sheet, target))
+    _report_buffs(buffs)
     return 0
 
 
@@ -1481,6 +1518,7 @@ def _run_rotation(args: argparse.Namespace) -> int:
         steps = parse_steps(args.steps)
         ranks = _parse_ranks(args.learned)
         assumptions = _parse_assume(args.assume)
+        buffs = _parse_buff_args(args)
         inputs = {
             key: _number(value, f"--input {key}")
             for key, value in _pairs(args.input, "--input").items()
@@ -1559,9 +1597,11 @@ def _run_rotation(args: argparse.Namespace) -> int:
 
     if args.json:
         report = rotation_to_dict(outcome, sheet, target, crit_base, windows=win_secs)
+        report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_rotation_text(outcome, sheet, target, crit_base, windows=win_secs))
+    _report_buffs(buffs)
     return 0
 
 
@@ -1569,6 +1609,7 @@ def _run_stats(args: argparse.Namespace) -> int:
     root: Path = args.root
     try:
         assumptions = _parse_assume(args.assume)
+        buffs = _parse_buff_args(args)
         inputs = {
             key: _number(value, f"--input {key}")
             for key, value in _pairs(args.input, "--input").items()
@@ -1591,9 +1632,12 @@ def _run_stats(args: argparse.Namespace) -> int:
         return 2
 
     if args.json:
-        print(json.dumps(stats_to_dict(sheet), indent=2, ensure_ascii=False))
+        report = stats_to_dict(sheet)
+        report["buffs"] = buffs_to_dict(buffs)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_stats_text(sheet))
+    _report_buffs(buffs)
     return 0
 
 
@@ -1601,6 +1645,7 @@ def _run_survive(args: argparse.Namespace) -> int:
     root: Path = args.root
     try:
         assumptions = _parse_assume(args.assume)
+        buffs = _parse_buff_args(args)
         inputs = {
             key: _number(value, f"--input {key}")
             for key, value in _pairs(args.input, "--input").items()
@@ -1728,9 +1773,12 @@ def _run_survive(args: argparse.Namespace) -> int:
         return 2
 
     if args.json:
-        print(json.dumps(defense_to_dict(outcome, defender_sheet), indent=2, ensure_ascii=False))
+        report = defense_to_dict(outcome, defender_sheet)
+        report["buffs"] = buffs_to_dict(buffs)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_defense_text(outcome, defender_sheet))
+    _report_buffs(buffs)
     return 0
 
 
@@ -1830,6 +1878,7 @@ def _build_duel_fighter_cli(
 def _run_duel(args: argparse.Namespace) -> int:
     root: Path = args.root
     try:
+        buffs = _parse_buff_args(args)
         issues = load_issues(root)
         derived = load_records(root)
         max_duration = _number(args.max_duration, "--max-duration")
@@ -1852,9 +1901,12 @@ def _run_duel(args: argparse.Namespace) -> int:
         return 2
 
     if args.json:
-        print(json.dumps(duel_to_dict(outcome), indent=2, ensure_ascii=False))
+        report = duel_to_dict(outcome)
+        report["buffs"] = buffs_to_dict(buffs)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_duel_text(outcome))
+    _report_buffs(buffs)
     return 0
 
 
@@ -1865,6 +1917,7 @@ def _run_optimize(args: argparse.Namespace) -> int:
         issues = load_issues(root)
         derived = load_records(root)
         assumptions = _parse_assume(args.assume)
+        buffs = _parse_buff_args(args)
         inputs = {
             key: _number(value, f"--input {key}")
             for key, value in _pairs(args.input, "--input").items()
@@ -2117,9 +2170,12 @@ def _run_optimize(args: argparse.Namespace) -> int:
         return 2
 
     if args.json:
-        print(json.dumps(optimize_to_dict(outcome), indent=2, ensure_ascii=False))
+        report = optimize_to_dict(outcome)
+        report["buffs"] = buffs_to_dict(buffs)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(format_optimize_text(outcome))
+    _report_buffs(buffs)
     return 0
 
 

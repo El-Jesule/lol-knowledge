@@ -64,7 +64,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnQAbility/EvelynnQ.mSpellCalculations.MissileDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynnq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "bonus_proc",
@@ -105,7 +106,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnQAbility/EvelynnQ.mSpellCalculations.TotalBonusDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynnq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "spike",
@@ -147,7 +149,8 @@
               "damage_type_source": "spell_evelynnq_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -199,7 +202,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnWAbility/EvelynnW.mSpellCalculations.MonsterDamageTotalTOOLTIP (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynnw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -293,7 +297,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnEAbility/EvelynnE · BaseDamage + (PercentHealthBaseTOOLTIP %) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynne_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "empowered",
@@ -358,7 +363,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnEAbility/EvelynnE · EmpoweredDamage + (PercentHealthEmpoweredTOOLTIP %) × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynne_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -429,7 +435,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnRAbility/EvelynnR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynnr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "execute",
@@ -477,7 +484,8 @@
               "source": "Characters/Evelynn/Spells/EvelynnRAbility/EvelynnR.mSpellCalculations.CritDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_evelynnr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

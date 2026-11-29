@@ -68,7 +68,8 @@
               "source": "Characters/Zeri/Spells/ZeriPassiveAbility/ZeriPassive · ZeriQ.mSpellCalculations.MinDamage (curva de crecimiento 10..25 + 3 % PH) (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zeripassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "full_charge_zap",
@@ -126,7 +127,8 @@
               "source": "Characters/Zeri/Spells/ZeriQAbility/ZeriQ · ZeriQ.mSpellCalculations.PassiveMaxChargePercentHealth × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zeripassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -187,7 +189,8 @@
           "applies_on_hit": true,
           "triggers_spellblade": true,
           "can_crit": true,
-          "casts_at_attack_speed": true
+          "casts_at_attack_speed": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -250,7 +253,8 @@
               "source": "Characters/Zeri/Spells/ZeriWAbility/ZeriW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zeriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "wall_laser",
@@ -360,7 +364,8 @@
               "source": "Characters/Zeri/Spells/ZeriWAbility/ZeriW.mSpellCalculations.WallDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zeriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -411,7 +416,8 @@
               "source": "Characters/Zeri/Spells/ZeriEAbility/ZeriE.mSpellCalculations.BonusDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zerie_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -474,7 +480,8 @@
               "source": "Characters/Zeri/Spells/ZeriRAbility/ZeriR.mSpellCalculations.TotalActiveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zerir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "chain",
@@ -500,7 +507,8 @@
               "source": "Characters/Zeri/Spells/ZeriRAbility/ZeriR.mSpellCalculations.ChainPhysicalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_zerir_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

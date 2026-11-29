@@ -26,7 +26,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -44,7 +46,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -59,7 +63,9 @@
             {
               "calculation": "DamageReturn"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -99,7 +105,9 @@
             {
               "calculation": "InitialBurstDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "aura_tick",
@@ -108,7 +116,14 @@
             {
               "calculation": "TibbersAuraDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'aura_tick' indica área",
+          "pet": {
+            "name": "Tibbers",
+            "hits_input": "tibbers_aura_ticks",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [
@@ -119,7 +134,8 @@
         }
       ],
       "not_modelled": [
-        "Ataques y estadísticas de la mascota Tibbers (TibbersAADamage, TibbersTotalHP, TibbersTotalResists)"
+        "Ataques y estadísticas de la mascota Tibbers (TibbersAADamage, TibbersTotalHP, TibbersTotalResists)",
+        "Ataques básicos de Tibbers no modelados; --input tibbers_aura_ticks para ticks del aura"
       ]
     }
   }

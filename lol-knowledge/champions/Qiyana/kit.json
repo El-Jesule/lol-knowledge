@@ -82,7 +82,8 @@
               "source": "Characters/Qiyana/Spells/QiyanaPassiveAbility/QiyanaPassive.mSpellCalculations.FinalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "passive_qiyanapv1_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

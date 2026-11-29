@@ -41,7 +41,8 @@
               "source": "Characters/Sion/Spells/SionPassiveAbility/SionPassive · DataValues.PercentMaxHP × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -130,7 +131,8 @@
               "source": "Characters/Sion/Spells/SionQAbility/SionQ.mSpellCalculations.MinDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -177,7 +179,8 @@
               "source": "Characters/Sion/Spells/SionQAbility/SionQ.mSpellCalculations.MaxDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -269,7 +272,8 @@
               "source": "Characters/Sion/Spells/SionWAbility/SionW · DataValues.MaxHPDamageRatio % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -379,7 +383,8 @@
               "source": "Characters/Sion/Spells/SionEAbility/SionE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sione_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -428,7 +433,8 @@
               "source": "Characters/Sion/Spells/SionRAbility/SionR.mSpellCalculations.MinDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -467,7 +473,8 @@
               "source": "Characters/Sion/Spells/SionRAbility/SionR.mSpellCalculations.MaxDamageTotal (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sionr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

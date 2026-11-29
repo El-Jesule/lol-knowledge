@@ -50,7 +50,13 @@
               "source": "Characters/Naafiri/Spells/NaafiriPAbility/NaafiriP.mSpellCalculations.PackmateTotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirip_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false,
+          "pet": {
+            "name": "Miembro de la manada",
+            "hits_input": "packmate_attacks",
+            "default_hits": 1
+          }
         },
         {
           "id": "packmate_frenzy",
@@ -95,12 +101,19 @@
               "source": "Characters/Naafiri/Spells/NaafiriPAbility/NaafiriP.mSpellCalculations.FrenzyDamageTooltipOnly (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirip_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false,
+          "pet": {
+            "name": "Manada enfurecida",
+            "hits_input": "packmate_frenzy_hits",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Límite de manada (PackmateCap), enfriamiento de aparición y reducción de daño en área"
+        "Límite de manada (PackmateCap), enfriamiento de aparición y reducción de daño en área",
+        "Ataques de la manada con --input packmate_attacks / packmate_frenzy_hits"
       ]
     },
     "Q": {
@@ -146,7 +159,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriQAbility/NaafiriQ.mSpellCalculations.TotalDamageFirstCast (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "bleed",
@@ -187,7 +201,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriQAbility/NaafiriQ.mSpellCalculations.TotalBleedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast_min",
@@ -229,7 +244,8 @@
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         },
         {
           "id": "recast_max",
@@ -271,7 +287,8 @@
               "damage_type_source": "spell_naafiriq_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -368,7 +385,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriEAbility/NaafiriE.mSpellCalculations.TotalDamageFirstSlash (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "flurry",
@@ -409,7 +427,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriEAbility/NaafiriE.mSpellCalculations.TotalDamageSecondSlash (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafirie_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -458,7 +477,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriWAbility/NaafiriW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "packmate_bonus",
@@ -506,7 +526,8 @@
               "source": "Characters/Naafiri/Spells/NaafiriWAbility/NaafiriW.mSpellCalculations.PackmateDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "recast",
@@ -546,7 +567,8 @@
               "damage_type_source": "spell_naafiriw_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],

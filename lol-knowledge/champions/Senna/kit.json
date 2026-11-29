@@ -5,7 +5,7 @@
   "game_version": "16.23",
   "content_version": "16.23.8418428+branch.releases-16-23.content.release",
   "verified_against": {
-    "content_version": "16.23.8406595+branch.releases-16-23.content.release",
+    "content_version": "16.23.8418428+branch.releases-16-23.content.release",
     "bin_sha256": "511102d2a41d5d43ca7cff0d29262ff2018cac29fce6aba999e97c455c85c831",
     "evidence": "odd/tasks/champion-kits-wave-4.md",
     "result": "Bin del cliente 16.23 convertido con python -m binmodel.batch_kits y compilado con esta especificación curada (CH-01 oleada 4 — cierre 173/173)"
@@ -40,7 +40,8 @@
               "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive.mSpellCalculations.BonusOnHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennapassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "mist_extract",
@@ -90,12 +91,13 @@
               "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive · mSpellCalculations.BonusCurentHealthDamage % × vida actual del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennapassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Crítico y alcance cada 20 acumulaciones de Niebla, conversión de exceso de crítico en robo de vida (35 %), daño crítico reducido (80 %), robo de VM y crecimiento 0 de DA por nivel (DAT-04)"
+        "Daño crítico reducido (80 %, CritDamageMod) sobre los golpes críticos y robo de velocidad de movimiento"
       ],
       "passive_effects": [
         {
@@ -111,7 +113,149 @@
           "stat": "attack_damage",
           "mode": "flat",
           "input_name": "mist_stacks",
-          "condition": "DA permanente por acumulación de Niebla (+0,75 DA/alma, --input mist_stacks)"
+          "input_default": 0,
+          "condition": "DA permanente por acumulación de Niebla (+0,75 DA/alma). Sin --input mist_stacks se aplican 0 almas por defecto y el DA base oficial 50 queda disponible"
+        },
+        {
+          "id": "mist_attack_range",
+          "name": "Niebla (alcance cada 20 acumulaciones)",
+          "kind": "stat_bonus",
+          "formula": {
+            "op": "mul",
+            "operands": [
+              {
+                "op": "floor_div",
+                "operands": [
+                  {
+                    "op": "input",
+                    "name": "mist_stacks",
+                    "default": 0
+                  },
+                  {
+                    "op": "constant",
+                    "value": 20
+                  }
+                ]
+              },
+              {
+                "op": "constant",
+                "value": 20
+              }
+            ]
+          },
+          "label": "Derivado",
+          "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive · curated formula (16.23.8418428+branch.releases-16-23.content.release)",
+          "stat": "attack_range",
+          "mode": "flat",
+          "input_name": "mist_stacks",
+          "input_default": 0,
+          "condition": "Alcance adicional por Niebla: +20 por cada 20 acumulaciones (StacksForBonus, BonusRange); --input mist_stacks, por defecto 0"
+        },
+        {
+          "id": "mist_crit_chance",
+          "name": "Niebla (probabilidad de crítico cada 20 acumulaciones)",
+          "kind": "stat_bonus",
+          "formula": {
+            "op": "min",
+            "operands": [
+              {
+                "op": "mul",
+                "operands": [
+                  {
+                    "op": "floor_div",
+                    "operands": [
+                      {
+                        "op": "input",
+                        "name": "mist_stacks",
+                        "default": 0
+                      },
+                      {
+                        "op": "constant",
+                        "value": 20
+                      }
+                    ]
+                  },
+                  {
+                    "op": "constant",
+                    "value": 10
+                  }
+                ]
+              },
+              {
+                "op": "constant",
+                "value": 100
+              }
+            ]
+          },
+          "label": "Derivado",
+          "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive · curated formula (16.23.8418428+branch.releases-16-23.content.release)",
+          "stat": "crit_chance",
+          "mode": "flat",
+          "input_name": "mist_stacks",
+          "input_default": 0,
+          "condition": "Probabilidad de crítico por Niebla: +10 puntos porcentuales por cada 20 acumulaciones, tope 100 (StacksForBonus, BonusCritChance); --input mist_stacks, por defecto 0"
+        },
+        {
+          "id": "mist_crit_overflow_lifesteal",
+          "name": "Niebla (exceso de crítico convertido en robo de vida)",
+          "kind": "stat_bonus",
+          "formula": {
+            "op": "mul",
+            "operands": [
+              {
+                "op": "max",
+                "operands": [
+                  {
+                    "op": "add",
+                    "operands": [
+                      {
+                        "op": "mul",
+                        "operands": [
+                          {
+                            "op": "floor_div",
+                            "operands": [
+                              {
+                                "op": "input",
+                                "name": "mist_stacks",
+                                "default": 0
+                              },
+                              {
+                                "op": "constant",
+                                "value": 20
+                              }
+                            ]
+                          },
+                          {
+                            "op": "constant",
+                            "value": 10
+                          }
+                        ]
+                      },
+                      {
+                        "op": "constant",
+                        "value": -100
+                      }
+                    ]
+                  },
+                  {
+                    "op": "constant",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "op": "constant",
+                "value": 0.35
+              }
+            ]
+          },
+          "label": "Derivado",
+          "source": "Characters/Senna/Spells/SennaPassiveAbility/SennaPassive · curated formula (16.23.8418428+branch.releases-16-23.content.release)",
+          "stat": "life_steal",
+          "mode": "flat",
+          "input_name": "mist_stacks",
+          "input_default": 0,
+          "condition": "Robo de vida por el crítico de Niebla que excede el 100 % (35 % de conversión, CritToLifestealConversionPercent); --input mist_stacks, por defecto 0"
         }
       ]
     },
@@ -160,7 +304,8 @@
             }
           ],
           "applies_on_hit": true,
-          "triggers_spellblade": true
+          "triggers_spellblade": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -263,7 +408,8 @@
               "source": "Characters/Senna/Spells/SennaWAbility/SennaW.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennaw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -398,7 +544,8 @@
               "source": "Characters/Senna/Spells/SennaRAbility/SennaR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_sennar_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

@@ -40,7 +40,8 @@
               "source": "Characters/Nunu/Spells/NunuPassiveAbility/NunuPassive.mSpellCalculations.CleaveDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunupassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -137,7 +138,8 @@
               "source": "Characters/Nunu/Spells/NunuQAbility/NunuQ.mSpellCalculations.TotalChampionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunuq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "minion_monster",
@@ -159,7 +161,8 @@
               "source": "Characters/Nunu/Spells/NunuQAbility/NunuQ · DataValues.MonsterMinionDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunuq_tooltip <trueDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -280,7 +283,8 @@
               "source": "Characters/Nunu/Spells/NunuWAbility/NunuW.mSpellCalculations.NoImpactSnowballDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunuw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max",
@@ -321,7 +325,8 @@
               "source": "Characters/Nunu/Spells/NunuWAbility/NunuW.mSpellCalculations.MaximumSnowballDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunuw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -385,7 +390,8 @@
               "source": "Characters/Nunu/Spells/NunuEAbility/NunuE.mSpellCalculations.TotalSnowballDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunue_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "snare",
@@ -426,7 +432,8 @@
               "source": "Characters/Nunu/Spells/NunuEAbility/NunuE.mSpellCalculations.TotalRootDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunue_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -475,7 +482,8 @@
               "source": "Characters/Nunu/Spells/NunuRAbility/NunuR.mSpellCalculations.MaximumDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_nunur_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

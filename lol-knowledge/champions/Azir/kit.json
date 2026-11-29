@@ -68,7 +68,8 @@
               "source": "Characters/Azir/Spells/AzirPassiveAbility/AzirPassive.mSpellCalculations.TowerDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_azirpassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -125,7 +126,8 @@
               "source": "Characters/Azir/Spells/AzirQWrapperAbility/AzirQWrapper.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_azirqwrapper_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -205,12 +207,19 @@
               "source": "Characters/Azir/Spells/AzirWAbility/AzirW.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_azirw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true,
+          "pet": {
+            "name": "Soldado de Shurima",
+            "hits_input": "soldier_attacks",
+            "default_hits": 1
+          }
         }
       ],
       "passive_stats": [],
       "not_modelled": [
-        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo"
+        "Efectos de impacto al 50 %, daño en área pasante y multiplicador por múltiples soldados al mismo objetivo",
+        "Número de ataques de soldados declarado con --input soldier_attacks (1 por defecto)"
       ]
     },
     "E": {
@@ -256,7 +265,8 @@
               "source": "Characters/Azir/Spells/AzirEWrapperAbility/AzirEWrapper.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_azirewrapper_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -344,7 +354,8 @@
               "source": "Characters/Azir/Spells/AzirRAbility/AzirR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_azirr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],

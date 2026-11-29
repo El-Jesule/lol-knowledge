@@ -48,7 +48,9 @@
             {
               "calculation": "TotalPassthroughDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "explode",
@@ -57,7 +59,9 @@
             {
               "calculation": "TotalExplosionDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "nombre de caso 'explode' indica área"
         },
         {
           "id": "both",
@@ -69,7 +73,9 @@
             {
               "calculation": "TotalExplosionDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
@@ -102,7 +108,9 @@
             {
               "calculation": "TotalDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "chilled",
@@ -111,7 +119,9 @@
             {
               "calculation": "EmpoweredDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -126,7 +136,9 @@
             {
               "calculation": "TotalDamagePerSecond"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "per_second_full",
@@ -135,7 +147,9 @@
             {
               "calculation": "EmpoweredDamagePerSecondTooltipOnly"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [

@@ -50,7 +50,8 @@
               "source": "Characters/Orianna/Spells/OriannaPAbility/OriannaP.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_oriannap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "stack_bonus",
@@ -95,7 +96,8 @@
               "source": "Characters/Orianna/Spells/OriannaPAbility/OriannaP.mSpellCalculations.StackDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_oriannap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "max_stacks",
@@ -149,7 +151,8 @@
               "source": "Characters/Orianna/Spells/OriannaPAbility/OriannaP.mSpellCalculations.StackDamageMax (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_oriannap_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -233,7 +236,8 @@
               "source": "Characters/Orianna/Spells/OrianaIzunaCommandAbility/OrianaIzunaCommand.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_orianaizunacommand_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "reduced",
@@ -283,7 +287,8 @@
               "source": "Characters/Orianna/Spells/OrianaIzunaCommandAbility/OrianaIzunaCommand.mSpellCalculations.ReducedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_orianaizunacommand_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -332,7 +337,8 @@
               "source": "Characters/Orianna/Spells/OrianaDissonanceCommandAbility/OrianaDissonanceCommand.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_orianadissonancecommand_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -383,7 +389,8 @@
               "source": "Characters/Orianna/Spells/OrianaRedactCommandAbility/OrianaRedactCommand.mSpellCalculations.TotalDamageTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_orianaredactcommand_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -509,7 +516,8 @@
               "source": "Characters/Orianna/Spells/OrianaDetonateCommandAbility/OrianaDetonateCommand.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_orianadetonatecommand_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

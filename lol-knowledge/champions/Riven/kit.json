@@ -41,7 +41,8 @@
               "source": "Characters/Riven/Spells/RivenPassiveAbility/RivenPassive.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rivenpassive_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -125,7 +126,8 @@
               "source": "Characters/Riven/Spells/RivenTriCleaveAbility/RivenTriCleave.mSpellCalculations.FirstSlashDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_riventricleave_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "recast",
@@ -173,7 +175,8 @@
               "damage_type_source": "spell_riventricleave_tooltip <physicalDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -225,7 +228,8 @@
               "source": "Characters/Riven/Spells/RivenMartyrAbility/RivenMartyr.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rivenmartyr_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -335,7 +339,8 @@
               "source": "Characters/Riven/Spells/RivenFengShuiEngineAbility/RivenFengShuiEngine.mSpellCalculations.MinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rivenfengshuiengine_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "wind_slash_max",
@@ -374,7 +379,8 @@
               "source": "Characters/Riven/Spells/RivenFengShuiEngineAbility/RivenFengShuiEngine.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_rivenfengshuiengine_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

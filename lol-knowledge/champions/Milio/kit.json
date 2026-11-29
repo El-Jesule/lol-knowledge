@@ -50,7 +50,8 @@
               "source": "Characters/Milio/Spells/MilioPassiveAbility/MilioPassive.mSpellCalculations.BurnDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_miliopassive_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -101,7 +102,8 @@
               "source": "Characters/Milio/Spells/MilioQAbility/MilioQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_miliokickballq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

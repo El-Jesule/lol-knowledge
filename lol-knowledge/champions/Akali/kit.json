@@ -82,7 +82,8 @@
               "source": "Characters/Akali/Spells/AkaliPAbility/AkaliP.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_akalip_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -183,7 +184,8 @@
               "source": "Characters/Akali/Spells/AkaliQAbility/AkaliQ.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_akaliqalt_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -279,7 +281,8 @@
               "source": "Characters/Akali/Spells/AkaliEAbility/AkaliE.mSpellCalculations.E1Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_akalie_tooltipsimple <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "dash",
@@ -335,7 +338,8 @@
               "damage_type_source": "spell_akalie_tooltipsimple <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -398,7 +402,8 @@
               "source": "Characters/Akali/Spells/AkaliRAbility/AkaliR.mSpellCalculations.Cast1Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_akalir_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "recast_min",
@@ -438,7 +443,8 @@
               "damage_type_source": "spell_akalir_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         },
         {
           "id": "recast_max",
@@ -487,7 +493,8 @@
               "damage_type_source": "spell_akalir_tooltip <magicDamage>"
             }
           ],
-          "recast": true
+          "recast": true,
+          "aoe": true
         }
       ],
       "passive_stats": [],

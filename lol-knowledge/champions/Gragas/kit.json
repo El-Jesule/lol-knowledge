@@ -111,7 +111,8 @@
               "source": "Characters/Gragas/Spells/GragasQAbility/GragasQ.mSpellCalculations.MinDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gragasq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "max",
@@ -161,7 +162,8 @@
               "source": "Characters/Gragas/Spells/GragasQAbility/GragasQ.mSpellCalculations.MaxDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gragasq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -237,7 +239,8 @@
               "source": "Characters/Gragas/Spells/GragasWAbility/GragasW · DataValues.MaxHPPercentDamage % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gragasw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -328,7 +331,8 @@
               "source": "Characters/Gragas/Spells/GragasEAbility/GragasE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gragase_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -390,7 +394,8 @@
               "source": "Characters/Gragas/Spells/GragasRAbility/GragasR.mSpellCalculations.DamageDone (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_gragasr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

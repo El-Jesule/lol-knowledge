@@ -59,7 +59,8 @@
               "source": "Characters/Briar/Spells/BriarPAbility/BriarP.mSpellCalculations.BleedDamageOverDurationTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarp_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "bleed_max",
@@ -113,7 +114,8 @@
               "source": "Characters/Briar/Spells/BriarPAbility/BriarP.mSpellCalculations.BleedMaxDamageOverDurationTooltip (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarp_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -222,7 +224,8 @@
               "source": "Characters/Briar/Spells/BriarQAbility/BriarQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -277,7 +280,8 @@
               "source": "Characters/Briar/Spells/BriarWAbility/BriarW.mSpellCalculations.TotalAoEDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "snack_attack",
@@ -368,7 +372,8 @@
               "source": "Characters/Briar/Spells/BriarWAbility/BriarW · mSpellCalculations.TotalAttackPercentMissingHealth % × vida faltante del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarw_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -519,7 +524,8 @@
               "source": "Characters/Briar/Spells/BriarEAbility/BriarE.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "wall_hit",
@@ -574,7 +580,8 @@
               "source": "Characters/Briar/Spells/BriarEAbility/BriarE.mSpellCalculations.WallHitDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briare_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -683,7 +690,8 @@
               "source": "Characters/Briar/Spells/BriarRAbility/BriarR.mSpellCalculations.Damage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_briarr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

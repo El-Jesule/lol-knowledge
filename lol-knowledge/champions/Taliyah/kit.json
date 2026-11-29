@@ -100,7 +100,8 @@
               "source": "Characters/Taliyah/Spells/TaliyahQAbility/TaliyahQ.mSpellCalculations.RockDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_taliyahq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "boulder",
@@ -150,7 +151,8 @@
               "source": "Characters/Taliyah/Spells/TaliyahQAbility/TaliyahQ.mSpellCalculations.BigRockDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_taliyahq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -210,7 +212,8 @@
               "source": "Characters/Taliyah/Spells/TaliyahEAbility/TaliyahE.mSpellCalculations.ScatterDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_taliyahe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "detonate_one",
@@ -251,7 +254,8 @@
               "source": "Characters/Taliyah/Spells/TaliyahEAbility/TaliyahE.mSpellCalculations.DetonationDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_taliyahe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

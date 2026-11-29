@@ -109,7 +109,8 @@
               "source": "Characters/Teemo/Spells/TeemoQAbility/TeemoQ.mSpellCalculations.CalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_teemoq_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -224,7 +225,8 @@
               "source": "Characters/Teemo/Spells/TeemoEAbility/TeemoE.mSpellCalculations.ImpactCalculatedDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_teemoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "poison_total",
@@ -288,7 +290,8 @@
               "source": "Characters/Teemo/Spells/TeemoEAbility/TeemoE.mSpellCalculations.TotalDotDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_teemoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "hit_and_poison",
@@ -401,7 +404,8 @@
               "source": "Characters/Teemo/Spells/TeemoEAbility/TeemoE.mSpellCalculations.TotalDotDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_teemoe_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -450,7 +454,8 @@
               "source": "Characters/Teemo/Spells/TeemoRAbility/TeemoR.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_teemor_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

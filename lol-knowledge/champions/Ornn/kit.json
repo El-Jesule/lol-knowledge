@@ -64,7 +64,8 @@
               "source": "Characters/Ornn/Spells/OrnnQAbility/OrnnQ.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornnq_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -111,7 +112,8 @@
               "source": "Characters/Ornn/Spells/OrnnWAbility/OrnnW · DataValues.MaxPercentHPPerTickTooltip % × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornnw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         },
         {
           "id": "brittle",
@@ -139,7 +141,8 @@
               "source": "Characters/Ornn/Spells/OrnnWAbility/OrnnW · BrittlePercentMaxHPCalc × vida máxima del objetivo (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornnw_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": false
         }
       ],
       "passive_stats": [],
@@ -204,7 +207,8 @@
               "source": "Characters/Ornn/Spells/OrnnEAbility/OrnnE.mSpellCalculations.TotalDamage (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornne_tooltip <physicalDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],
@@ -266,7 +270,8 @@
               "source": "Characters/Ornn/Spells/OrnnRAbility/OrnnR.mSpellCalculations.RDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornnr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         },
         {
           "id": "both_waves",
@@ -338,7 +343,8 @@
               "source": "Characters/Ornn/Spells/OrnnRAbility/OrnnR.mSpellCalculations.RDamageCalc (16.23.8418428+branch.releases-16-23.content.release)",
               "damage_type_source": "spell_ornnr_tooltip <magicDamage>"
             }
-          ]
+          ],
+          "aoe": true
         }
       ],
       "passive_stats": [],

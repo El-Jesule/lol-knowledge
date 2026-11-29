@@ -49,7 +49,9 @@
             {
               "calculation": "InitialDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "recast",
@@ -59,13 +61,15 @@
             {
               "calculation": "SecondHitDamage"
             }
-          ]
+          ],
+          "aoe": false,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "recast_window_seconds": 4,
       "not_modelled": [
         "El daño del propio ataque básico: se suma aparte",
-        "Daño contra monstruos (MonsterDamagePercent) y curación"
+        "Daño contra monstruos (MonsterDamagePercent): Pendiente de verificación, el valor no consta en Data Dragon 16.23.1 ni en el kit publicado"
       ],
       "active_effects": [
         {
@@ -118,7 +122,9 @@
             {
               "calculation": "SecondaryDamage"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ]
     },
@@ -133,7 +139,9 @@
             {
               "calculation": "BaseDamageCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         },
         {
           "id": "edge",
@@ -162,11 +170,13 @@
                 ]
               }
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "not_modelled": [
-        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico"
+        "Contra monstruos: +50 de daño físico y tope de 400 del daño mágico (Pendiente de verificación: valores del bin 16.23 no presentes en Data Dragon)"
       ]
     },
     "R": {
@@ -180,7 +190,9 @@
             {
               "calculation": "DamageEndCalc"
             }
-          ]
+          ],
+          "aoe": true,
+          "aoe_evidence": "clasificación de la habilidad"
         }
       ],
       "passive_stats": [
@@ -191,7 +203,7 @@
         }
       ],
       "not_modelled": [
-        "Reducción de daño durante el lanzamiento y curación"
+        "La curación de R solo cuenta el daño infligido a campeones enemigos (texto oficial); se declara con target_kind champion"
       ],
       "active_effects": [
         {
@@ -205,10 +217,12 @@
         },
         {
           "id": "r_damage_heal",
-          "name": "R (curación % daño infligido)",
+          "name": "R (curación % daño infligido a campeones)",
           "kind": "damage_dealt_heal",
           "data_value": "HealPercent",
-          "scale": 100
+          "scale": 100,
+          "target_kind": "champion",
+          "source_note": "DataValues.HealPercent × daño a campeones (tooltip: restaura vida del daño infligido a campeones enemigos)"
         }
       ]
     }
