@@ -78,8 +78,24 @@ def format_text(outcome: OptimizeOutcome) -> str:
         f"optimizer: {outcome.champion} level {outcome.level}, patch {outcome.patch}",
         f"objective: {outcome.objective}",
         f"constraints: slots={cfg.slots}, budget={budget_str}, tier={cfg.tier}, "
-        f"require_boots={cfg.require_boots}, only_verified={cfg.only_verified}",
+        f"require_boots={cfg.require_boots}, only_verified={cfg.only_verified}, "
+        f"crit_mode={cfg.crit_mode}, profile={cfg.profile}, jobs={cfg.jobs}",
     ]
+    if cfg.secondary_objective is not None:
+        lines.append(
+            f"secondary objective: {cfg.secondary_objective}"
+            + (" (inferred from identity)" if cfg.pareto_with_identity else "")
+        )
+    if cfg.min_stats:
+        lines.append(
+            "min stats: "
+            + ", ".join(f"{n}={format_number(v)}" for n, v in sorted(cfg.min_stats.items()))
+        )
+    if cfg.max_stats:
+        lines.append(
+            "max stats: "
+            + ", ".join(f"{n}={format_number(v)}" for n, v in sorted(cfg.max_stats.items()))
+        )
     if cfg.required_items:
         lines.append(f"required items: {', '.join(cfg.required_items)}")
     if cfg.forbidden_items:
@@ -104,6 +120,14 @@ def format_text(outcome: OptimizeOutcome) -> str:
                 lines.extend(_format_build(idx, b, outcome.objective))
         else:
             lines.append("  (none)")
+    if outcome.pareto_builds:
+        lines.append(
+            f"pareto frontier ({outcome.objective}"
+            + (f" vs {cfg.secondary_objective}" if cfg.secondary_objective is not None else "")
+            + "):"
+        )
+        for idx, b in enumerate(outcome.pareto_builds, start=1):
+            lines.extend(_format_build(idx, b, outcome.objective))
     if outcome.purchase_curve:
         lines.append("purchase curve (OPT-04):")
         for step in outcome.purchase_curve:
@@ -161,6 +185,13 @@ def to_dict(outcome: OptimizeOutcome) -> dict[str, Any]:
             "purchase_curve": cfg.purchase_curve,
             "gold_checkpoints": list(cfg.gold_checkpoints),
             "crit_mode": cfg.crit_mode,
+            "profile": cfg.profile,
+            "min_stats": {name: str(value) for name, value in sorted(cfg.min_stats.items())},
+            "max_stats": {name: str(value) for name, value in sorted(cfg.max_stats.items())},
+            "secondary_objective": cfg.secondary_objective,
+            "pareto_with_identity": cfg.pareto_with_identity,
+            "jobs": cfg.jobs,
+            "use_item_actives": cfg.use_item_actives,
         },
         "search_stats": {
             "candidate_pool_size": st.candidate_pool_size,
@@ -175,6 +206,9 @@ def to_dict(outcome: OptimizeOutcome) -> dict[str, Any]:
         "verified_builds": [_build_dict(b) for b in outcome.verified_builds],
         "pending_builds": [_build_dict(b) for b in outcome.pending_builds],
         "all_builds": [_build_dict(b) for b in outcome.all_builds],
+        "pareto_builds": [_build_dict(b) for b in outcome.pareto_builds],
+        "verified_pareto": [_build_dict(b) for b in outcome.verified_pareto],
+        "pending_pareto": [_build_dict(b) for b in outcome.pending_pareto],
         "purchase_curve": [
             {
                 "order": s.order,

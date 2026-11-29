@@ -41,6 +41,7 @@ from .loadout import assemble_stat_sheet, check_item_legality, resolve_crit_base
 from .mcp_server import MCPServer
 from .optimizer import (
     OBJECTIVES,
+    VALID_PROFILES,
     OptimizeConstraints,
     optimize_build,
 )
@@ -779,6 +780,48 @@ def _add_optimize_parser(subparsers: argparse._SubParsersAction) -> None:
         help="Max non-boots items kept after marginal relevance pre-filter (default: 16).",
     )
     opt.add_argument(
+        "--secondary-objective",
+        choices=sorted(OBJECTIVES),
+        help=(
+            "Second objective for the Pareto frontier. Defaults to the champion's inferred "
+            "profile when --pareto-with-identity is set (OPT-07)."
+        ),
+    )
+    opt.add_argument(
+        "--pareto-with-identity",
+        action="store_true",
+        help="Infer the secondary objective from the champion kit when it is not given.",
+    )
+    opt.add_argument(
+        "--profile",
+        choices=("auto", *sorted(VALID_PROFILES)),
+        default="auto",
+        help=(
+            "Combat profile used by identity inference (default: auto, inferred from the "
+            f"kit; one of {', '.join(sorted(VALID_PROFILES))})."
+        ),
+    )
+    opt.add_argument(
+        "--min-stat",
+        action="append",
+        default=[],
+        metavar="STAT=VALUE",
+        help="Reject complete builds below this stat total, e.g. crit_chance=1 (repeat).",
+    )
+    opt.add_argument(
+        "--max-stat",
+        action="append",
+        default=[],
+        metavar="STAT=VALUE",
+        help="Reject complete builds above this stat total, e.g. move_speed=340 (repeat).",
+    )
+    opt.add_argument(
+        "--jobs",
+        default="auto",
+        metavar="N",
+        help="Worker processes for the search: 'auto' (default) or an integer >= 1.",
+    )
+    opt.add_argument(
         "--damage-mix",
         default="0.5",
         help="Physical damage weight (0..1) for effective_health_mixed (default: 0.5).",
@@ -920,6 +963,28 @@ def _parse_ranks(values: list[str]) -> dict[str, int]:
         except ValueError as exc:
             raise StatsError(f"--learned {key}: rank must be an integer") from exc
     return ranks
+
+
+def _parse_stat_thresholds(values: list[str], option: str) -> dict[str, Fraction]:
+    thresholds: dict[str, Fraction] = {}
+    for name, raw in _pairs(values, option).items():
+        try:
+            thresholds[name] = Fraction(raw)
+        except (ValueError, ZeroDivisionError) as exc:
+            raise StatsError(f"{option} {name}: threshold must be a number, got {raw!r}") from exc
+    return thresholds
+
+
+def _parse_jobs(value: str) -> int | str:
+    if value == "auto":
+        return "auto"
+    try:
+        jobs = int(value)
+    except ValueError as exc:
+        raise StatsError(f"--jobs expects 'auto' or an integer >= 1, got {value!r}") from exc
+    if jobs < 1:
+        raise StatsError(f"--jobs expects 'auto' or an integer >= 1, got {value!r}")
+    return jobs
 
 
 def _parse_assume(values: list[str]) -> dict[str, str]:
@@ -1555,6 +1620,12 @@ def _run_optimize(args: argparse.Namespace) -> int:
             purchase_curve=args.purchase_curve,
             gold_checkpoints=gold_checkpoints,
             crit_mode=args.crit_mode,
+            secondary_objective=args.secondary_objective,
+            pareto_with_identity=args.pareto_with_identity,
+            profile=args.profile,
+            min_stats=_parse_stat_thresholds(args.min_stat, "--min-stat"),
+            max_stats=_parse_stat_thresholds(args.max_stat, "--max-stat"),
+            jobs=_parse_jobs(args.jobs),
         )
         runes = _rune_ids(args.rune, "--rune")
         shards = _rune_ids(args.shard, "--shard")

@@ -167,6 +167,3 @@ class OptimizeOutcome:
     pareto_builds: tuple[BuildResult, ...] = ()
     verified_pareto: tuple[BuildResult, ...] = ()
     pending_pareto: tuple[BuildResult, ...] = ()
-    pareto_builds: tuple[BuildResult, ...] = ()
-    verified_pareto: tuple[BuildResult, ...] = ()
-    pending_pareto: tuple[BuildResult, ...] = ()

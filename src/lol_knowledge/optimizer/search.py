@@ -43,6 +43,7 @@ from ..runes import (
 )
 from ..scenario import Target
 from ..stats import (
+    STATS,
     ChampionData,
     DerivedRecords,
     ItemData,
@@ -68,6 +69,7 @@ from ..upgrades import (
     ornn_eligible_stats,
     ornn_upgrade_contributions,
 )
+from .identity import VALID_PROFILES
 from .models import (
     DEFENSE_OBJECTIVES,
     DUEL_OBJECTIVES,
@@ -325,6 +327,21 @@ def _validate_constraints(
         or constraints.jobs < 1
     ):
         raise StatsError(f"jobs must be 'auto' or an int >= 1, got {constraints.jobs!r}")
+    if constraints.profile != "auto" and constraints.profile not in VALID_PROFILES:
+        raise StatsError(
+            f"profile must be 'auto' or one of {sorted(VALID_PROFILES)}, "
+            f"got {constraints.profile!r}"
+        )
+    unknown_stats = sorted((set(constraints.min_stats) | set(constraints.max_stats)) - set(STATS))
+    if unknown_stats:
+        raise StatsError(f"min_stats/max_stats contain unknown stat names: {unknown_stats}")
+    if constraints.secondary_objective is not None and (
+        constraints.secondary_objective not in OBJECTIVES
+    ):
+        raise StatsError(
+            f"secondary_objective must be one of {sorted(OBJECTIVES)}, "
+            f"got {constraints.secondary_objective!r}"
+        )
 
     req = tuple(str(i) for i in constraints.required_items)
     forbid = {str(i) for i in constraints.forbidden_items}
@@ -391,6 +408,35 @@ def _rank_key(build: BuildResult, objective: str) -> tuple[Any, ...]:
         -build.total_gold,
         tuple(-int(i) for i in build.items),
     )
+
+
+def _threshold_distance(build: BuildResult, constraints: OptimizeConstraints) -> float:
+    """Normalized distance from a build to its min/max stat thresholds (0 = satisfied).
+
+    Used only to guide intermediate beam/subpool ranking when ``min_stats`` or
+    ``max_stats`` are set (OPT-07); final leaves are validated exactly in
+    ``_BuildEvaluator._score``. Returns 0.0 when no threshold is configured.
+    """
+    if not constraints.min_stats and not constraints.max_stats:
+        return 0.0
+    total = 0.0
+    for name, minimum in constraints.min_stats.items():
+        value = build.metrics.get(name)
+        if value is None:
+            total += 1.0
+            continue
+        gap = float(minimum) - float(value)
+        if gap > 0:
+            total += gap / max(1.0, abs(float(minimum)))
+    for name, maximum in constraints.max_stats.items():
+        value = build.metrics.get(name)
+        if value is None:
+            total += 1.0
+            continue
+        gap = float(value) - float(maximum)
+        if gap > 0:
+            total += gap / max(1.0, abs(float(maximum)))
+    return total
 
 
 class _BuildEvaluator:
@@ -721,6 +767,39 @@ class _BuildEvaluator:
         candidates: Sequence[CandidateItem],
         sheet: StatSheet,
     ) -> BuildResult | None:
+        """Score one build, enforcing min/max stat thresholds (OPT-07).
+
+        Complete leaves violating a threshold are rejected exactly (``Fraction``);
+        surviving builds carry the threshold stat values in ``metrics`` so the
+        beam search can rank intermediate depths by distance to the thresholds.
+        """
+        constraints = self.constraints
+        if not constraints.min_stats and not constraints.max_stats:
+            return self._score_impl(item_ids, names, total_gold, candidates, sheet)
+        values = {
+            name: sheet[name].total() for name in (*constraints.min_stats, *constraints.max_stats)
+        }
+        if len(item_ids) == constraints.slots:
+            for name, minimum in constraints.min_stats.items():
+                if values[name] < minimum:
+                    return None
+            for name, maximum in constraints.max_stats.items():
+                if values[name] > maximum:
+                    return None
+        result = self._score_impl(item_ids, names, total_gold, candidates, sheet)
+        if result is None:
+            return None
+        injected = {name: float(value) for name, value in values.items()}
+        return replace(result, metrics={**result.metrics, **injected})
+
+    def _score_impl(
+        self,
+        item_ids: tuple[str, ...],
+        names: tuple[str, ...],
+        total_gold: int,
+        candidates: Sequence[CandidateItem],
+        sheet: StatSheet,
+    ) -> BuildResult | None:
         obj = self.objective
         if obj in EHP_OBJECTIVES:
             ehp_p = effective_health(sheet, DamageType.PHYSICAL)
@@ -1040,8 +1119,8 @@ def _select_subpool(
     baseline = evaluator.evaluate(base_state)
     base_key = _rank_key(baseline, objective) if baseline is not None else None
 
-    scored_non_boots: list[tuple[tuple[Any, ...], CandidateItem]] = []
-    boots_list: list[tuple[tuple[Any, ...], CandidateItem]] = []
+    scored_non_boots: list[tuple[tuple[Any, ...], float, CandidateItem]] = []
+    boots_list: list[tuple[tuple[Any, ...], float, CandidateItem]] = []
 
     eval_keys: list[tuple[CandidateItem, tuple[str, ...]]] = []
     for cand in candidates:
@@ -1075,29 +1154,35 @@ def _select_subpool(
         if res is None:
             continue
         rkey = _rank_key(res, objective)
+        dist = _threshold_distance(res, constraints)
         if cand.is_boots:
-            boots_list.append((rkey, cand))
+            boots_list.append((rkey, dist, cand))
         else:
-            scored_non_boots.append((rkey, cand))
+            scored_non_boots.append((rkey, dist, cand))
 
     scored_non_boots.sort(key=lambda pair: pair[0], reverse=True)
     boots_list.sort(key=lambda pair: pair[0], reverse=True)
+    if constraints.min_stats or constraints.max_stats:
+        # Threshold guidance (OPT-07): keep candidates closest to the thresholds
+        # first (stable, so objective rank still orders equal distances).
+        scored_non_boots.sort(key=lambda pair: pair[1])
+        boots_list.sort(key=lambda pair: pair[1])
 
     # Keep top pool_limit non-boots + any synergy multiplier items that fit + top boots.
     selected: list[CandidateItem] = []
     selected_ids: set[str] = set()
-    for rkey, cand in scored_non_boots[: constraints.pool_limit]:
+    for rkey, _dist, cand in scored_non_boots[: constraints.pool_limit]:
         # Even if a candidate doesn't beat baseline alone (e.g. survive already survived),
         # keep it if it's in the top pool_limit.
         _ = (rkey, base_key)
         selected.append(cand)
         selected_ids.add(cand.item.id)
-    for _, cand in scored_non_boots[constraints.pool_limit :]:
+    for _rkey, _dist, cand in scored_non_boots[constraints.pool_limit :]:
         if cand.item.id in SYNERGY_ITEMS and cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
     boots_cap = len(boots_list) if constraints.require_boots else min(4, len(boots_list))
-    for _, cand in boots_list[:boots_cap]:
+    for _rkey, _dist, cand in boots_list[:boots_cap]:
         if cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
@@ -1187,6 +1272,10 @@ def _beam_search(
             key=lambda b: _rank_key(b, objective),
             reverse=True,
         )
+        if constraints.min_stats or constraints.max_stats:
+            # Threshold guidance (OPT-07): feasibility first on intermediate
+            # depths (stable sort keeps the objective order within each tier).
+            ranked = sorted(ranked, key=lambda b: _threshold_distance(b, constraints))
         if len(ranked) > constraints.beam_width:
             pruned_beam += len(ranked) - constraints.beam_width
             ranked = ranked[: constraints.beam_width]
@@ -1421,17 +1510,18 @@ def optimize_build(
             from .identity import infer_combat_profile
 
             secondary_obj = infer_combat_profile(
-                champion, kit, derived, ranks or {}
+                champion, kit, derived, ranks or {}, profile=search_cfg.profile
             ).primary_objective
         except Exception:
             secondary_obj = None
 
-    if secondary_obj in ROTATION_OBJECTIVES and kit is None:
+    if secondary_obj in ROTATION_OBJECTIVES and (kit is None or target is None):
         try:
             from ..kit import load_kit
 
-            kit = load_kit(root, champion.id)
-            if not steps:
+            if kit is None:
+                kit = load_kit(root, champion.id)
+            if not steps and kit is not None:
                 steps = default_champion_rotation(kit, ranks or {})
             if target is None:
                 from ..scenario import Target
@@ -1538,6 +1628,11 @@ def optimize_build(
         key=lambda b: _rank_key(b, objective),
         reverse=True,
     )
+    # OPT-07: with stat thresholds, only complete leaves that satisfy every
+    # threshold are deliverable (partial states only guide the search).
+    stat_limits = bool(search_cfg.min_stats or search_cfg.max_stats)
+    if stat_limits:
+        ranked_all = [b for b in ranked_all if len(b.items) == search_cfg.slots]
     verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
     pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
     all_builds = tuple(ranked_all[: cfg.top])
@@ -1548,7 +1643,10 @@ def optimize_build(
     if cfg.secondary_objective is not None:
         from .pareto import pareto_frontier
 
-        pf = pareto_frontier(list(collected.values()))
+        pareto_candidates = list(collected.values())
+        if stat_limits:
+            pareto_candidates = [b for b in pareto_candidates if len(b.items) == cfg.slots]
+        pf = pareto_frontier(pareto_candidates)
         pareto_builds = pf
         verified_pareto = tuple(b for b in pf if b.verified)
         pending_pareto = tuple(b for b in pf if not b.verified)
@@ -1590,6 +1688,7 @@ def optimize_build(
                     if b is not None
                     and b.total_gold <= cp_gold
                     and (not cfg.only_verified or b.verified)
+                    and (not stat_limits or len(b.items) == cfg.slots)
                 ]
                 best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
                 checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
@@ -1601,7 +1700,9 @@ def optimize_build(
             cands_cp = [
                 b
                 for b in (*cp_found, *collected.values())
-                if b.total_gold <= cp_gold and (not cfg.only_verified or b.verified)
+                if b.total_gold <= cp_gold
+                and (not cfg.only_verified or b.verified)
+                and (not stat_limits or len(b.items) == cfg.slots)
             ]
             best_cp = max(cands_cp, key=lambda b: _rank_key(b, objective)) if cands_cp else None
             checkpoint_results.append(GoldCheckpointResult(cp_gold, best_cp))
@@ -1628,6 +1729,11 @@ def optimize_build(
         notes.append(
             "only_verified=True: items with pending effect review or excluded damage effects "
             "were excluded from the search space"
+        )
+    if stat_limits:
+        notes.append(
+            "min_stats/max_stats (OPT-07): only complete builds satisfying every threshold "
+            "are returned; intermediate beam depths are guided by distance to the thresholds"
         )
     if not verified_builds:
         notes.append(

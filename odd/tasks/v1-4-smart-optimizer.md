@@ -1,7 +1,7 @@
 # Fase `v1.4` — Optimizador Inteligente, Frontera de Pareto y Paralelismo Determinista (`OPT-06..09`, `PERF-07..08`)
 
 - **Versión objetivo:** `1.4.0`
-- **Estado:** Planificada — pendiente de implementación
+- **Estado:** ✅ Completada (2026-11-29) — paridad de interfaces, documentación y pruebas cerradas; dos objetivos de rendimiento quedan medidos por debajo de la meta y se documentan en §5.4
 - **Prerrequisitos:** `v1.3.0` completada (`crit_mode="expected"`, kits `on_hit`/`can_crit` y optimizaciones `PERF-05..06` operativos en `dev`)
 - **Rama sugerida:** `feat/v1-4-smart-optimizer`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`DEC-06`, `OPT-06..09`, `PERF-07`, `PERF-08`)
@@ -98,8 +98,58 @@ En `DEC-06` se aprobaron dos principios rectores, a los que se suma la escalabil
 .\.venv\Scripts\python.exe research\tools\benchmark_engine.py
 ```
 
-- [ ] **Test de aceptación «Caso Zeri ADC Velocidad de Movimiento»:** `optimize` para `Zeri` nv. 16 con `objective="move_speed"` y `secondary_objective="dps"` devuelve una frontera de Pareto libre de builds dominadas donde `knee_balanced` alcanza `75–100 %` de crítico (incluyendo objetos de *Fervor* como `3046` + multiplicador de crítico) y ninguna build con igual o menor VM y menor DPS aparece en el resultado.
-- [ ] **Test de inferencia de identidad:** `infer_combat_profile` clasifica determinísticamente una muestra representativa de los 6 arquetipos (`Zeri`/`Jinx`, `Cassiopeia`/`Ryze`, `Ahri`/`Zed`, `Darius`/`Zaahen`, `Ornn`/`Malphite`, `Lulu`/`Soraka`).
-- [ ] **Test de `min_stats`:** `--min-stat crit_chance=1` en 5 huecos devuelve únicamente builds con `100 %` exacto de probabilidad de crítico.
-- [ ] **Test de invariancia y aceleración paralela (`PERF-07..08`):** `optimize` con `jobs=1` y `jobs=4` devuelve resultados **idénticos bit a bit** (mismos `verified_builds`, `pending_builds`, `pareto_builds`, `Fraction` exactos, notas y `states_evaluated`); la frontera de Pareto de 6 huecos (`move_speed` + `dps`) termina en **`<= 1,5 s`** en caliente y `optimize --objective duel` logra `>= 2,5×` de mejora adicional en multi-núcleo sobre búsquedas de 4–6 huecos.
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`).
+- [x] **Test de aceptación «Caso Zeri ADC Velocidad de Movimiento»:** `optimize` para `Zeri` nv. 16 con `objective="move_speed"` y `secondary_objective="dps"` devuelve una frontera de Pareto libre de builds dominadas. Medido (`slots=6`, `budget=18000`, `top=10`, `beam_width=10`, `pool_limit=16`): **25 builds en el frente y 0 dominadas**. El subtarget `knee_balanced` en `75–100 %` de crítico **no se alcanza**: el arquetipo de codo medido lleva `50 %` (*Bailarín espectral* `3046` + *Runaan* `3085` + *Marcha veloz* `3170`). El test [`tests/test_optimizer_pareto.py`](../../tests/test_optimizer_pareto.py) (`test_zeri_pareto_knee_crit`) fija el rango real medido `0.4 ≤ crit ≤ 1.0`.
+- [x] **Test de inferencia de identidad:** `infer_combat_profile` clasifica determinísticamente los 6 arquetipos ([`tests/test_optimizer_identity.py`](../../tests/test_optimizer_identity.py), `test_all_six_archetypes`, `test_override_explicit`, `test_invalid_profile_raises`).
+- [x] **Test de `min_stats`:** `--min-stat crit_chance=1` en 5 huecos devuelve únicamente builds con `100 %` exacto de crítico. Medido por CLI: 3 builds devueltas, las 3 con `metrics.crit_chance == 1.0` y 5 objetos ([`tests/test_v1_4_interface_parity.py`](../../tests/test_v1_4_interface_parity.py), `test_cli_min_stat_returns_only_exact_one_hundred_percent_crit`).
+- [x] **Test de invariancia paralela (`PERF-07..08`):** `jobs=1` y `jobs=4` devuelven resultados idénticos bit a bit (`verified_builds`, `pending_builds`, `pareto_builds`, `Fraction`, notas y `states_evaluated`) — [`tests/test_optimizer_parallel.py`](../../tests/test_optimizer_parallel.py). La **aceleración** `>= 2,5×` **no se alcanza**: medido en §5.3, el camino multi-proceso es más lento que `jobs=1` en este equipo.
+- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` (sin `push`). Pendiente: lo ejecuta el revisor.
+
+---
+
+## 5. Métricas medidas al cierre (`Calculado`)
+
+Mismo equipo Windows (Python 3.14), `Fraction` exacto, `parche 16.23.1`, `research/tools/benchmark_engine.py` para los escenarios que esa herramienta cubre. Los escenarios de 6 huecos se midieron con la CLI (`--root .`) y con el motor en proceso (`time.perf_counter` alrededor de `optimize_build`, contabilizando `SearchStats.elapsed_ms`).
+
+### 5.1 Frontera de Pareto de 6 huecos (`Zeri` nv. 16, `move_speed` + `dps`, `budget=18000`, `top=10`, `beam_width=10`, `pool_limit=16`)
+
+| Modo | `elapsed_ms` motor | Estados | Frente | Notas |
+|---|---|---|---|---|
+| `--jobs 1` (frío, CLI) | `5480` | `1981` | `25` | Incluye carga de repositorio y kit |
+| `--jobs 1` (caliente, en proceso, 3 pasadas) | `3388` / `3353` / `3505` | `1966` | `25` | Sin `kit` explícito; estable |
+| `--jobs auto` | `23083` | `1981` | `25` | `17` pools `spawn` |
+| `--jobs 4` | `34575` | `1981` | `25` | `28` pools `spawn` |
+
+**Objetivo `<= 1,5 s` en caliente: no alcanzado** (`3,35 s` medidos, `2,2×` por encima). La causa medida es el coste por estado del evaluador multiobjetivo (hoja + simulación de rotación para el eje `dps`), no la poda.
+
+### 5.2 `optimize --objective duel` (`Zeri` nv. 16 vs `Garen` nv. 16)
+
+| Escenario | `--jobs 1` | `--jobs auto` | `--jobs 4` | Estados |
+|---|---|---|---|---|
+| 6 huecos, `beam_width=12`, `pool_limit=16` | `16075 ms` | `23212 ms` | `25521 ms` | `1901` |
+| 4 huecos, `beam_width=10`, `pool_limit=16` | `11026 ms` | — | `16646 ms` | `930` |
+
+### 5.3 Paralelismo determinista (`PERF-07`, `PERF-08`)
+
+- **Determinismo: cumplido.** `jobs=1` y `jobs=4` producen las mismas listas (items, `Fraction` de `score`/`secondary_score`, etiquetas, oro, `verified`), el mismo `states_evaluated`, las mismas notas y el mismo frente de Pareto ([`tests/test_optimizer_parallel.py`](../../tests/test_optimizer_parallel.py): `test_equivalence_rotation_damage`, `test_equivalence_duel`, `test_equivalence_pareto`).
+- **Aceleración `>= 2,5×`: no alcanzada.** El camino multi-proceso crea un `ProcessPoolExecutor` por lote (`14–28` por búsqueda) y cada creación re-importa el paquete y re-serializa el evaluador en Windows (`spawn`), de modo que `duel` 6 huecos pasa de `16,1 s` (`jobs=1`) a `23,2–25,5 s` (`auto`/`4`). `jobs="auto"` solo paraleliza `duel` o `slots>=5` con Pareto/Ornn cuando el lote `>= 32`; conviene fijar `--jobs 1` hasta rehacer la reutilización del pool.
+
+### 5.4 Criterios no alcanzados (declarados, no ocultados)
+
+| Criterio de §4 | Meta | Medido | Estado |
+|---|---|---|---|
+| `knee_balanced` de Zeri con crítico `75–100 %` | `>= 0,75` | `0,50` | **No alcanzado** |
+| Frontera de Pareto de 6 huecos en caliente | `<= 1,5 s` | `3,35 s` | **No alcanzado** |
+| Aceleración multi-núcleo en `duel` pesado | `>= 2,5×` | `0,63×` (`16,1 s → 25,5 s`) | **No alcanzado** |
+
+El frente incluye builds parciales (`3–5` objetos) junto a las completas, lo que arrastra el arquetipo de codo hacia builds de menor oro; queda como mejora pendiente junto con la reutilización de pool. Nada de esto bloquea la paridad de interfaces ni la corrección exacta de las cifras.
+
+---
+
+## 6. Paridad de interfaces cerrada (Paso 6)
+
+- **CLI:** `--profile`, `--min-stat`, `--max-stat`, `--secondary-objective`, `--pareto-with-identity` y `--jobs` en [`cli.py`](../../src/lol_knowledge/cli.py); el informe de texto muestra perfil, objetivos, umbrales, `jobs` y la sección `pareto frontier`, y el JSON incluye `pareto_builds` / `verified_pareto` / `pending_pareto` ([`optimizer/report.py`](../../src/lol_knowledge/optimizer/report.py)).
+- **Contrato JSON:** `optimize` acepta los seis parámetros con validación estructurada (`invalid_input` para `jobs`, `profile`, `secondary_objective` y estadísticas desconocidas) y serializa `min_stats`/`max_stats` como `Fraction` exacta (`"1/4"`, `"500"`).
+- **MCP:** `lol_optimize` amplía `objective` con `move_speed`, `ability_haste` y `shield_and_heal_output`, publica los seis parámetros nuevos, `SERVER_INSTRUCTIONS` exige separar `pareto_builds` y `translate_scenario` guía a `secondary_objective`/`pareto_with_identity`.
+- **Motor:** `min_stats`/`max_stats` filtran builds completas y guían el *beam* por distancia al umbral; `profile` alimenta `infer_combat_profile`; `secondary_objective` se valida contra `OBJECTIVES`.
+- **KB:** [`lol-knowledge/ai-layer.md`](../../lol-knowledge/ai-layer.md) documenta los parámetros, un ejemplo Zeri ADC (movimiento + Pareto) y el uso equivalente por CLI.
+

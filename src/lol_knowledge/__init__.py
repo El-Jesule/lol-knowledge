@@ -1,3 +1,3 @@
 """LoL-Knowledge tooling: official-data ingestion, validation and calculations."""
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
