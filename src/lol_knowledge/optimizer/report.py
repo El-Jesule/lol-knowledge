@@ -568,8 +568,11 @@ def _or(value: Fraction | None) -> str:
     return "n/a" if value is None else format_number(value)
 
 
-def format_diagnosis(diagnosis: BuildDiagnosis) -> str:
+def format_diagnosis(diagnosis: BuildDiagnosis, display_rounding: str | None = None) -> str:
     """Human-readable build audit with exact values and every declared limitation (INT-05)."""
+    from ..damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     items = (
         ", ".join(
             f"{item_id} {name}"

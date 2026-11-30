@@ -1,7 +1,7 @@
 # Fase `v1.7` — Verificación Empírica en Partida (`QA-01`), Auditoría Legal (`OP-05`) y Cierre de `v1.x`
 
 - **Versión objetivo:** `1.7.0` *(última versión de la serie `1.x` antes del salto a `v2.0`)*
-- **Estado:** Planificada — pendiente de implementación
+- **Estado:** Implementada y validada en la rama `chore/v1-7-verification-and-closure`; integración en `integration` y promoción `--ff-only` a `dev` pendientes de la revisión de cierre (sin `push`)
 - **Prerrequisitos:** `v1.6.0` completada e integrada en `dev`
 - **Rama sugerida:** `chore/v1-7-verification-and-closure`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`QA-01`, `OP-05`, `MEC-12`, `MEC-14..16`, `MEC-19..20`, `RUN-03`, `OBJ-10..11`)
@@ -55,7 +55,30 @@ Para cerrar definitivamente la familia **`1.x`** antes de construir encima el as
 .\.venv\Scripts\python.exe research\tools\benchmark_engine.py
 ```
 
-- [ ] `tests/test_in_game_golden.py` pasa al `100 %` contra las mediciones reales registradas.
-- [ ] El empate de fuerza adaptable a nivel 1 sin objetos (`RUN-03`) ya no degrada innecesariamente páginas estándar de runas a `Pendiente de verificación` si queda confirmado en partida.
-- [ ] Las 4 cuestiones de `usage-conditions.md` están cerradas y verificadas (`OP-05`).
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` como cierre oficial de la rama `1.x` (sin `push` salvo autorización expresa del usuario).
+- [x] `tests/test_in_game_golden.py` pasa al `100 %` contra las mediciones reales registradas (`11/11`, con `6` escenarios `verified`, `1` `observed_partial` y `5` `pending_measurement`).
+- [x] El empate de fuerza adaptable a nivel 1 sin objetos (`RUN-03`) ya no degrada innecesariamente páginas estándar de runas a `Pendiente de verificación`: `adaptive_stat` devuelve `Label.DERIVED` con cita a `in_game_measurements.json`.
+- [x] Las 4 cuestiones de `usage-conditions.md` están cerradas y verificadas (`OP-05`) con `tests/test_legal_and_fixtures.py`.
+- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` como cierre oficial de la rama `1.x` (sin `push` salvo autorización expresa del usuario). **Pendiente de la revisión de cierre:** esta sesión no ejecuta merge ni `push` por instrucción explícita.
+
+## 4. Resultados medidos (2026-11-30)
+
+Rama `chore/v1-7-verification-and-closure`, intérprete del venv (`.\.venv\Scripts\python.exe`).
+
+- **Barrido de cierre (`Paso 3.1`):** `173` campeones × `5` operaciones (`stats`, `rotation`, `duel`, `optimize` con `slots=1` y `doctor` con botas `3047` a nivel `11`) = **`865` ejecuciones**, `0` excepciones inesperadas y `0` resultados `ok: false`. [`tests/test_v1_7_closure.py`](../../tests/test_v1_7_closure.py) recorre los `173` `kit.json` reales y comprueba además `rotation.total > 0`, el espejo exacto de `duel` y que `optimize`/`doctor` devuelvan build y diagnóstico.
+- **Tiempos de referencia en caliente** (mediana de `5` llamadas tras calentar, contrato `lol-knowledge-contract/1`): `stats` `1,02 ms`, `rotation` de un ataque `1,64 ms`, `duel` 1v1 `13,07 ms`, `optimize` `slots=1` `44,3 ms`, `doctor` con `3` objetos `1,16 s` y `optimize` `slots=6` `1,35 s` (`move_speed`, presupuesto `18000`) / `3,63 s` (`rotation_damage`).
+  - **Objetivo `< 5 ms` para consultas individuales:** se cumple en `stats` y `rotation`; **no** en `duel` (`13,07 ms`), que es una simulación acoplada completa y no una consulta de hoja.
+  - **Objetivo `< 1.000 ms` para la optimización estándar de `6` huecos:** **no se cumple**. El valor real es `1,35 s` con `move_speed` y `3,63 s` con `rotation_damage`; se declara como limitación, no como validación superada.
+- **Benchmark de referencia** (`research/tools/benchmark_engine.py`, ejecución del `2026-11-30`): `stats_vladimir` en caliente `0,588 ms`; `rotation_timeline_window` en caliente `5,651 ms`; `survive_timeline` en caliente `1,647 ms`; `duel_1v1` en caliente `11,741 ms`; `optimize_rotation_damage` `459,445 ms` (`225` estados); `optimize_effective_health` `110,132 ms` (`251` estados); `optimize_duel` `2.319,915 ms` (`126` estados).
+- **Verificación en cliente (`QA-01`):** `tests/test_in_game_golden.py` pasa `11/11`. `verified` = `RUN-03a`, `RUN-03b`, `OBJ-10`, `OBJ-11b`, `MEC-12` y `OBS-3153`; `observed_partial` = `MEC-14`; `pending_measurement` = `MEC-15`, `MEC-16`, `MEC-19`, `MEC-20` y `OBJ-11a`. El motor mantiene esos cinco como `Pendiente de verificación`.
+- **Condiciones de uso (`OP-05`):** las `4` cuestiones cerradas; `tests/test_legal_and_fixtures.py` (`2/2`) verifica el aviso de no afiliación y la ausencia de binarios en `tests/fixtures/` y `research/fixtures/`.
+- **Paridad de superficies:** CLI con `7` subcomandos de cálculo (`stats`, `ability`, `rotation`, `survive`, `duel`, `optimize`, `doctor`), contrato con `8` operaciones (añade `lookup`) y MCP con las `8` herramientas `lol_*`; lo comprueba `tests/test_v1_7_closure.py`.
+- **Versión:** `__version__ = "1.7.0"`; asserts actualizados en `tests/test_v1_4_interface_parity.py`, `tests/test_v1_5_interface_parity.py`, `tests/test_v1_6_roster_and_parity.py` y `tests/test_v1_7_closure.py`.
+- **Suite:** `1.771` pruebas recopiladas en `tests/` y `246` en `research/tests`; el resultado exacto de la ejecución final consta en el informe de cierre de la rama.
+- **Corrección de cierre:** la auditoría detectó que `doctor` en modo texto pasaba `display_rounding` a `format_diagnosis`, que no lo aceptaba (`TypeError`). Se añadió el parámetro con el mismo patrón que el resto de informes y un test de regresión (`test_cli_doctor_text_accepts_display_rounding`); los valores exactos del JSON no cambian.
+- **Validaciones obligatorias:** `pytest -q`, `pytest research/tests -q`, `ruff check .`, `ruff format --check .`, `lol_knowledge validate` y `research/tools/benchmark_engine.py`, ejecutadas en la rama antes del commit de cierre.
+
+### Limitaciones declaradas
+
+- **Mediciones en Práctica incompletas:** `MEC-15`, `MEC-16`, `MEC-19`, `MEC-20` y `OBJ-11a` siguen `Pendiente de verificación`; `MEC-14` solo está `observed_partial` porque faltan campeón, nivel y daño plano adicional para reproducir el `199` exacto. No se inventó ninguna medición.
+- **Rendimiento:** una búsqueda completa de `6` huecos supera el segundo (`1,35 s` con `move_speed`, `3,63 s` con `rotation_damage`), fuera del objetivo `< 1 s` del `Paso 3`.
+- **Integración y publicación:** esta rama no se ha integrado en `integration`, no se ha promovido a `dev` y no se ha publicado (`push`). Queda para la revisión de cierre de `1.x`.
