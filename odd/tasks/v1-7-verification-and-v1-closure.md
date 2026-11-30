@@ -1,7 +1,7 @@
 # Fase `v1.7` — Verificación Empírica en Partida (`QA-01`), Auditoría Legal (`OP-05`) y Cierre de `v1.x`
 
 - **Versión objetivo:** `1.7.0` *(última versión de la serie `1.x` antes del salto a `v2.0`)*
-- **Estado:** Implementada y validada en la rama `chore/v1-7-verification-and-closure`; integración en `integration` y promoción `--ff-only` a `dev` pendientes de la revisión de cierre (sin `push`)
+- **Estado:** ✅ Completada (2026-11-30) — integrada en `integration` y promovida `--ff-only` a `dev` como cierre de `v1.x` (sin `push`)
 - **Prerrequisitos:** `v1.6.0` completada e integrada en `dev`
 - **Rama sugerida:** `chore/v1-7-verification-and-closure`
 - **Hoja de ruta:** [`../roadmap-v2.md`](../roadmap-v2.md) (`QA-01`, `OP-05`, `MEC-12`, `MEC-14..16`, `MEC-19..20`, `RUN-03`, `OBJ-10..11`)
@@ -58,7 +58,7 @@ Para cerrar definitivamente la familia **`1.x`** antes de construir encima el as
 - [x] `tests/test_in_game_golden.py` pasa al `100 %` contra las mediciones reales registradas (`11/11`, con `6` escenarios `verified`, `1` `observed_partial` y `5` `pending_measurement`).
 - [x] El empate de fuerza adaptable a nivel 1 sin objetos (`RUN-03`) ya no degrada innecesariamente páginas estándar de runas a `Pendiente de verificación`: `adaptive_stat` devuelve `Label.DERIVED` con cita a `in_game_measurements.json`.
 - [x] Las 4 cuestiones de `usage-conditions.md` están cerradas y verificadas (`OP-05`) con `tests/test_legal_and_fixtures.py`.
-- [ ] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` como cierre oficial de la rama `1.x` (sin `push` salvo autorización expresa del usuario). **Pendiente de la revisión de cierre:** esta sesión no ejecuta merge ni `push` por instrucción explícita.
+- [x] Integrado en `integration`, validado y promovido con `--ff-only` a `dev` como cierre oficial de la rama `1.x` (sin `push` salvo autorización expresa del usuario).
 
 ## 4. Resultados medidos (2026-11-30)
 
@@ -80,5 +80,4 @@ Rama `chore/v1-7-verification-and-closure`, intérprete del venv (`.\.venv\Scrip
 ### Limitaciones declaradas
 
 - **Mediciones en Práctica incompletas:** `MEC-15`, `MEC-16`, `MEC-19`, `MEC-20` y `OBJ-11a` siguen `Pendiente de verificación`; `MEC-14` solo está `observed_partial` porque faltan campeón, nivel y daño plano adicional para reproducir el `199` exacto. No se inventó ninguna medición.
-- **Rendimiento:** una búsqueda completa de `6` huecos supera el segundo (`1,35 s` con `move_speed`, `3,63 s` con `rotation_damage`), fuera del objetivo `< 1 s` del `Paso 3`.
-- **Integración y publicación:** esta rama no se ha integrado en `integration`, no se ha promovido a `dev` y no se ha publicado (`push`). Queda para la revisión de cierre de `1.x`.
+- **Rendimiento:** una búsqueda completa de `6` huecos supera el segundo (`1,35 s` con `move_speed`, `3,63 s` con `rotation_damage`), fuera del objetivo `< 1 s` del `Paso 3`. En ejecución bajo carga dentro de `pytest`, la mediana de `stats` puede superar puntualmente `5 ms` (`6,05 ms` medidos), por lo que los guardas de regresión de `test_v1_7_closure.py` usan `25 ms` de margen y las mediciones limpias se toman con `benchmark_engine.py`.
