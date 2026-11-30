@@ -40,4 +40,4 @@ daño final = daño mitigado × (1 + Σ infligido_i / 100) × Π (1 + recibido_j
 
 ## Etiquetas
 
-La etiqueta del resultado nunca es más fuerte que la del efecto aplicado: un efecto con `evidence_confidence: secondary` (como la pendiente del 1 % por cada 100 de vida adicional de Verdugo de gigantes) deja la parte en `Pendiente de verificación`.
+La etiqueta del resultado nunca es más fuerte que la del efecto aplicado: un efecto con `evidence_confidence: secondary` (como las 3 acumulaciones de Zarpazo sombrío de la Espada del rey arruinado) deja la parte en `Pendiente de verificación`. Verdugo de gigantes ya no es ese caso: su tope del 15 % a 1500 de vida adicional se midió en partida el `2026-11-29`.

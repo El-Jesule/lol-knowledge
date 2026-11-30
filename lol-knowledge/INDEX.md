@@ -1,7 +1,7 @@
 # Índice de la base de conocimiento
 
 - **Parche:** 16.23.1
-- **Última actualización:** 2026-11-29
+- **Última actualización:** 2026-11-30
 
 ## Por intención
 
@@ -56,6 +56,7 @@
 | Saber si unos objetos pueden ir juntos (únicos, botas, grupos exclusivos, huecos) | [Legalidad de la build](mechanics/build-legality.md) y [item-groups.json](derived/item-groups.json) |
 | Optimizar una build legal por daño, DPS, vida efectiva, supervivencia, curación o duelo 1v1 (con curva de compra `--purchase-curve`, puntos de control de oro `--gold-checkpoints`, rotación automática y mejora de Ornn) | `python -m lol_knowledge optimize`, [Optimizador de builds](../odd/tasks/build-optimizer.md) y [Motor v1.0](../odd/tasks/engine-v1.md) |
 | Conectar una IA mediante contrato JSON o servidor MCP local | [Capa de IA y servidor MCP](ai-layer.md) y `python -m lol_knowledge mcp` |
+| Contrastar una regla del motor con una medición en el cliente | [Procedimiento QA-01](../odd/procedures/practice-tool-verification.md) y [mediciones en cliente](../tests/fixtures/in_game_measurements.json) |
 | Ver la evidencia de las mecánicas de objetos | [Informe de mecánicas](../research/reports/object-mechanics-2026-10-20.md) |
 | Continuar la investigación de datos de Zaahen | [Documento de continuidad](../research/zaahen-research-handoff.md) |
 
@@ -75,8 +76,14 @@
 
 **Barrido completo del plantel a nivel 11 y 16 (`v1.6.0`, `DAT-04`/`MEC-17`):** los `173` campeones (incluida **Senna**, con `mist_stacks=0` por defecto y su DA oficial desbloqueado) se verifican en `stats`, `rotation`, `duel` y `optimize` a ambos niveles: `1.384` ejecuciones sin excepciones inesperadas y **sin ninguna estadística de combate bloqueada**. Los únicos `blocked` son `mana` y `mana_regen` en los `56` campeones sin maná (`the champion's resource is ...; only mana is modelled`), que no son estadísticas de combate. El `100 %` de los casos de habilidad de los `173` `kit.json` declara `aoe` explícito. Buffs neutrales de la Grieta en [Buffs neutrales de la Grieta](mechanics/map-buffs.md).
 
+**Cierre de la serie `1.x` (`v1.7.0`, `QA-01`/`OP-05`):** barrido de `stats`, `rotation`, `duel`, `optimize` y `doctor` sobre los `173` campeones — `865` ejecuciones, `0` excepciones inesperadas y `0` resultados `ok: false` ([`test_v1_7_closure.py`](../tests/test_v1_7_closure.py)). Tiempos de referencia en caliente: `stats` `1,02 ms`, `rotation` `1,64 ms`, `duel` `13,07 ms`, `optimize` de `1` hueco `44,3 ms`, `doctor` de `3` objetos `1,16 s` y `optimize` de `6` huecos `1,35 s` (`move_speed`) / `3,63 s` (`rotation_damage`); el objetivo de `< 1 s` para `6` huecos **no se cumple** y queda como limitación declarada. Verificados en cliente `16.23.1`: `RUN-03a`/`RUN-03b` (fuerza adaptable), `OBJ-10` (*El final*), `OBJ-11b` (*Verdugo de gigantes*), `MEC-12` (redondeo visual) y `OBS-3153` (*Espada del rey arruinado*). Siguen `Pendiente de verificación` `MEC-15`, `MEC-16`, `MEC-19`, `MEC-20` y `OBJ-11a`, y `MEC-14` solo `observed_partial` ([mediciones en cliente](../tests/fixtures/in_game_measurements.json)). Condiciones de uso cerradas en [`usage-conditions.md`](../research/evidence/usage-conditions.md).
+
 El modelo de objetos cubre los **218 objetos comprables de la Grieta** con revisión completa (**218/218 en `effect_review: complete`**, `0` pendientes): **174 entradas curadas** en `catalog.json` (`catalog_version: 28`; `166` objetos con `234` efectos documentados: `185` `evaluable`, `1` `partially_evaluable` y `48` `excluded` de utilidad pura no combativa, más las `4` transformaciones de Lágrima `3040`, `3042`, `3121` y `2530` y `52` objetos solo de estadísticas), los **3 elixires de la Grieta** (`2138` Hierro, `2139` Brujería, `2140` Cólera) y la **mejora de obra maestra de Ornn** (`OrnnP.DataValues` `16.23`, `1000 g` en estadísticas exactas sobre un único objeto completado no-botas; [`engine-v1.md`](../odd/tasks/engine-v1.md)). Las cifras que Data Dragon no publica se registran con fuente citada: la wiki (`secondary`) o los datos del cliente 16.23 (`derived`, `corroborated` si coinciden). Los límites están en [Modelo de objetos](objects/README.md).
 
 ## Aviso de fuentes
 
 Los valores marcados `Derivado` proceden de datos del cliente, **no** de una API oficial de Riot: los de Zaahen, de los archivos del cliente 16.20 publicados por CommunityDragon ([Fuentes de Zaahen](champions/Zaahen/sources.md)); los de Ahri ([Fuentes de Ahri](champions/Ahri/sources.md)), los registros de campeones y los efectos de objetos de `derived/`, del cliente instalado 16.23. Se incluyen con atribución y aviso de no afiliación. El aviso completo está en [`../README.md`](../README.md).
+
+## Aviso de no afiliacion
+
+> LoL-Knowledge isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

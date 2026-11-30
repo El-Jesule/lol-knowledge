@@ -218,7 +218,7 @@ def test_secondary_sources_are_explicit_and_preserved(object_model) -> None:
     for item_id, effect_id, confidence in (
         ("3153", "fogblade", "corroborated"),
         ("3153", "night-claw", "secondary"),
-        ("3036", "giant-slayer", "secondary"),
+        ("3036", "giant-slayer", "corroborated"),
         ("3157", "time-stop", "corroborated"),
         ("3075", "thorns", "corroborated"),
         ("3143", "humility", "corroborated"),

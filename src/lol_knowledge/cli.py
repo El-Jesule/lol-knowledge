@@ -87,6 +87,12 @@ def build_parser() -> argparse.ArgumentParser:
         description="LoL-Knowledge tooling: official-data ingestion, validation and calculations.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--display-rounding",
+        choices=("exact", "game"),
+        default="exact",
+        help="Text display rounding: exact (default) or game (client visual rounding).",
+    )
 
     subparsers = parser.add_subparsers(dest="command", metavar="<command>")
     subparsers.add_parser("version", help="Print the package version and exit.")
@@ -128,6 +134,9 @@ def build_parser() -> argparse.ArgumentParser:
     _add_doctor_parser(subparsers)
     _add_contract_parser(subparsers)
     _add_mcp_parser(subparsers)
+
+    for _subparser in getattr(subparsers, "choices", {}).values():
+        _add_display_rounding(_subparser)
 
     return parser
 
@@ -266,6 +275,15 @@ def _add_buff_option(command: argparse.ArgumentParser) -> None:
             "with stacks (e.g. --buff infernal=2). Patch 16.23 amplifiers are Pendiente de "
             "verificación: the buff is validated and reported, not applied."
         ),
+    )
+
+
+def _add_display_rounding(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--display-rounding",
+        choices=("exact", "game"),
+        default="exact",
+        help="Text display rounding: exact (default) or game (client visual rounding).",
     )
 
 
@@ -1374,7 +1392,7 @@ def _run_damage(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(to_dict(result), indent=2, ensure_ascii=False))
     else:
-        print(format_text(result))
+        print(format_text(result, display_rounding=getattr(args, "display_rounding", "exact")))
     return 0
 
 
@@ -1503,7 +1521,11 @@ def _run_ability(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_ability_text(outcome, sheet, target))
+        print(
+            format_ability_text(
+                outcome, sheet, target, display_rounding=getattr(args, "display_rounding", "exact")
+            )
+        )
     _report_buffs(buffs)
     return 0
 
@@ -1600,7 +1622,16 @@ def _run_rotation(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_rotation_text(outcome, sheet, target, crit_base, windows=win_secs))
+        print(
+            format_rotation_text(
+                outcome,
+                sheet,
+                target,
+                crit_base,
+                windows=win_secs,
+                display_rounding=getattr(args, "display_rounding", "exact"),
+            )
+        )
     _report_buffs(buffs)
     return 0
 
@@ -1636,7 +1667,7 @@ def _run_stats(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_stats_text(sheet))
+        print(format_stats_text(sheet, display_rounding=getattr(args, "display_rounding", "exact")))
     _report_buffs(buffs)
     return 0
 
@@ -1777,7 +1808,11 @@ def _run_survive(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_defense_text(outcome, defender_sheet))
+        print(
+            format_defense_text(
+                outcome, defender_sheet, display_rounding=getattr(args, "display_rounding", "exact")
+            )
+        )
     _report_buffs(buffs)
     return 0
 
@@ -1905,7 +1940,9 @@ def _run_duel(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_duel_text(outcome))
+        print(
+            format_duel_text(outcome, display_rounding=getattr(args, "display_rounding", "exact"))
+        )
     _report_buffs(buffs)
     return 0
 
@@ -2174,7 +2211,11 @@ def _run_optimize(args: argparse.Namespace) -> int:
         report["buffs"] = buffs_to_dict(buffs)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(format_optimize_text(outcome))
+        print(
+            format_optimize_text(
+                outcome, display_rounding=getattr(args, "display_rounding", "exact")
+            )
+        )
     _report_buffs(buffs)
     return 0
 
@@ -2251,7 +2292,11 @@ def _run_doctor(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(doctor_to_dict(diagnosis), indent=2, ensure_ascii=False))
     else:
-        print(format_doctor_text(diagnosis))
+        print(
+            format_doctor_text(
+                diagnosis, display_rounding=getattr(args, "display_rounding", "exact")
+            )
+        )
     return 0
 
 

@@ -23,7 +23,7 @@ Los efectos que encajan en lo que el motor ya aplica (daño al impactar, estadí
 
 1. **Evidencia `derived`:** una cifra leída solo del cliente se etiqueta `Derivado`, como pide AGENTS.md (§6). Antes solo podía ser `secondary`, que se muestra como `Pendiente de verificación`, la etiqueta pensada para la wiki. Exige una fuente `client_data`.
 2. **La hoja aplica los efectos `always` de estadísticas.** Rabadon deja de omitirse en las rotaciones. Un `percent` de `scope: total` amplifica el total de una estadística de cantidad al final; varios amplificadores se suman sobre el mismo total, sin componerse (hoy solo hay uno).
-3. **El final:** la parte del ratio sin `mStat` se toma como AP. Lo respaldan el caso de Nashor (`NashorsAPValue`, también sin `mStat`) y un historial secundario de 26.15. Las resistencias de los ataques luminosos dependen del nivel; las fórmulas de objeto no tienen valores por nivel, así que se declaran y la hoja las deja `Pendiente de verificación`.
+3. **El final:** la parte del ratio sin `mStat` se toma como AP. Lo respaldan el caso de Nashor (`NashorsAPValue`, también sin `mStat`) y un historial secundario de 26.15. Las resistencias de los ataques luminosos dependen del nivel; las fórmulas de objeto no tienen valores por nivel, así que se declaran. En `v1.7` la medición en partida del `2026-11-29` confirmó que el primer golpe es luminoso y la hoja las aplica como `Derivado`.
 4. **Impactos fantasma de Guinsoo:** declarados como `excluded`; las rotaciones con Guinsoo quedan `Pendiente de verificación`.
 5. **Catálogo `catalog_version: 10`.**
 

@@ -137,7 +137,11 @@ def format_text(
     crit_base: CritBase | None,
     *,
     windows: Sequence[Fraction] = (),
+    display_rounding: str | None = None,
 ) -> str:
+    from .damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     items = ", ".join(f"{item.id} {item.name}" for item in sheet.items) or "none"
     target_items = ", ".join(item.id for item in target.items)
     lines = [

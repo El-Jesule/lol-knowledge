@@ -95,17 +95,17 @@ def test_survival_fractional_absorption_scaling_defaults_and_absorb_life() -> No
 def test_adaptive_stat_ties_and_strict_comparisons() -> None:
     stat_none, lbl_none, note_none = adaptive_stat(Fraction(10), Fraction(10), None)
     assert stat_none == "attack_damage"
-    assert lbl_none is Label.PENDING
+    assert lbl_none is Label.DERIVED
     assert "absent" in note_none
 
     stat_zero, lbl_zero, note_zero = adaptive_stat(Fraction(10), Fraction(10), Fraction(0))
     assert stat_zero == "attack_damage"
-    assert lbl_zero is Label.PENDING
+    assert lbl_zero is Label.DERIVED
     assert "absent" in note_zero
 
     stat_one, lbl_one, note_one = adaptive_stat(Fraction(10), Fraction(10), Fraction(1))
     assert stat_one == "ability_power"
-    assert lbl_one is Label.PENDING
+    assert lbl_one is Label.DERIVED
     assert "(1)" in note_one
 
     stat_ad, _, _ = adaptive_stat(Fraction(10), Fraction(9), Fraction(1))

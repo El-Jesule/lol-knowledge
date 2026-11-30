@@ -69,8 +69,8 @@ def _optimize_params(champion: str, level: int) -> dict:
 
 
 # --- version -----------------------------------------------------------------
-def test_version_is_1_6_0() -> None:
-    assert __version__ == "1.6.0"
+def test_version_is_1_7_0() -> None:
+    assert __version__ == "1.7.0"
 
 
 # --- CLI ---------------------------------------------------------------------

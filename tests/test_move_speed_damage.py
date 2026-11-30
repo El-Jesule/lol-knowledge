@@ -144,11 +144,11 @@ def test_swiftmarch_converts_5_percent_total_ms_to_ad_or_ap():
     assert ap_sheet["ability_power"].label is Label.DERIVED
 
 
-def test_swiftmarch_tie_breaker_is_pending_and_hecarim_warpath_resolves_to_ad():
-    # Ahri with ONLY 3170 (0 bonus AD, 0 AP): tie-breaker uses adaptiveforceapweight -> AP [Pending]
+def test_swiftmarch_tie_breaker_is_derived_and_hecarim_warpath_resolves_to_ad():
+    # Ahri with ONLY 3170 (0 bonus AD, 0 AP): tie-breaker uses adaptiveforceapweight -> AP [Derived]
     ahri_only = _real_sheet("Ahri", 1, ("3170",))
     assert ahri_only["ability_power"].total() == ahri_only["move_speed"].total() * F(5, 100)
-    assert ahri_only["ability_power"].label is Label.PENDING
+    assert ahri_only["ability_power"].label is Label.DERIVED
 
     # Hecarim with ONLY 3170: Warpath runs first -> bonus AD > 0 -> 3170 resolves to AD [Derived]!
     hec_only = _real_sheet("Hecarim", 18, ("3170",))
@@ -323,7 +323,7 @@ def test_swiftmarch_does_not_leak_adaptive_tiebreaker_into_rune_shards(capsys):
     from lol_knowledge.cli import main
 
     # Ahri with ONLY 3170 Swiftmarch + Adaptive shard 5008 (0 flat AD, 0 flat AP):
-    # Both 3170 and shard 5008 must keep Pendiente de verificación (tie-breaker), not Derivado!
+    # Both 3170 and shard 5008 share the measured tie-breaker (Ahri's default AP).
     code = main(
         [
             "stats",
@@ -343,4 +343,4 @@ def test_swiftmarch_does_not_leak_adaptive_tiebreaker_into_rune_shards(capsys):
     assert code == 0
     out = capsys.readouterr().out
     assert "ability_power:" in out
-    assert "[Pendiente de verificación]" in out
+    assert "[Derivado]" in out

@@ -191,7 +191,10 @@ def _stat_line(stat_id: str, value: StatValue) -> str:
     return line
 
 
-def format_text(sheet: StatSheet) -> str:
+def format_text(sheet: StatSheet, display_rounding: str | None = None) -> str:
+    from ..damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     champion = sheet.champion
     items = ", ".join(f"{item.id} {item.name}" for item in sheet.items) or "none"
     assumptions = (

@@ -131,10 +131,11 @@ def test_adaptive_shards_need_and_follow_the_adaptive_stat():
 def test_adaptive_stat_takes_the_higher_bonus_and_the_champion_on_a_tie():
     assert adaptive_stat(F(10), F(0), None)[:2] == ("attack_damage", Label.DERIVED)
     assert adaptive_stat(F(0), F(1), None)[:2] == ("ability_power", Label.DERIVED)
-    assert adaptive_stat(F(0), F(0), F(1))[:2] == ("ability_power", Label.PENDING)
+    assert adaptive_stat(F(0), F(0), F(1))[:2] == ("ability_power", Label.DERIVED)
     stat, label, note = adaptive_stat(F(0), F(0), None)
-    assert (stat, label) == ("attack_damage", Label.PENDING)
+    assert (stat, label) == ("attack_damage", Label.DERIVED)
     assert "adaptiveforceapweight (absent)" in note
+    assert "in_game_measurements.json" in note
 
 
 def run(capsys, *args):
@@ -175,7 +176,7 @@ def test_adaptive_follows_the_items_and_ahri_takes_ap_on_a_tie(capsys):
     _, captured = run(capsys, "stats", "--champion", "Ahri", "--level", "1", *page_args(), "--json")
     stats = json.loads(captured.out)["stats"]
     assert stats["ability_power"]["total"] == 18
-    assert stats["ability_power"]["label"] == "Pendiente de verificación"
+    assert stats["ability_power"]["label"] == "Derivado"
     _, captured = run(
         capsys, "stats", "--champion", "Zaahen", "--level", "1", "--item", "1036",
         *page_args(), "--json",

@@ -8,7 +8,7 @@
 
 1. **Fuente: el bin `perks` del cliente.** Tiene árboles, filas, fragmentos, valores y cálculos; Data Dragon solo tiene árboles y textos, y ningún fragmento. Los árboles, filas e ids del cliente coinciden exactamente con Data Dragon 16.23.1, y `validate` lo exige.
 2. **Nombres de valores por sus marcadores.** Un valor se nombra si su hash FNV-1a coincide con un marcador `@…@` de cualquier texto de runa o efecto, porque el hash es el del nombre. Quedan 131 de 463 sin nombre: son valores que ningún texto muestra.
-3. **Fuerza adaptable:** compara DA adicional y PH de la hoja sin los fragmentos (wiki). En un empate decide el campo del cliente `mAdaptiveForceToAbilityPowerWeight`, añadido a `champion-records.json` (`adaptiveforceapweight`): 1 = PH. Es una deducción, así que los empates quedan `Pendiente de verificación`.
+3. **Fuerza adaptable:** compara DA adicional y PH de la hoja sin los fragmentos (wiki). En un empate decide el campo del cliente `mAdaptiveForceToAbilityPowerWeight`, añadido a `champion-records.json` (`adaptiveforceapweight`): 1 = PH. La medición en partida del `2026-11-29` confirma la lectura (stat por defecto/más alto del campeón), así que los empates quedan `Derivado`.
 4. **Progresión de vida lineal** entre los extremos del cliente, `Pendiente de verificación`.
 5. **Runas de los árboles:** se validan y se listan, pero sus efectos no se modelan. La hoja las registra en `pending_effects` y `ability` y `rotation` quedan `Pendiente de verificación`, igual que con un objeto sin revisar.
 6. **Página ilegal:** código 2, salvo con `--allow-illegal-build`, igual que una build de objetos ilegal.

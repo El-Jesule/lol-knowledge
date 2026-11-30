@@ -3,7 +3,7 @@
 - **Parche:** `16.23.1` (`data/current/manifest.json`)
 - **Esquema de contrato:** `lol-knowledge-contract/1` (`Oficial` / `Derivado` según entradas; resultados `Calculado`)
 - **Código:** [`src/lol_knowledge/contract.py`](../src/lol_knowledge/contract.py) y [`src/lol_knowledge/mcp_server.py`](../src/lol_knowledge/mcp_server.py)
-- **Fecha de actualización:** 2026-11-29
+- **Fecha de actualización:** 2026-11-30
 - **Limitación:** el servidor MCP es estrictamente local sobre `stdio` (sin exposición en red, sin estado compartido y sin dependencias externas en runtime; aprobado en `DEC-02`).
 
 ## 1. Contrato versionado `lol-knowledge-contract/1` (`IA-01`)
@@ -161,6 +161,15 @@ Uso equivalente desde CLI:
 ```
 
 El sobre devuelve siempre `"buffs"` (vacío si no se declara). Cada entrada incluye `id`, `name`, `stacks`, `label`, `effect_status: "not_applied"`, `applied: false` y el motivo, y las notas se añaden a `not_modelled`. **Limitación declarada:** los amplificadores del parche 16.23 no están confirmados en el repositorio, así que el buff se valida y se declara pero **no se aplica** a ningún cálculo; la IA debe reportarlo como `Pendiente de verificación` y nunca como un bonus. Un ID desconocido, stacks fuera de rango o un tipo incorrecto devuelven `ok: false` con `error.code: "invalid_input"`. En `duel` la declaración es de equipo y se comparte entre ambos luchadores. Detalle en [Buffs neutrales de la Grieta](mechanics/map-buffs.md).
+
+### Verificación en partida y redondeo visual (v1.7.0, `QA-01`/`MEC-12`)
+
+La superficie del contrato y del servidor MCP **no cambia** en `1.7.0`: siguen las `8` operaciones (`lookup`, `stats`, `ability`, `rotation`, `survive`, `duel`, `optimize`, `doctor`) y las `8` herramientas `lol_*` con sus parámetros y sobres exactos. La novedad es de trazabilidad y de formato:
+
+- Las reglas confirmadas en la Herramienta de Práctica (`16.23.1`, `2026-11-29`) quedan citadas en [`tests/fixtures/in_game_measurements.json`](../tests/fixtures/in_game_measurements.json): `RUN-03a`/`RUN-03b` (empate de fuerza adaptable), `OBJ-10` (*El final* empieza luminoso), `OBJ-11b` (*Verdugo de gigantes* al `+15 %`), `MEC-12` (redondeo visual `211,6 → 212`) y `OBS-3153` (*Espada del rey arruinado* `225`). `RUN-03`, `OBJ-10` y `MEC-12` pasan de `Pendiente de verificación` a `Derivado`; `OBJ-11b` y `OBS-3153` confirman numéricamente reglas que ya derivaban del cliente.
+- `MEC-15`, `MEC-16`, `MEC-19`, `MEC-20` y `OBJ-11a` siguen **`Pendiente de verificación`**; `MEC-14` solo quedó `observed_partial`. La IA debe seguir reportándolos como tales y nunca presentarlos como confirmados.
+- `--display-rounding exact|game` (por defecto `exact`) es una opción **solo de la CLI** que redondea el texto al entero más cercano. El contrato y el MCP no la aceptan: sus respuestas conservan las cadenas exactas `Fraction` y los espejos `float`, de modo que una IA que consuma el contrato nunca pierde precisión.
+- El fixture de mediciones es evidencia de pruebas, no una entrada del contrato; no se envía como parámetro ni se usa para inventar valores fuera de los escenarios medidos.
 
 ### Uso desde CLI
 

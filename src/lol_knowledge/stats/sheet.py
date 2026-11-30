@@ -134,7 +134,9 @@ def adaptive_stat(
     """Which stat adaptive force gives: the higher bonus; on a tie, the champion's.
 
     On a tie the client's ``mAdaptiveForceToAbilityPowerWeight`` decides: 1 gives
-    ability power; absent gives attack damage. That reading is not confirmed.
+    ability power; absent gives attack damage. Measured in game on 2026-11-29:
+    the +9 adaptive shard follows the champion's default stat on a 0 == 0 tie
+    (tests/fixtures/in_game_measurements.json).
     """
     if bonus_attack_damage > ability_power:
         return "attack_damage", Label.DERIVED, "adaptive: bonus AD is higher than AP"
@@ -143,9 +145,11 @@ def adaptive_stat(
     chosen = "ability_power" if ap_weight == 1 else "attack_damage"
     note = (
         f"adaptive: bonus AD and AP are equal; the champion's adaptiveforceapweight "
-        f"({'1' if ap_weight == 1 else 'absent'}) is read as {chosen} ({RUNES_RULES})"
+        f"({'1' if ap_weight == 1 else 'absent'}) is read as {chosen} "
+        f"({RUNES_RULES}; measured in game 2026-11-29, "
+        f"tests/fixtures/in_game_measurements.json)"
     )
-    return chosen, Label.PENDING, note
+    return chosen, Label.DERIVED, note
 
 
 @dataclass(frozen=True)

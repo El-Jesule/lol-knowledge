@@ -2,6 +2,10 @@
 
 Pasos repetibles para llevar snapshot, catálogo, datos del cliente y kits a un parche nuevo. La primera vez se aplicó a 16.23.1 ([revisión](../../research/reports/client-16.23.md)).
 
+## Regeneración local y `.cache/` (OP-05)
+
+Los archivos originales del cliente (volcados, `.wad`, `.bin`, exportaciones de CommunityDragon) **no se versionan**. Se regeneran localmente en `.cache/` (ignorado por Git) y solo se publican los valores derivados mínimos y su trazabilidad en `research/fixtures/`. Nunca se versiona un binario ni un volcado íntegro del cliente.
+
 ## Requisitos
 
 - El cliente de League of Legends ya actualizado al parche nuevo (`Game/content-metadata.json`).

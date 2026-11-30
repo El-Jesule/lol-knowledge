@@ -43,9 +43,18 @@ No es asesoramiento legal. Se registran las fuentes consultadas, lo que dicen y 
 
 El uso interno de investigación y la consulta de las fuentes no plantean una objeción evidente bajo la política de proyectos comunitarios no comerciales. La **redistribución de archivos originales del cliente no está autorizada de forma clara** y por eso no se versiona. La publicación de valores derivados es defendible como dato estático específico del juego dentro de la política de Riot, pero requiere atribución, aviso de no afiliación y una revisión jurídica antes de convertirse en parte permanente del producto.
 
-## Cuestiones pendientes
+## Cuestiones cerradas (OP-05)
 
-1. Confirmar si los recortes de `fixtures/` cuentan como obra derivada redistribuible o si deben regenerarse localmente.
-2. Confirmar si la licencia CC BY-SA 3.0 de la wiki impone obligaciones sobre valores numéricos factuales transcritos.
-3. Confirmar la política de CommunityDragon sobre redistribución de sus exportaciones.
-4. Documentar el aviso de no afiliación si algún día se publica el proyecto.
+1. **Factual vs texto creativo (CC BY-SA 3.0).** Los valores numéricos factuales (constantes, fórmulas, estadísticas, enfriamientos, costes) no son obra protegida por derechos de autor; transcribirlos como dato factual no impone obligaciones de CC BY-SA 3.0. El texto creativo de la wiki (descripciones, redacción, estructura) sí está bajo CC BY-SA 3.0: no se redistribuye verbatim; se parafrasea o se cita con atribución y, si se reutiliza texto, se aplica la misma licencia y se atribuye. En este repositorio la wiki se usa únicamente como fuente secundaria de contrastes numéricos, nunca como texto.
+
+2. **Atribución (CommunityDragon / Wiki).** Toda cifra `Derivado` cita su origen: los valores del cliente instalado se atribuyen a CommunityDragon (archivos del cliente `16.20`/`16.23` publicados por CommunityDragon) y los contrastes secundarios a la League of Legends Wiki, con parche, build, ruta y método en `sources.md` de cada campeón y en `research/`. La ausencia de licencia SPDX en CommunityDragon/Data no autoriza redistribución de sus exportaciones; por eso solo se versionan valores derivados mínimos, nunca los archivos originales.
+
+3. **Aviso de no afiliación.** El bloque de aviso de no afiliación de Riot Games está presente y visible en `README.md` y en `lol-knowledge/INDEX.md` (verificación automatizada en `tests/test_legal_and_fixtures.py`). Riot Games no respalda ni patrocina este proyecto; Riot Games y sus propiedades asociadas son marcas registradas de Riot Games, Inc.
+
+4. **Política de fixtures y no redistribución.** `tests/fixtures/` y `research/fixtures/` contienen únicamente constantes numéricas mínimas, recortes sintéticos o datos acotados necesarios para pruebas sin red. No se versionan archivos binarios ni volcados íntegros del cliente (`.wad`, `.bin`, `.exe`, `.dll` y equivalentes). Los archivos originales del cliente se regeneran localmente en `.cache/` (ignorado por Git) siguiendo `odd/procedures/patch-update.md`; solo se publican los valores derivados y su trazabilidad. La verificación automatizada de esta política está en `tests/test_legal_and_fixtures.py`.
+
+## Política de fixtures (resumen)
+
+- Permitido: constantes numéricas mínimas, JSON sintético/recortado, hashes y metadatos necesarios para tests sin red.
+- Prohibido: binarios del cliente, volcados íntegros, archivos `.wad`/`.bin`/`.exe`/`.dll` versionados, y cualquier contenido original redistribuible.
+- Regeneración local: los extractos del cliente se obtienen localmente en `.cache/` (no versionado) y se documentan en `odd/procedures/patch-update.md`.

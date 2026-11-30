@@ -1,0 +1,267 @@
+{
+  "schema": "lol-in-game-measurements/1",
+  "date": "2026-11-29",
+  "patch": "16.23.1",
+  "source": "League of Legends Practice Tool (Summoner's Rift)",
+  "notes": "Only the values reported by the project owner are recorded. A null champion, level or engine value means the measurement did not specify it; no value is inferred.",
+  "measurements": [
+    {
+      "id": "RUN-03a",
+      "scenario": "Adaptive-force tie 0 == 0 at level 1 with the +9 adaptive shard and no items (AD champion)",
+      "champion": "Garen",
+      "level": 1,
+      "items": [],
+      "shards": [5008],
+      "target": {
+        "armor": 0,
+        "magic_resistance": 0
+      },
+      "status": "verified",
+      "observed": {
+        "adaptive_stat": "attack_damage",
+        "bonus_attack_damage": "27/5",
+        "display": "5.4"
+      },
+      "engine": {
+        "adaptive_stat": "attack_damage",
+        "bonus_attack_damage": "27/5",
+        "label": "Derivado"
+      },
+      "notes": [
+        "Only the adaptive shard is recorded; the other two shards are not part of the tie."
+      ]
+    },
+    {
+      "id": "RUN-03b",
+      "scenario": "Adaptive-force tie 0 == 0 at level 1 with the +9 adaptive shard and no items (AP champion)",
+      "champion": "Ahri",
+      "level": 1,
+      "items": [],
+      "shards": [5008],
+      "target": {
+        "armor": 0,
+        "magic_resistance": 0
+      },
+      "status": "verified",
+      "observed": {
+        "adaptive_stat": "ability_power",
+        "ability_power": "9",
+        "display": "9"
+      },
+      "engine": {
+        "adaptive_stat": "ability_power",
+        "ability_power": "9",
+        "label": "Derivado"
+      },
+      "notes": [
+        "Only the adaptive shard is recorded; the other two shards are not part of the tie."
+      ]
+    },
+    {
+      "id": "MEC-14",
+      "scenario": "Infinity Edge only, unspecified champion at 149 attack damage, 0-armor dummy with 1000 HP",
+      "champion": null,
+      "level": null,
+      "items": ["3031"],
+      "target": {
+        "armor": 0,
+        "health": 1000
+      },
+      "status": "observed_partial",
+      "observed": {
+        "attack_damage": 149,
+        "normal_damage": 199,
+        "critical_damage": 344
+      },
+      "engine": null,
+      "notes": [
+        "Champion and level were not recorded.",
+        "Whether the basic attack had flat bonus damage is unknown, so the exact 199 cannot be reproduced.",
+        "The 344 critical hit is recorded but not promoted as a verified engine value."
+      ]
+    },
+    {
+      "id": "MEC-15",
+      "scenario": "Lethal overkill hit with life steal",
+      "champion": "Aatrox",
+      "level": 18,
+      "items": [],
+      "target": {
+        "armor": 0
+      },
+      "status": "pending_measurement",
+      "observed": null,
+      "engine": null,
+      "notes": [
+        "Planned example only; no measurement was taken.",
+        "Practice dummies do not die, so overkill healing needs a minion or another target that can die."
+      ]
+    },
+    {
+      "id": "MEC-16",
+      "scenario": "Life steal plus omnivamp on the same damage part",
+      "champion": "Sylas",
+      "level": 18,
+      "items": [],
+      "target": {
+        "armor": 0
+      },
+      "status": "pending_measurement",
+      "observed": null,
+      "engine": null,
+      "notes": [
+        "Planned example only; no measurement was taken."
+      ]
+    },
+    {
+      "id": "MEC-19",
+      "scenario": "Attack timer recalculation when attack speed changes in the middle of an animation",
+      "champion": "Jinx",
+      "level": 13,
+      "items": [],
+      "target": {
+        "armor": 0
+      },
+      "status": "pending_measurement",
+      "observed": null,
+      "engine": null,
+      "notes": [
+        "Planned example only; no measurement was taken.",
+        "The attack-timer recalculation cannot be measured by eye; it needs frame capture or client instrumentation."
+      ]
+    },
+    {
+      "id": "MEC-20",
+      "scenario": "Whether the hit that triggers a timed effect benefits from that effect",
+      "champion": "Fiora",
+      "level": 18,
+      "items": [],
+      "target": {
+        "armor": 0
+      },
+      "status": "pending_measurement",
+      "observed": null,
+      "engine": null,
+      "notes": [
+        "Planned example only; no measurement was taken."
+      ]
+    },
+    {
+      "id": "OBJ-10",
+      "scenario": "Terminus (3302) from zero stacks: which hit comes first",
+      "champion": null,
+      "level": null,
+      "items": ["3302"],
+      "target": {
+        "armor": 0
+      },
+      "status": "verified",
+      "observed": {
+        "first_hit": "light",
+        "sequence": ["light", "dark"]
+      },
+      "engine": {
+        "first_hit": "light",
+        "label": "Derivado"
+      },
+      "notes": [
+        "The first hit is light (armor and magic resist first); the item then alternates with dark."
+      ]
+    },
+    {
+      "id": "OBJ-11a",
+      "scenario": "Kraken Slayer (6672) stack renewal damage",
+      "champion": null,
+      "level": null,
+      "items": ["6672"],
+      "target": {
+        "armor": 0
+      },
+      "status": "pending_measurement",
+      "observed": null,
+      "engine": null,
+      "notes": [
+        "Planned example only; no measurement was taken."
+      ]
+    },
+    {
+      "id": "OBJ-11b",
+      "scenario": "Lord Dominik's Regards (3036) linear ramp at 1500 bonus health",
+      "champion": null,
+      "level": null,
+      "items": ["3036"],
+      "target": {
+        "armor": 0,
+        "magic_resistance": 0,
+        "health": 2500,
+        "bonus_health": 1500
+      },
+      "status": "verified",
+      "observed": {
+        "damage_without_bonus_health": 184,
+        "damage_with_1500_bonus_health": 212,
+        "bonus_percent_at_1500": 15
+      },
+      "engine": {
+        "bonus_percent_at_1500": "15",
+        "exact_with_1500": "1058/5",
+        "baseline_without_bonus_health": "184"
+      },
+      "notes": [
+        "184 * 1.15 = 211.6 exactly; the client displayed 212."
+      ]
+    },
+    {
+      "id": "MEC-12",
+      "scenario": "Client display rounding of a fractional damage value",
+      "champion": null,
+      "level": null,
+      "items": ["3036"],
+      "target": {
+        "armor": 0,
+        "magic_resistance": 0,
+        "health": 2500,
+        "bonus_health": 1500
+      },
+      "status": "verified",
+      "observed": {
+        "exact": "1058/5",
+        "displayed_exact": "211.6",
+        "displayed_game": 212
+      },
+      "engine": {
+        "exact": "1058/5",
+        "displayed_exact": "211.6",
+        "displayed_game": "212"
+      },
+      "notes": [
+        "184 * 1.15 = 211.6; the client shows 212, the nearest integer with half-up rounding."
+      ]
+    },
+    {
+      "id": "OBS-3153",
+      "scenario": "Blade of the Ruined King (3153) on-hit damage on a 2500 HP, 0-resistance dummy",
+      "champion": null,
+      "level": null,
+      "items": ["3153"],
+      "target": {
+        "armor": 0,
+        "magic_resistance": 0,
+        "health": 2500
+      },
+      "status": "verified",
+      "observed": {
+        "total_damage": 339,
+        "item_damage": 225,
+        "other_damage": 114,
+        "ratio_percent": 9
+      },
+      "engine": {
+        "item_damage": "225"
+      },
+      "notes": [
+        "2500 * 9% = 225 exactly; the remaining 114 is the basic attack."
+      ]
+    }
+  ]
+}

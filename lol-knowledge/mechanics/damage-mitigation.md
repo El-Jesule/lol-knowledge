@@ -58,10 +58,9 @@ Misma regla y mismo orden que la armadura: reducción plana, reducción porcentu
 
 ## Implementación (`Calculado`)
 
-Estas reglas están implementadas en `src/lol_knowledge/damage/` y se ejecutan con `python -m lol_knowledge damage` (ver [`../../README.md`](../../README.md)). El motor trabaja con aritmética exacta y no redondea. Sus pruebas (`tests/test_damage_mitigation.py`) fijan el orden, el apilamiento, el suelo en 0 de la penetración plana y los ejemplos de S4.
+Estas reglas están implementadas en `src/lol_knowledge/damage/` y se ejecutan con `python -m lol_knowledge damage` (ver [`../../README.md`](../../README.md)). El motor trabaja con aritmética exacta; `--display-rounding game` redondea solo el texto al entero más cercano (mitad hacia arriba), medido el `2026-11-29` (`tests/fixtures/in_game_measurements.json`, `MEC-12`). Sus pruebas (`tests/test_damage_mitigation.py`) fijan el orden, el apilamiento, el suelo en 0 de la penetración plana y los ejemplos de S4.
 
 ## Limitaciones
 
-- Ninguna regla de este archivo se ha medido en partida dentro de este repositorio.
-- El redondeo del daño mostrado no está documentado aquí.
+- Las reglas de resistencia de este archivo no se han medido en partida dentro de este repositorio; el redondeo visual del daño sí se midió (`MEC-12`, `2026-11-29`).
 - Los modificadores de daño que no son de resistencia (amplificaciones, reducciones de daño recibido, escudos) quedan fuera de este archivo.

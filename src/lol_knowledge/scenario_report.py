@@ -24,7 +24,12 @@ def _flat(values: tuple[Fraction, ...]) -> str:
     return format_number(sum(values, start=Fraction(0)))
 
 
-def format_text(outcome: AbilityOutcome, sheet: StatSheet, target: Target) -> str:
+def format_text(
+    outcome: AbilityOutcome, sheet: StatSheet, target: Target, display_rounding: str | None = None
+) -> str:
+    from .damage.report import _resolve_display_rounding, set_display_rounding
+
+    set_display_rounding(_resolve_display_rounding(display_rounding))
     items = ", ".join(f"{item.id} {item.name}" for item in sheet.items) or "none"
     lines = [
         f"attacker: {sheet.champion.name} level {sheet.level}, patch {sheet.champion.patch}",
