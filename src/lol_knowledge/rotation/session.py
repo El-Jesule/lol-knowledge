@@ -111,7 +111,10 @@ class _Rotation(_EffectsMixin, _TimelineMixin, _CombatStepsMixin, _RunnerMixin):
         self.base_stats, self.base_origin = sheet.cached_sheet_stats()
         self.stats, self.origin = self.base_stats, self.base_origin
         self._last_moment_ops: tuple[tuple[Any, ...], ...] | None = None
+        self._mitigation_cache: dict[DamageType, tuple[Any, tuple[Label, ...], Any, Fraction]] = {}
         self.life_steal, self.omnivamp = sheet["life_steal"], sheet["omnivamp"]
+        self._base_life_steal = self.life_steal.total()
+        self._base_omnivamp = self.omnivamp.total()
         self.hsp = sheet["heal_and_shield_power"]
         try:
             gw_input = int_input(inputs, "grievous_wounds", minimum=0, maximum=1)

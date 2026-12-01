@@ -7,6 +7,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from ..damage import DamageType, format_number
+from ..damage.mitigation import ZERO as _ZERO
 from ..errors import RotationError
 from ..item_combat import ALLY_HEAL_SHIELD_ACTIVES
 from ..resources import ResourceEvent, StepResourceCost, resolve_ability_cost
@@ -40,14 +41,14 @@ class _RunnerMixin:
         # Spellblade: an ability charges the next attack; that attack uses the charge
         # (or drops it with attack:nospellblade). Its cooldown is taken as ready.
         charged = False
-        charged_at = Fraction(0)  # when the charge was made, for its window (timeline)
+        charged_at = _ZERO  # when the charge was made, for its window (timeline)
         window = self._spellblade_window() if self.timeline is not None else None
         # Attack counters start at zero; Energized starts ready (attack-counters.md).
         counters = {effect.title: 0 for effect in [*self.counted, *self.counted_repeats]}
         energized = bool(self.energized)
         burned: set[str] = set()  # one full burn per effect and rotation (burns.md)
-        clock, next_attack = Fraction(0), Fraction(0)
-        spellblade_ready = Fraction(0)  # its cooldown, with the timeline
+        clock, next_attack = _ZERO, _ZERO
+        spellblade_ready = _ZERO  # its cooldown, with the timeline
         ready: dict[str, Fraction] = {}
         open_casts: dict[str, tuple[Fraction, int, Fraction]] = {}
         for index, step in enumerate(steps, start=1):
@@ -93,8 +94,8 @@ class _RunnerMixin:
             res_before = self.resources.current if self.resources.uses_casting_pool else None
             before = health
             shield_before = shield
-            step_shield_shredded = Fraction(0)
-            accrued_absorbed = Fraction(0)
+            step_shield_shredded = _ZERO
+            accrued_absorbed = _ZERO
             if self.timeline is not None:
                 parts, health, shield, accrued_absorbed = self._accrue(clock, health, shield)
                 if self._pending_accrued_heals:
@@ -344,41 +345,42 @@ class _RunnerMixin:
                 od_parts, od_shields = self._on_damage_procs(step, target_stats, clock, step.slot)
                 parts += od_parts
                 shield_events += od_shields
-                pre_mit = sum((p.raw for p in parts[accrued_count:]), start=Fraction(0))
-                post_phys = sum(
-                    (
-                        p.damage
-                        for p in parts[accrued_count:]
-                        if p.damage_type is DamageType.PHYSICAL
-                    ),
-                    start=Fraction(0),
-                )
-                cur_mana = self.resources.current if self.resources.pool.kind == "mana" else None
-                ic_procs, ic_heals, ic_shields, shred_ratio = self.item_combat.on_damage_dealt(
-                    pre_mitigation_total=pre_mit,
-                    post_mitigation_physical=post_phys,
-                    clock=clock,
-                    current_mana=cur_mana,
-                )
-                if shred_ratio > 0 and shield > 0:
-                    shredded_amt = shield * shred_ratio
-                    step_shield_shredded += shredded_amt
-                    shield -= shredded_amt
-                for proc in ic_procs:
-                    p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
-                    parts.append(p_part)
-                    heal_events.extend(p_heals)
-                heal_events.extend(self._convert_item_heals(ic_heals, clock))
-                for sh in ic_shields:
-                    shield_events.append(
-                        self._make_shield_event(
-                            sh.source,
-                            sh.raw,
-                            sh.label,
-                            duration=sh.duration,
-                            notes=sh.notes,
-                        )
+                if self.item_combat._has_on_damage_dealt:
+                    step_parts = parts[accrued_count:] if accrued_count else parts
+                    pre_mit = _ZERO
+                    post_phys = _ZERO
+                    for p in step_parts:
+                        pre_mit += p.raw
+                        if p.damage_type is DamageType.PHYSICAL:
+                            post_phys += p.damage
+                    cur_mana = (
+                        self.resources.current if self.resources.pool.kind == "mana" else None
                     )
+                    ic_procs, ic_heals, ic_shields, shred_ratio = self.item_combat.on_damage_dealt(
+                        pre_mitigation_total=pre_mit,
+                        post_mitigation_physical=post_phys,
+                        clock=clock,
+                        current_mana=cur_mana,
+                    )
+                    if shred_ratio > 0 and shield > 0:
+                        shredded_amt = shield * shred_ratio
+                        step_shield_shredded += shredded_amt
+                        shield -= shredded_amt
+                    for proc in ic_procs:
+                        p_part, p_heals = self._emit_item_proc(proc, target_stats, clock)
+                        parts.append(p_part)
+                        heal_events.extend(p_heals)
+                    heal_events.extend(self._convert_item_heals(ic_heals, clock))
+                    for sh in ic_shields:
+                        shield_events.append(
+                            self._make_shield_event(
+                                sh.source,
+                                sh.raw,
+                                sh.label,
+                                duration=sh.duration,
+                                notes=sh.notes,
+                            )
+                        )
                 if self.timeline is not None:
                     dealt_types = frozenset(p.damage_type.value for p in parts[accrued_count:])
                     self._open(
@@ -467,10 +469,19 @@ class _RunnerMixin:
                         )
                         break
 
-            step_damage = sum((p.primary_damage for p in parts[accrued_count:]), start=Fraction(0))
-            step_after, shield_after, step_absorbed = self._absorb_parts(
-                parts[accrued_count:], health, shield
-            )
+            step_slice = parts[accrued_count:] if accrued_count else parts
+            step_damage = _ZERO
+            for p in step_slice:
+                step_damage += p._primary_damage
+            if not shield:
+                rem_hp = health - step_damage
+                step_after = rem_hp if rem_hp > _ZERO else _ZERO
+                shield_after = _ZERO
+                step_absorbed = _ZERO
+            else:
+                step_after, shield_after, step_absorbed = self._absorb_parts(
+                    step_slice, health, shield
+                )
             # Trigger Defender Bone Plating AFTER taking >0 real HP damage (not shield-only)
             if (
                 self.def_bone_rune is not None
@@ -527,11 +538,15 @@ class _RunnerMixin:
                 )
                 total_absorbed += extra_absorbed
             self._apply_shred_stacks(parts[accrued_count:], clock, target_stats, step.slot)
-            parts += self._execute(parts, before, target_stats, total_absorbed)
-            final_hp = max(
-                Fraction(0),
-                before - (sum((p.primary_damage for p in parts), Fraction(0)) - total_absorbed),
-            )
+            exec_parts = self._execute(parts, before, target_stats, total_absorbed)
+            if exec_parts:
+                parts += exec_parts
+                rem_after_exec = before - (
+                    sum((p._primary_damage for p in parts), _ZERO) - total_absorbed
+                )
+                final_hp = rem_after_exec if rem_after_exec > _ZERO else _ZERO
+            else:
+                final_hp = step_after
             killed_now = before > 0 and final_hp == 0
             if killed_now:
                 td_heals = self.item_combat.on_takedown(clock)

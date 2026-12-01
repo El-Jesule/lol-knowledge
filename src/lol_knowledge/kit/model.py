@@ -195,6 +195,12 @@ class ActiveEffectSpec:
     channel_duration: Fraction | None = None
     # Optional target filter for damage-based effects (e.g. Zaahen R heals only champion damage).
     target_kind: str | None = None
+    _compiled_formula: CompiledFormula | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
+    _compiled_duration_formula: CompiledFormula | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
     def applies_to_case(self, case_id: str | None) -> bool:
         if not self.case_ids:
@@ -241,6 +247,12 @@ class PassiveEffectSpec:
     # Stacks applied when the scenario input is omitted (0 for Senna's mist_stacks).
     input_default: int | None = None
     condition: str = ""
+    _compiled_formula: CompiledFormula | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
+    _compiled_cooldown_formula: CompiledFormula | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
 
 @dataclass(frozen=True)
