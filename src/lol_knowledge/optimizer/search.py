@@ -1331,8 +1331,19 @@ def _select_subpool(
         if cand.item.id in synergy_ids and cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
-    boots_cap = len(boots_list) if constraints.require_boots else min(4, len(boots_list))
-    for _rkey, _dist, cand in boots_list[:boots_cap]:
+    # Keep top 4 boots by objective; when require_boots is set, also keep any boot
+    # that beats baseline plus the single cheapest boot for tight-budget feasibility
+    # instead of bloating the beam with zero-contribution boots.
+    boots_to_add: list[CandidateItem] = [cand for _, _, cand in boots_list[:4]]
+    if constraints.require_boots and len(boots_list) > 4:
+        for rkey, _dist, cand in boots_list[4:]:
+            if base_key is not None and rkey[0] > base_key[0]:
+                boots_to_add.append(cand)
+        cheapest_boot = min(
+            (cand for _, _, cand in boots_list), key=lambda c: (c.gold, int(c.item.id))
+        )
+        boots_to_add.append(cheapest_boot)
+    for cand in boots_to_add:
         if cand.item.id not in selected_ids:
             selected.append(cand)
             selected_ids.add(cand.item.id)
@@ -1504,32 +1515,74 @@ def _beam_search(
     return list(all_valid_results.values()), pruned_illegal, pruned_budget, pruned_beam
 
 
+def _purchase_step_key(
+    cand_id: str,
+    cand_res: BuildResult,
+    prev_score: Fraction,
+    item_gold: int,
+    objective: str,
+) -> tuple[Any, ...]:
+    """Exact deterministic ranking key for one step of the purchase curve (OPT-04).
+
+    Orders positive-gain purchases by exact gold efficiency (``delta_score / item_gold``)
+    with deterministic tie-breakers (raw delta, objective rank, canonical item id).
+    For ``time_to_die``, surviving takes priority before marginal efficiency.
+    """
+    delta = cand_res.score - prev_score
+    if delta > 0:
+        if item_gold <= 0:
+            tier = 2
+            efficiency = delta
+        else:
+            tier = 1
+            efficiency = delta / Fraction(item_gold)
+    else:
+        tier = 0
+        efficiency = delta
+    survived = (
+        (1 if cand_res.metrics.get("survived") else 0) if objective in DEFENSE_OBJECTIVES else 0
+    )
+    return (
+        survived,
+        tier,
+        efficiency,
+        delta,
+        _rank_key(cand_res, objective),
+        -int(cand_id),
+    )
+
+
 def _compute_purchase_curve(
     build: BuildResult,
-    evaluator: _BuildEvaluator,
+    evaluator: Any,
     pool: Mapping[str, CandidateItem],
     objective: str,
 ) -> tuple[PurchaseStep, ...]:
-    """Order ``build.items`` into the strongest incremental 1..k purchase curve (OPT-04)."""
+    """Order ``build.items`` into the most gold-efficient 1..k purchase curve (OPT-04)."""
     if not build.items:
         return ()
     base_res = evaluator.evaluate(())
     prev_score = base_res.score if base_res is not None else Fraction(0)
     remaining = list(build.items)
     bought: list[str] = []
-    cum_gold = evaluator.elixir_fx.extra_gold
+    cum_gold = _plain_evaluator(evaluator).elixir_fx.extra_gold
     steps_out: list[PurchaseStep] = []
 
     for order in range(1, len(build.items) + 1):
         best_id: str | None = None
         best_res: BuildResult | None = None
+        best_key: tuple[Any, ...] | None = None
         for cand_id in remaining:
             cand_res = evaluator.evaluate((*bought, cand_id))
             if cand_res is None:
                 continue
-            if best_res is None or _rank_key(cand_res, objective) > _rank_key(best_res, objective):
+            cand_key = _purchase_step_key(
+                cand_id, cand_res, prev_score, pool[cand_id].gold, objective
+            )
+            if best_key is None or cand_key > best_key:
                 best_id = cand_id
                 best_res = cand_res
+                best_key = cand_key
         if best_id is None or best_res is None:
             break
         remaining.remove(best_id)
@@ -1677,29 +1730,45 @@ def _apply_min_cycles(
 def _apply_curve(
     evaluator: Any, builds: Sequence[BuildResult], cfg: OptimizeConstraints
 ) -> tuple[list[BuildResult], dict[tuple[str, ...], PowerCurveScore]]:
-    """Reorder ``builds`` by the exact power-curve score (INT-02).
+    """Reorder ``builds`` by the exact power-curve score over their purchase order (INT-02).
 
+    Each build is first ordered deterministically by exact gold efficiency
+    (``delta_score / item_gold``) reusing the evaluator cache, so prefixes 1..k
+    reflect a real purchase trajectory rather than arbitrary Data Dragon item IDs.
     Builds whose ordered prefixes cannot all be scored keep their previous
     position after the scored ones instead of being dropped.
     """
+    base = _plain_evaluator(evaluator)
     weights = cfg.curve_weights or None
     scored: list[tuple[PowerCurveScore, BuildResult]] = []
     for build in builds:
-        curve = evaluate_power_curve(evaluator, build.items, weights=weights)
+        purchase_steps = _compute_purchase_curve(build, evaluator, base.pool, base.objective)
+        ordered = (
+            tuple(step.item_id for step in purchase_steps)
+            if len(purchase_steps) == len(build.items)
+            else build.items
+        )
+        curve = evaluate_power_curve(evaluator, ordered, weights=weights)
         if curve is None:
             continue
         scored.append((curve, build))
     scored.sort(key=lambda pair: curve_rank_key(pair[0]), reverse=True)
-    by_items = {curve.items: curve for curve, _ in scored}
-    unordered = [build for build in builds if tuple(build.items) not in by_items]
+    by_items = {build.items: curve for curve, build in scored}
+    unordered = [build for build in builds if build.items not in by_items]
     return [build for _, build in scored] + unordered, by_items
 
 
-def _back_smoothness(root: Path, build: BuildResult | None) -> BackSmoothness | None:
+def _back_smoothness(
+    root: Path,
+    build: BuildResult | None,
+    *,
+    ordered_items: Sequence[str] | None = None,
+) -> BackSmoothness | None:
     """Recipe-graph smoothness of the leading build, using the official catalog."""
     if build is None:
         return None
-    return evaluate_back_smoothness(build.items, root)
+    items = tuple(ordered_items) if ordered_items is not None else build.items
+    return evaluate_back_smoothness(items, root)
 
 
 def _threshold_outcome(
@@ -1712,7 +1781,7 @@ def _threshold_outcome(
     evaluator: Any,
     eligible: Sequence[CandidateItem],
     verified_eligible: Sequence[CandidateItem],
-    elapsed_ms: float,
+    t0: float,
     notes: list[str],
 ) -> OptimizeOutcome:
     """Run the satisficing threshold search and render it as an optimizer outcome (INT-01)."""
@@ -1736,8 +1805,8 @@ def _threshold_outcome(
         builds, curve_by_items = _apply_curve(evaluator, builds, cfg)
         notes.append(
             "optimize_curve (INT-02): reported builds are ranked by the exact weighted "
-            "power-curve score of their ordered prefixes (canonical item order; use "
-            "--purchase-curve for the purchase sequence)"
+            "power-curve score of their 1..k prefixes ordered by exact gold efficiency "
+            "(delta_score / item_gold)"
         )
     else:
         curve_by_items = {}
@@ -1748,6 +1817,8 @@ def _threshold_outcome(
         )
     verified_builds = tuple(build for build in all_builds if build.verified)
     pending_builds = tuple(build for build in all_builds if not build.verified)
+    leading_order = curve_scores[0].items if curve_scores else None
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return OptimizeOutcome(
         objective=objective,
         champion=champion.id,
@@ -1772,7 +1843,9 @@ def _threshold_outcome(
         ),
         notes=tuple(notes),
         curve_scores=curve_scores,
-        back_smoothness=_back_smoothness(root, all_builds[0] if all_builds else None),
+        back_smoothness=_back_smoothness(
+            root, all_builds[0] if all_builds else None, ordered_items=leading_order
+        ),
         threshold=threshold_outcome,
     )
 
@@ -1786,7 +1859,7 @@ def _scenario_outcome(
     cfg: OptimizeConstraints,
     eligible: Sequence[CandidateItem],
     verified_eligible: Sequence[CandidateItem],
-    elapsed_ms: float,
+    t0: float,
     notes: list[str],
     search_kwargs: dict[str, Any],
 ) -> OptimizeOutcome:
@@ -1823,6 +1896,7 @@ def _scenario_outcome(
     all_builds = tuple(builds[: cfg.top])
     verified_builds = tuple(build for build in all_builds if build.verified)
     pending_builds = tuple(build for build in all_builds if not build.verified)
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return OptimizeOutcome(
         objective=objective,
         champion=champion.id,
@@ -1974,7 +2048,7 @@ def optimize_build(
             cfg=cfg,
             eligible=eligible,
             verified_eligible=verified_eligible,
-            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            t0=t0,
             notes=[],
             search_kwargs=dict(
                 issues=issues,
@@ -2108,7 +2182,7 @@ def optimize_build(
             evaluator=evaluator,
             eligible=eligible,
             verified_eligible=verified_eligible,
-            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            t0=t0,
             notes=[
                 f"threshold search (INT-01): archetype {cfg.threshold_spec.archetype!r} is a "
                 "requirement, not a maximization target; the secondary objective ranks the "
@@ -2230,21 +2304,22 @@ def optimize_build(
                 )
                 total_pruned_illegal += pi
                 total_pruned_budget += pb
-                f_results, pi2, pb2, pbeam = _beam_search(
-                    base_state,
-                    f_subpool,
-                    evaluator,
-                    pool,
-                    item_groups,
-                    search_cfg,
-                    objective,
-                    runner=runner,
-                )
-                total_pruned_illegal += pi2
-                total_pruned_budget += pb2
-                total_pruned_beam += pbeam
-                for b in f_results:
-                    collected[b.items] = b
+                if [c.item.id for c in f_subpool] != [c.item.id for c in v_subpool]:
+                    f_results, pi2, pb2, pbeam = _beam_search(
+                        base_state,
+                        f_subpool,
+                        evaluator,
+                        pool,
+                        item_groups,
+                        search_cfg,
+                        objective,
+                        runner=runner,
+                    )
+                    total_pruned_illegal += pi2
+                    total_pruned_budget += pb2
+                    total_pruned_beam += pbeam
+                    for b in f_results:
+                        collected[b.items] = b
 
         # Final legality verification (OBJ-13) on returned top builds.
         ranked_all = sorted(
@@ -2267,8 +2342,8 @@ def optimize_build(
             ranked_all = reordered + ranked_all[len(window) :]
             feature_notes.append(
                 "optimize_curve (INT-02): the reported builds are ranked by the exact weighted "
-                "power-curve score of their ordered prefixes (canonical item order; use "
-                "--purchase-curve for the purchase sequence) instead of the objective alone"
+                "power-curve score of their 1..k prefixes ordered by exact gold efficiency "
+                "(delta_score / item_gold) instead of the objective alone"
             )
         verified_builds = tuple(b for b in ranked_all if b.verified)[: cfg.top]
         pending_builds = tuple(b for b in ranked_all if not b.verified)[: cfg.top]
@@ -2277,7 +2352,10 @@ def optimize_build(
             curve_scores = tuple(
                 curve_by_items[build.items] for build in all_builds if build.items in curve_by_items
             )
-            back_smoothness = _back_smoothness(root, all_builds[0] if all_builds else None)
+            leading_order = curve_scores[0].items if curve_scores else None
+            back_smoothness = _back_smoothness(
+                root, all_builds[0] if all_builds else None, ordered_items=leading_order
+            )
 
         pareto_builds: tuple[BuildResult, ...] = ()
         verified_pareto: tuple[BuildResult, ...] = ()

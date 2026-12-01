@@ -45,7 +45,11 @@ SERVER_INSTRUCTIONS = (
     "and keep verified_builds strictly separate from pending_builds. "
     "(5) For lol_optimize, keep pareto_builds separate from verified_builds/pending_builds "
     "and report both axes (objective + secondary_objective) whenever pareto_builds is "
-    "non-empty; min_stats/max_stats only constrain complete builds. "
+    "non-empty; min_stats/max_stats only constrain complete builds. A build's `items` array "
+    "is sorted canonically by numeric item ID, NEVER a purchase order: always set "
+    "`purchase_curve=true` (and/or `optimize_curve=true`) when recommending a build order "
+    "and read the sequence from `purchase_curve` / `curve_metrics` (ordered by exact "
+    "delta_score / item_gold). "
     "(6) When the user already owns a build, call lol_doctor before searching a new one and "
     "report its exact overkill/deficit, penetration recommendation, resource bottleneck and "
     "one-item swaps, keeping pending swaps separate from verified swaps. "
@@ -501,7 +505,11 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 },
                 "purchase_curve": {
                     "type": "boolean",
-                    "description": "Step-by-step 1..k purchase order for top build (OPT-04).",
+                    "description": (
+                        "Step-by-step 1..k purchase order for the top build ordered by exact "
+                        "gold efficiency (delta_score / item_gold); use this instead of the "
+                        "ID-sorted `items` array for buy order (OPT-04)."
+                    ),
                 },
                 "gold_checkpoints": {
                     "type": "array",
@@ -548,7 +556,8 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "type": "boolean",
                     "description": (
                         "Rank the reported builds by the exact weighted power curve of their "
-                        "ordered 1..k prefixes and report back_smoothness (INT-02)."
+                        "1..k prefixes ordered by exact gold efficiency (delta_score / item_gold) "
+                        "and report back_smoothness (INT-02)."
                     ),
                 },
                 "curve_weights": {
