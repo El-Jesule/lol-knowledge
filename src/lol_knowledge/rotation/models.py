@@ -236,7 +236,11 @@ class Part:
             taken_factor = _ONE
             for _, percent in self.taken:
                 taken_factor *= _ONE + percent / _HUNDRED
-        unit = self.mitigation.damage * dealt_factor * taken_factor
+        unit = self.mitigation.damage
+        if dealt_factor is not _ONE:
+            unit = unit * dealt_factor
+        if taken_factor is not _ONE:
+            unit = unit * taken_factor
         if self.hits_primary:
             if self.flat_reduction:
                 diff = unit - self.flat_reduction
@@ -303,14 +307,28 @@ class StepOutcome:
     resource_before: Fraction | None = None
     resource_after: Fraction | None = None
     resource_events: tuple[ResourceEvent, ...] = ()
+    _primary_total: Fraction = field(init=False, repr=False, compare=False)
+    _secondary_total: Fraction = field(init=False, repr=False, compare=False)
+    _total: Fraction = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        p_tot = _ZERO
+        s_tot = _ZERO
+        for part in self.parts:
+            p_tot += part._primary_damage
+            if part._secondary_damage:
+                s_tot += part._secondary_damage
+        object.__setattr__(self, "_primary_total", p_tot)
+        object.__setattr__(self, "_secondary_total", s_tot)
+        object.__setattr__(self, "_total", p_tot + s_tot if s_tot else p_tot)
 
     @property
     def primary_total(self) -> Fraction:
-        return sum((part.primary_damage for part in self.parts), start=Fraction(0))
+        return self._primary_total
 
     @property
     def secondary_total(self) -> Fraction:
-        return sum((part.secondary_damage for part in self.parts), start=Fraction(0))
+        return self._secondary_total
 
     @property
     def targets_hit(self) -> int:
@@ -318,19 +336,21 @@ class StepOutcome:
 
     @property
     def total(self) -> Fraction:
-        return sum((part.damage for part in self.parts), start=Fraction(0))
+        return self._total
 
     @property
     def shield_after(self) -> Fraction:
-        return max(Fraction(0), self.shield_before - self.shield_shredded - self.shield_absorbed)
+        rem = self.shield_before - self.shield_shredded - self.shield_absorbed
+        return rem if rem > _ZERO else _ZERO
 
     @property
     def health_damage(self) -> Fraction:
-        return self.primary_total - self.shield_absorbed
+        return self._primary_total - self.shield_absorbed
 
     @property
     def health_after(self) -> Fraction:
-        return max(Fraction(0), self.health_before - self.health_damage)
+        rem = self.health_before - (self._primary_total - self.shield_absorbed)
+        return rem if rem > _ZERO else _ZERO
 
     @property
     def overkill(self) -> bool:
@@ -339,8 +359,15 @@ class StepOutcome:
 
     @property
     def healing(self) -> Fraction:
-        vamp = sum((part.healing.amount for part in self.parts), start=Fraction(0))
-        direct = sum((event.amount for event in self.heal_events), start=Fraction(0))
+        vamp = _ZERO
+        for part in self.parts:
+            if part.healing is not NO_HEALING:
+                vamp += part.healing.amount
+        if not self.heal_events:
+            return vamp
+        direct = _ZERO
+        for event in self.heal_events:
+            direct += event.amount
         return vamp + direct
 
     @property
@@ -363,7 +390,12 @@ class StepOutcome:
 
     @property
     def shield_granted(self) -> Fraction:
-        return sum((event.amount for event in self.shield_events), start=Fraction(0))
+        if not self.shield_events:
+            return _ZERO
+        total = _ZERO
+        for event in self.shield_events:
+            total += event.amount
+        return total
 
 
 @dataclass(frozen=True)

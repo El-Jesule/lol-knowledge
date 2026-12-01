@@ -8,7 +8,7 @@ from fractions import Fraction
 from typing import Any
 
 from ..damage import DamageType, format_number
-from ..damage.mitigation import HUNDRED, ZERO
+from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import RotationError
 from ..runes import scale_item_cooldown
 from ..stats import (
@@ -87,7 +87,7 @@ class _TimelineMixin:
         return {
             **self.target.stats,
             "current_health": health,
-            "missing_fraction_health": 1 - health / self.target.stats["max_health"],
+            "missing_fraction_health": ONE - health / self.target.stats["max_health"],
         }
 
     def _set_moment(self, at: Fraction) -> None:
@@ -102,6 +102,21 @@ class _TimelineMixin:
             self.shred = {}
         if self._crit_stat_buffs:
             self._crit_stat_buffs = []
+        if (
+            not self.stacked
+            and not self.windows
+            and not self.rune_combat._has_stat_bonuses
+            and not self.passive_combat._stacking
+            and not self.item_combat._has_dynamic_stats
+            and not self._summoner_ms_buffs
+            and not self._ability_stat_buffs
+        ):
+            self._last_moment_ops = None
+            if self.sheet is not self.base_sheet:
+                self.sheet = self.base_sheet
+                self.stats, self.origin = self.base_stats, self.base_origin
+                self._mitigation_cache.clear()
+            return
         ops: list[tuple[Any, ...]] = []
         ops_key_list: list[tuple[Any, ...]] = []
         if self.stacked:
@@ -237,6 +252,7 @@ class _TimelineMixin:
             if self.sheet is not self.base_sheet:
                 self.sheet = self.base_sheet
                 self.stats, self.origin = self.base_stats, self.base_origin
+                self._mitigation_cache.clear()
             return
         ops_key = tuple(ops_key_list)
         if ops_key == self._last_moment_ops:
@@ -253,6 +269,7 @@ class _TimelineMixin:
         self._last_moment_ops = ops_key
         self.sheet = sheet
         self.stats, self.origin = sheet.cached_sheet_stats()
+        self._mitigation_cache.clear()
 
     def _open(
         self,

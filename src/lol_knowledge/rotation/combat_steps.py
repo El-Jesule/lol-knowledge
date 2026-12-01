@@ -8,7 +8,7 @@ from fractions import Fraction
 from ..damage import DamageType, format_number, mitigate
 from ..damage.mitigation import HUNDRED, ONE, ZERO
 from ..errors import KitError, RotationError, StatsError
-from ..formula import ABILITY_OPS, FormulaError, evaluate_formula
+from ..formula import ABILITY_OPS, FormulaError, compile_formula, evaluate_formula
 from ..item_combat import ItemHeal, ItemProc
 from ..kit import ActiveEffectSpec, ability_damage
 from ..runes import scale_item_cooldown
@@ -1084,8 +1084,12 @@ class _CombatStepsMixin:
             return effect.duration_seconds
         if effect.duration_formula is not None:
             try:
+                compiled = effect._compiled_duration_formula
+                if compiled is None:
+                    compiled = compile_formula(effect.duration_formula, ops=ABILITY_OPS)
+                    object.__setattr__(effect, "_compiled_duration_formula", compiled)
                 res = evaluate_formula(
-                    effect.duration_formula,
+                    compiled,
                     self.stats,
                     rank=rank,
                     level=self.sheet.level,
@@ -1163,8 +1167,12 @@ class _CombatStepsMixin:
             ):
                 continue
             try:
+                compiled = eff._compiled_formula
+                if compiled is None:
+                    compiled = compile_formula(eff.formula, ops=ABILITY_OPS)
+                    object.__setattr__(eff, "_compiled_formula", compiled)
                 res = evaluate_formula(
-                    eff.formula,
+                    compiled,
                     eval_stats,
                     rank=rank,
                     level=self.sheet.level,

@@ -104,10 +104,22 @@ def _formula_uses_input(node: Any, name: str) -> bool:
     return False
 
 
+def _compiled_passive_formula(effect: PassiveEffectSpec) -> CompiledFormula:
+    compiled = effect._compiled_formula
+    if compiled is None:
+        compiled = compile_formula(effect.formula, ops=ABILITY_OPS)
+        object.__setattr__(effect, "_compiled_formula", compiled)
+    return compiled
+
+
 def _effect_cooldown(effect: PassiveEffectSpec, level: int) -> Fraction | None:
     if effect.cooldown_formula is not None:
         try:
-            val = evaluate_formula(effect.cooldown_formula, {}, level=level, ops=ABILITY_OPS).exact
+            compiled = effect._compiled_cooldown_formula
+            if compiled is None:
+                compiled = compile_formula(effect.cooldown_formula, ops=ABILITY_OPS)
+                object.__setattr__(effect, "_compiled_cooldown_formula", compiled)
+            val = evaluate_formula(compiled, {}, level=level, ops=ABILITY_OPS).exact
         except FormulaError as exc:
             raise RotationError(f"passive P.{effect.id}.cooldown_formula: {exc}") from exc
         assert val is not None
@@ -580,7 +592,7 @@ class PassiveCombat:
             stats, origin = stats_pair
             try:
                 res = evaluate_formula(
-                    effect.formula,
+                    _compiled_passive_formula(effect),
                     stats,
                     level=sheet.level,
                     target_stats=target_env or None,
@@ -717,7 +729,7 @@ class PassiveCombat:
             stats, origin = stats_pair
             try:
                 res = evaluate_formula(
-                    effect.formula,
+                    _compiled_passive_formula(effect),
                     stats,
                     level=sheet.level,
                     target_stats=target_env or None,
@@ -786,7 +798,7 @@ class PassiveCombat:
             stats, origin = stats_pair
             try:
                 res = evaluate_formula(
-                    effect.formula,
+                    _compiled_passive_formula(effect),
                     stats,
                     level=sheet.level,
                     target_stats=target_env or None,
@@ -869,7 +881,7 @@ class PassiveCombat:
             stats, origin = stats_pair
             try:
                 res = evaluate_formula(
-                    effect.formula,
+                    _compiled_passive_formula(effect),
                     stats,
                     level=sheet.level,
                     target_stats=target_env or None,

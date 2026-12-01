@@ -202,7 +202,9 @@ def test_cli_optimize_curve_ranks_by_exact_curve_score(capsys) -> None:
     assert smoothness["items"] == metrics[0]["items"]
     assert isinstance(Fraction(smoothness["average_component_step_exact"]), Fraction)
     for build in payload["all_builds"]:
-        assert any(build["items"] == item["items"] for item in metrics)
+        assert any(
+            sorted(build["items"], key=int) == sorted(item["items"], key=int) for item in metrics
+        )
 
 
 def test_cli_optimize_curve_text_report(capsys) -> None:
@@ -671,6 +673,8 @@ def test_mcp_instructions_and_translate_prompt_mention_doctor_and_threshold() ->
     assert "lol_doctor" in text
     assert "threshold" in text
     assert "optimize_curve" in text
+    assert "NEVER a purchase order" in text
+    assert "delta_score / item_gold" in text
     assert "min_cycles" in text
 
 

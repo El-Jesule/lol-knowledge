@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 from lol_knowledge.errors import StatsError
+from lol_knowledge.kit import load_kit
 from lol_knowledge.objects.legality import load_item_groups
-from lol_knowledge.optimizer import OptimizeConstraints
+from lol_knowledge.optimizer import OptimizeConstraints, optimize_build
 from lol_knowledge.optimizer.curve import (
     DEFAULT_CURVE_WEIGHTS,
     evaluate_back_smoothness,
@@ -18,7 +19,14 @@ from lol_knowledge.optimizer.curve import (
     rank_by_curve,
 )
 from lol_knowledge.optimizer.models import BuildResult
-from lol_knowledge.optimizer.search import _BuildEvaluator, load_candidate_pool
+from lol_knowledge.optimizer.search import (
+    _BuildEvaluator,
+    _compute_purchase_curve,
+    _purchase_step_key,
+    load_candidate_pool,
+)
+from lol_knowledge.rotation import parse_steps
+from lol_knowledge.scenario import target_from_values
 from lol_knowledge.stats import Label, load_champion, load_issues, load_records
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -351,3 +359,158 @@ def test_back_smoothness_rejects_missing_items_and_malformed_recipes() -> None:
 
     with pytest.raises(TypeError):
         evaluate_back_smoothness(("1",), [])  # type: ignore[arg-type]
+
+
+def test_purchase_step_key_orders_by_exact_gold_efficiency_and_handles_edge_cases() -> None:
+    def _res(
+        items: tuple[str, ...], score: int, gold: int, *, survived: bool = False
+    ) -> BuildResult:
+        return BuildResult(
+            items=items,
+            item_names=items,
+            total_gold=gold,
+            score=Fraction(score),
+            secondary_score=Fraction(0),
+            label=Label.OFFICIAL,
+            metrics={"survived": survived},
+        )
+
+    prev = Fraction(500)
+    # 2900g item with +300 delta (300/2900) beats 3500g item with +330 delta (330/3500)
+    cheap_efficient = _purchase_step_key(
+        "3100", _res(("3100",), 800, 2900), prev, 2900, "rotation_damage"
+    )
+    expensive_raw = _purchase_step_key(
+        "3089", _res(("3089",), 830, 3500), prev, 3500, "rotation_damage"
+    )
+    assert cheap_efficient > expensive_raw
+
+    # Free positive-gain item precedes paid positive-gain item
+    free_gain = _purchase_step_key("1000", _res(("1000",), 510, 0), prev, 0, "rotation_damage")
+    assert free_gain > cheap_efficient
+
+    # Any positive gain beats zero or negative gain regardless of gold cost
+    zero_gain = _purchase_step_key(
+        "3020", _res(("3020",), 500, 1100), prev, 1100, "rotation_damage"
+    )
+    neg_gain = _purchase_step_key("3021", _res(("3021",), 480, 3000), prev, 3000, "rotation_damage")
+    assert expensive_raw > zero_gain > neg_gain
+
+    # Exact efficiency tie breaks by higher raw delta
+    tie_big = _purchase_step_key("3089", _res(("3089",), 800, 3000), prev, 3000, "rotation_damage")
+    tie_small = _purchase_step_key(
+        "3020", _res(("3020",), 600, 1000), prev, 1000, "rotation_damage"
+    )
+    assert tie_big > tie_small
+
+    # Defense objective prioritizes surviving before gold efficiency
+    surv_res = _purchase_step_key(
+        "3157", _res(("3157",), 550, 3250, survived=True), prev, 3250, "time_to_die"
+    )
+    dead_res = _purchase_step_key(
+        "3020", _res(("3020",), 700, 1100, survived=False), prev, 1100, "time_to_die"
+    )
+    assert surv_res > dead_res
+
+
+def test_gwen_burst_purchase_curve_and_optimize_curve_do_not_start_with_boots_or_rabadon() -> None:
+    gwen = load_champion(ROOT, "Gwen")
+    kit = load_kit(ROOT, "Gwen")
+    assert kit is not None
+    target = target_from_values(
+        Fraction(60), Fraction(60), max_health=Fraction(2000), kind="champion"
+    )
+    steps = parse_steps("E attack Q.full_4_stacks R.cast1 attack R.cast2 attack R.cast3")
+    ranks = {"Q": 5, "W": 1, "E": 3, "R": 2}
+    pool = load_candidate_pool(ROOT, GROUPS, champion_id=gwen.id)
+    ev = _BuildEvaluator(
+        objective="rotation_damage",
+        champion=gwen,
+        level=11,
+        pool=pool,
+        item_groups=GROUPS,
+        issues=ISSUES,
+        derived=RECORDS,
+        assumptions={},
+        inputs={},
+        kit=kit,
+        ranks=ranks,
+        target=target,
+        steps=steps,
+        crit_base=None,
+        holder_range="melee",
+        timeline=False,
+        target_count=1,
+        incoming_hits=(),
+        incoming_hits_for_sheet=None,
+        runes=(),
+        shards=(),
+        rune_data=None,
+        constraints=OptimizeConstraints(slots=6, jobs=1),
+    )
+    canonical_build = ("3020", "3089", "3100", "3135", "4645", "6655")
+    full_res = ev.evaluate(canonical_build)
+    assert full_res is not None
+    curve = _compute_purchase_curve(full_res, ev, pool, "rotation_damage")
+    ordered_ids = [step.item_id for step in curve]
+    # Exact gold efficiency places Lich Bane first, never Sorcerer's Shoes (3020) or Rabadon (3089).
+    assert ordered_ids[0] == "3100"
+    assert ordered_ids[0] not in {"3020", "3089"}
+    assert ordered_ids.index("3089") >= 2
+    assert ordered_ids.index("3020") >= 1
+    assert set(ordered_ids) == set(canonical_build)
+    assert curve[-1].score == full_res.score
+
+    # optimize_curve must evaluate prefixes in gold-efficiency purchase order, not ID order.
+    out = optimize_build(
+        ROOT,
+        gwen,
+        11,
+        "rotation_damage",
+        constraints=OptimizeConstraints(
+            slots=4,
+            beam_width=4,
+            pool_limit=8,
+            top=2,
+            require_boots=True,
+            forbidden_items=("3175",),
+            purchase_curve=True,
+            optimize_curve=True,
+            jobs=1,
+        ),
+        issues=ISSUES,
+        derived=RECORDS,
+        kit=kit,
+        ranks=ranks,
+        target=target,
+        steps=steps,
+        holder_range="melee",
+    )
+    assert out.curve_scores
+    leading_curve = out.curve_scores[0]
+    assert leading_curve.items[0] not in {"3020", "3089"}
+    assert out.back_smoothness is not None
+    assert out.back_smoothness.items == leading_curve.items
+    assert out.stats.elapsed_ms > 0
+
+
+def test_scenario_and_threshold_report_real_post_search_elapsed_ms() -> None:
+    garen = load_champion(ROOT, "Garen")
+    scen_out = optimize_build(
+        ROOT,
+        garen,
+        11,
+        "move_speed",
+        constraints=OptimizeConstraints(
+            slots=2,
+            budget=5000,
+            beam_width=3,
+            pool_limit=6,
+            scenario="even",
+            jobs=1,
+        ),
+        issues=ISSUES,
+        derived=RECORDS,
+    )
+    assert scen_out.game_state is not None
+    assert scen_out.stats.elapsed_ms > 0

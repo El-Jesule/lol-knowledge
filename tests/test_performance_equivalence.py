@@ -471,8 +471,8 @@ def test_optimize_objectives_equivalence() -> None:
     assert top_rot.ornn_upgraded_item == "3089"
     assert top_rot.label is Label.DERIVED
     assert [(s.item_id, s.score) for s in res_rot.purchase_curve] == [
-        ("3089", Fraction(36337, 40)),
-        ("4646", Fraction(388749, 290)),
+        ("4646", Fraction(25181, 29)),
+        ("3089", Fraction(388749, 290)),
     ]
     assert [
         (c.gold_budget, c.build.items if c.build else None, c.build.score if c.build else None)

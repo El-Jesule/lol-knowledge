@@ -462,7 +462,9 @@ class ItemCombat:
         self, part_kind: str, clock: Fraction, *, slot: str | None = None
     ) -> tuple[Fraction, list[Label], list[str]]:
         """Additive dealt damage percent bonus (as fraction, e.g. 0.10 for +10%)."""
-        bonus = Fraction(0)
+        if not self._has_dealt_modifiers:
+            return _ZERO, [], []
+        bonus = _ZERO
         labels: list[Label] = []
         notes: list[str] = []
 

@@ -29,6 +29,9 @@ from .registry import (
     stat,
 )
 
+_ZERO = Fraction(0)
+_ONE = Fraction(1)
+
 # Data Dragon field names: (stat, base field, growth field or None)
 CHAMPION_FIELDS: tuple[tuple[str, str, str | None], ...] = (
     ("health", "hp", "hpperlevel"),
@@ -201,14 +204,12 @@ class StatValue:
         mult = self.multiplier
         if status == "resolved":
             if not contribs:
-                uncapped: Fraction | None = Fraction(0)
+                uncapped: Fraction | None = _ZERO
                 total_val: Fraction | None = (
-                    Fraction(0)
-                    if self.definition.soft_cap is None
-                    else self.definition.soft_cap(Fraction(0))
+                    _ZERO if self.definition.soft_cap is None else self.definition.soft_cap(_ZERO)
                 )
-                base_val = Fraction(0)
-                bonus_val = Fraction(0)
+                base_val = _ZERO
+                bonus_val = _ZERO
                 capped = False
                 soft_capped = total_val != 0
                 label = Label.DERIVED if soft_capped else Label.OFFICIAL
@@ -223,23 +224,23 @@ class StatValue:
                 c0 = contribs[0]
                 uncapped = c0.value
                 total_val = uncapped
-                base_val = uncapped if c0.scope == "base" else Fraction(0)
-                bonus_val = uncapped if c0.scope == "bonus" else Fraction(0)
+                base_val = uncapped if c0.scope == "base" else _ZERO
+                bonus_val = uncapped if c0.scope == "bonus" else _ZERO
                 capped = False
                 soft_capped = False
                 label = c0.label
             else:
                 if self.definition.stacking is Stacking.MULTIPLICATIVE:
-                    uncapped = 1 - math.prod(
-                        (1 - item.value for item in contribs), start=Fraction(1)
+                    uncapped = _ONE - math.prod(
+                        (_ONE - item.value for item in contribs), start=_ONE
                     )
-                    base_val = Fraction(0)  # pragma: no mutate
-                    bonus_val = Fraction(0)  # pragma: no mutate
+                    base_val = _ZERO  # pragma: no mutate
+                    bonus_val = _ZERO  # pragma: no mutate
                     labels = [item.label for item in contribs]
                 else:
-                    uncapped = Fraction(0)
-                    base_val = Fraction(0)
-                    bonus_val = Fraction(0)
+                    uncapped = _ZERO
+                    base_val = _ZERO
+                    bonus_val = _ZERO
                     labels = []
                     for item in contribs:
                         val = item.value
@@ -1764,33 +1765,64 @@ def build_stat_sheet(
         for stat_id, items_list in contributions.items():
             if stat_id in blocked:
                 if stat_id == "mana" and champion.resource != MANA_RESOURCE.get(champion.locale):
-                    stat_env["mana"] = Fraction(0)
-                    stat_env["base_mana"] = Fraction(0)
-                    stat_env["bonus_mana"] = Fraction(0)
+                    stat_env["mana"] = _ZERO
+                    stat_env["base_mana"] = _ZERO
+                    stat_env["bonus_mana"] = _ZERO
                     label_env["mana"] = Label.OFFICIAL
                     label_env["base_mana"] = Label.OFFICIAL
                     label_env["bonus_mana"] = Label.OFFICIAL
                 continue
-            base_items = [c for c in items_list if c.scope == "base"]
-            bonus_items = [c for c in items_list if c.scope == "bonus"]
-            stat_env[stat_id] = sum((c.value for c in items_list), start=Fraction(0))
-            label_env[stat_id] = weakest(c.label for c in items_list)
-            if base_items:
-                stat_env[f"base_{stat_id}"] = sum((c.value for c in base_items), start=Fraction(0))
-                label_env[f"base_{stat_id}"] = weakest(c.label for c in base_items)
-            else:
-                stat_env[f"base_{stat_id}"] = Fraction(0)
+            if not items_list:
+                stat_env[stat_id] = _ZERO
+                stat_env[f"base_{stat_id}"] = _ZERO
+                stat_env[f"bonus_{stat_id}"] = _ZERO
+                label_env[stat_id] = Label.OFFICIAL
                 label_env[f"base_{stat_id}"] = Label.OFFICIAL
-            stat_env[f"bonus_{stat_id}"] = sum((c.value for c in bonus_items), start=Fraction(0))
-            label_env[f"bonus_{stat_id}"] = weakest(c.label for c in bonus_items)
+                label_env[f"bonus_{stat_id}"] = Label.OFFICIAL
+                continue
+            total_val = _ZERO
+            base_val = _ZERO
+            bonus_val = _ZERO
+            total_lbl = Label.OFFICIAL
+            base_lbl = Label.OFFICIAL
+            bonus_lbl = Label.OFFICIAL
+            for c in items_list:
+                val = c.value
+                lbl = c.label
+                total_val += val
+                if lbl is Label.PENDING:
+                    total_lbl = Label.PENDING
+                elif lbl is Label.DERIVED and total_lbl is Label.OFFICIAL:
+                    total_lbl = Label.DERIVED
+                if c.scope == "base":
+                    base_val += val
+                    if lbl is Label.PENDING:
+                        base_lbl = Label.PENDING
+                    elif lbl is Label.DERIVED and base_lbl is Label.OFFICIAL:
+                        base_lbl = Label.DERIVED
+                elif c.scope == "bonus":
+                    bonus_val += val
+                    if lbl is Label.PENDING:
+                        bonus_lbl = Label.PENDING
+                    elif lbl is Label.DERIVED and bonus_lbl is Label.OFFICIAL:
+                        bonus_lbl = Label.DERIVED
+            stat_env[stat_id] = total_val
+            label_env[stat_id] = total_lbl
+            stat_env[f"base_{stat_id}"] = base_val
+            label_env[f"base_{stat_id}"] = base_lbl
+            stat_env[f"bonus_{stat_id}"] = bonus_val
+            label_env[f"bonus_{stat_id}"] = bonus_lbl
 
         mr_percents = percents.get("mana_regen", ())
-        stat_env["bonus_mana_regen_percent"] = (
-            sum((c.value for c in mr_percents), start=Fraction(0)) * 100
-        )
-        label_env["bonus_mana_regen_percent"] = (
-            weakest(c.label for c in mr_percents) if mr_percents else Label.OFFICIAL
-        )
+        if mr_percents:
+            mr_sum = _ZERO
+            for c in mr_percents:
+                mr_sum += c.value
+            stat_env["bonus_mana_regen_percent"] = mr_sum * 100
+            label_env["bonus_mana_regen_percent"] = weakest(c.label for c in mr_percents)
+        else:
+            stat_env["bonus_mana_regen_percent"] = _ZERO
+            label_env["bonus_mana_regen_percent"] = Label.OFFICIAL
 
         for item in items:
             effect_stats, item_amplifiers, item_post_ms = _sheet_effects(

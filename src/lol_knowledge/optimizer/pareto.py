@@ -508,7 +508,15 @@ def select_pareto_subpool(
         boots_by_p.sort(key=lambda pair: _threshold_distance(pair[0], constraints))
         boots_by_s.sort(key=lambda pair: _threshold_distance(pair[0], constraints))
     if constraints.require_boots:
-        for _res, cand in boots_by_p:
+        boots_to_add = [cand for _res, cand in boots_by_p[:3]] + [
+            cand for _res, cand in boots_by_s[:3]
+        ]
+        if boots:
+            cheapest_boot = min(
+                (cand for _res, cand in boots), key=lambda c: (c.gold, int(c.item.id))
+            )
+            boots_to_add.append(cheapest_boot)
+        for cand in boots_to_add:
             if cand.item.id not in selected_ids:
                 selected.append(cand)
                 selected_ids.add(cand.item.id)
